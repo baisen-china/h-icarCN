@@ -21,8 +21,8 @@ fi
 
 mkdir -p "$DST"
 
-# 清理旧的 H5 资源（保留 admin、earth、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+# 清理旧的 H5 资源（保留 admin、earth、plates、game、CNAME、.nojekyll），避免残留过期哈希文件
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
@@ -36,6 +36,25 @@ echo "正在复制 3D 地球页面 deploy → $DST/earth ..."
 mkdir -p "$DST/earth"
 rm -rf "$DST/earth"/*
 cp -r deploy/. "$DST/earth"/
+# 这两个页面单独发布到根路径，不重复放进 earth 子目录
+rm -rf "$DST/earth/game" "$DST/earth/plates"
+
+echo "正在复制车牌查询页 deploy/plates → $DST/plates ..."
+mkdir -p "$DST/plates"
+rm -rf "$DST/plates"/*
+cp -r deploy/plates/. "$DST/plates"/
+
+echo "正在复制码头枪战游戏 deploy/game → $DST/game ..."
+mkdir -p "$DST/game"
+rm -rf "$DST/game"/*
+cp -r deploy/game/. "$DST/game"/
+
+echo "正在复制友情链接增强脚本 → $DST/friend-links.js ..."
+cp deploy/site/friend-links.js "$DST/friend-links.js"
+# 注入脚本引用（若 index.html 尚未包含）
+if ! grep -q 'friend-links.js' "$DST/index.html"; then
+  sed -i 's#</body>#<script src="/friend-links.js"></script>\n</body>#' "$DST/index.html"
+fi
 
 printf 'h-icar.cn' > "$DST/CNAME"
 touch "$DST/.nojekyll"

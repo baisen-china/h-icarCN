@@ -41,13 +41,32 @@
     <view class="visit">🌐 累计访问 {{ visitCount }} 次</view>
 
     <!-- #ifdef H5 -->
-    <view class="friend-link" @click="goEarth">
-      <text class="friend-icon">🌍</text>
-      <view class="friend-info">
-        <text class="friend-title">3D 世界地球仪 · 人文历史地理</text>
-        <text class="friend-sub">友情链接 · 旋转地球，探索各国首都与故事</text>
+    <view class="friend-section">
+      <view class="friend-heading">🔗 友情链接</view>
+      <view class="friend-link" @click="goFriend('/earth/')">
+        <text class="friend-icon">🌍</text>
+        <view class="friend-info">
+          <text class="friend-title">3D 世界地球仪</text>
+          <text class="friend-sub">旋转地球，探索各国首都与人文历史</text>
+        </view>
+        <text class="friend-arrow">›</text>
       </view>
-      <text class="friend-arrow">›</text>
+      <view class="friend-link" @click="goFriend('/plates/')">
+        <text class="friend-icon">🚗</text>
+        <view class="friend-info">
+          <text class="friend-title">全国车牌号查询表</text>
+          <text class="friend-sub">31 个省份 · 420 条发牌机关代号</text>
+        </view>
+        <text class="friend-arrow">›</text>
+      </view>
+      <view class="friend-link" @click="goFriend('/game/')">
+        <text class="friend-icon">🎮</text>
+        <view class="friend-info">
+          <text class="friend-title">码头枪战</text>
+          <text class="friend-sub">网页小游戏 · 手机电脑都能玩</text>
+        </view>
+        <text class="friend-arrow">›</text>
+      </view>
     </view>
     <!-- #endif -->
 
@@ -202,8 +221,8 @@ export default {
       uni.navigateTo({ url: '/pages/map/map' })
     },
     // #ifdef H5
-    goEarth() {
-      window.open('/earth/', '_blank')
+    goFriend(path) {
+      window.open(path, '_blank')
     },
     // #endif
     goUpload() {
@@ -280,11 +299,13 @@ export default {
 .visit { text-align: center; color: #999; font-size: 12px; margin-top: 16px; }
 
 /* 友情链接入口（仅 H5 显示） */
+.friend-section { margin-top: 12px; }
+.friend-heading { font-size: 12px; color: #94a3b8; margin: 0 2px 8px; }
 .friend-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-bottom: 8px;
   padding: 10px 12px;
   background: #fff;
   border-radius: 12px;
