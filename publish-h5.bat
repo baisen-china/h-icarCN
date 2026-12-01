@@ -37,9 +37,10 @@ echo 正在复制 3D 地球页面 deploy → %DST%\earth ...
 if exist "%DST%\earth" rmdir /S /Q "%DST%\earth"
 if not exist "%DST%\earth" mkdir "%DST%\earth"
 xcopy /E /Y /I "deploy\*" "%DST%\earth" >nul
-REM 这两个页面单独发布到根路径，不重复放进 earth 子目录
+REM 这几个页面单独发布到根路径，不重复放进 earth 子目录
 if exist "%DST%\earth\game" rmdir /S /Q "%DST%\earth\game"
 if exist "%DST%\earth\plates" rmdir /S /Q "%DST%\earth\plates"
+if exist "%DST%\earth\calendar" rmdir /S /Q "%DST%\earth\calendar"
 
 echo 正在复制车牌查询页 deploy\plates → %DST%\plates ...
 if exist "%DST%\plates" rmdir /S /Q "%DST%\plates"
@@ -50,6 +51,11 @@ echo 正在复制码头枪战游戏 deploy\game → %DST%\game ...
 if exist "%DST%\game" rmdir /S /Q "%DST%\game"
 if not exist "%DST%\game" mkdir "%DST%\game"
 xcopy /E /Y /I "deploy\game\*" "%DST%\game" >nul
+
+echo 正在复制中华万年历 deploy\calendar → %DST%\calendar ...
+if exist "%DST%\calendar" rmdir /S /Q "%DST%\calendar"
+if not exist "%DST%\calendar" mkdir "%DST%\calendar"
+xcopy /E /Y /I "deploy\calendar\*" "%DST%\calendar" >nul
 
 echo 正在复制友情链接增强脚本 → %DST%\friend-links.js ...
 copy /Y "deploy\site\friend-links.js" "%DST%\friend-links.js" >nul

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中华万年历</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#f5f7fa;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;}
+  .wrap{width:100%;max-width:1320px;margin:0 auto;padding:clamp(12px,3vw,40px) clamp(8px,3vw,32px);}
+  h1{margin:0 0 clamp(12px,2vw,24px);font-size:clamp(20px,3vw,40px);text-align:center;color:#1f2328;letter-spacing:2px;}
+  /* 覆盖组件内部缩放上限与固定最大宽度，让日历随窗口等比放大；窄屏仍走组件原生响应式 */
+  widget-calendar{
+    display:block;
+    max-width:none !important;
+    --base-size:clamp(1px, calc(100cqw / 600), 2.1px) !important;
+    --base-size-mobile:clamp(1px, calc(100cqw / 480), 1.7px) !important;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>中华万年历</h1>
+  <widget-calendar></widget-calendar>
+</div>
+<script src="static/script/widget-calendar.min.js"></script>
+</body>
+</html>

@@ -43,29 +43,27 @@
     <!-- #ifdef H5 -->
     <view class="friend-section">
       <view class="friend-heading">🔗 友情链接</view>
-      <view class="friend-link" @click="goFriend('/earth/')">
-        <text class="friend-icon">🌍</text>
-        <view class="friend-info">
+      <view class="friend-grid">
+        <view class="friend-link" @click="goFriend('/earth/')">
+          <text class="friend-icon">🌍</text>
           <text class="friend-title">3D 世界地球仪</text>
-          <text class="friend-sub">旋转地球，探索各国首都与人文历史</text>
+          <text class="friend-sub">旋转地球 · 各国首都</text>
         </view>
-        <text class="friend-arrow">›</text>
-      </view>
-      <view class="friend-link" @click="goFriend('/plates/')">
-        <text class="friend-icon">🚗</text>
-        <view class="friend-info">
-          <text class="friend-title">全国车牌号查询表</text>
-          <text class="friend-sub">31 个省份 · 420 条发牌机关代号</text>
+        <view class="friend-link" @click="goFriend('/plates/')">
+          <text class="friend-icon">🚗</text>
+          <text class="friend-title">车牌号查询</text>
+          <text class="friend-sub">31 省 · 420 条代号</text>
         </view>
-        <text class="friend-arrow">›</text>
-      </view>
-      <view class="friend-link" @click="goFriend('/game/')">
-        <text class="friend-icon">🎮</text>
-        <view class="friend-info">
+        <view class="friend-link" @click="goFriend('/game/')">
+          <text class="friend-icon">🎮</text>
           <text class="friend-title">码头枪战</text>
-          <text class="friend-sub">网页小游戏 · 手机电脑都能玩</text>
+          <text class="friend-sub">网页小游戏</text>
         </view>
-        <text class="friend-arrow">›</text>
+        <view class="friend-link" @click="goFriend('/calendar/')">
+          <text class="friend-icon">📅</text>
+          <text class="friend-title">中华万年历</text>
+          <text class="friend-sub">农历节气 · 黄历</text>
+        </view>
       </view>
     </view>
     <!-- #endif -->
@@ -298,24 +296,26 @@ export default {
 .empty { text-align: center; color: #999; margin-top: 60px; }
 .visit { text-align: center; color: #999; font-size: 12px; margin-top: 16px; }
 
-/* 友情链接入口（仅 H5 显示） */
+/* 友情链接入口（仅 H5 显示）：每行三个，竖排卡片 */
 .friend-section { margin-top: 12px; }
 .friend-heading { font-size: 12px; color: #94a3b8; margin: 0 2px 8px; }
+.friend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .friend-link {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  padding: 10px 12px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 5px;
   background: #fff;
   border-radius: 12px;
   cursor: pointer;
+  text-align: center;
 }
-.friend-icon { font-size: 22px; }
-.friend-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.friend-title { font-size: 13px; font-weight: bold; color: #333; }
-.friend-sub { font-size: 11px; color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend-arrow { font-size: 20px; color: #ccc; line-height: 1; }
+.friend-icon { font-size: 24px; line-height: 1; }
+.friend-title { font-size: 12px; font-weight: bold; color: #333; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-sub { font-size: 10px; color: #999; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .sale-row { display: flex; align-items: center; margin-top: 6px; padding-left: 4px; }
 .sale { flex: 1; color: #bbb; font-size: 11px; }
