@@ -64,6 +64,11 @@
           <text class="friend-title">中华万年历</text>
           <text class="friend-sub">农历节气 · 黄历</text>
         </view>
+        <view class="friend-link" @click="goFriend('/solar/')">
+          <text class="friend-icon">🌾</text>
+          <text class="friend-title">二十四节气</text>
+          <text class="friend-sub">节气图鉴 · 按季划分</text>
+        </view>
       </view>
     </view>
     <!-- #endif -->

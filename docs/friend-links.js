@@ -1,6 +1,6 @@
 /* 友情链接增强脚本
  * 作用：在 H5 首页底部把旧的单个「3D 地球」入口扩展为四个入口（每行三个）：
- *   3D 世界地球仪 / 全国车牌号查询表 / 码头枪战 / 中华万年历
+ *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气
  * 说明：源码 pages/index/index.vue 已同步改为四入口；本脚本用于当前已发行的
  *       旧版 H5 产物，待下次 HBuilderX 重新发行（新产物自带四入口）后自动跳过。
  */
@@ -11,7 +11,8 @@
     { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
     { icon: '🚗', title: '全国车牌号查询表', sub: '31 省 · 420 条代号', href: '/plates/' },
     { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
-    { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' }
+    { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' },
+    { icon: '🌾', title: '二十四节气', sub: '节气图鉴 · 按季划分', href: '/solar/' }
   ];
 
   var STYLE_ID = 'friend-links-style';

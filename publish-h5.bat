@@ -41,6 +41,7 @@ REM 这几个页面单独发布到根路径，不重复放进 earth 子目录
 if exist "%DST%\earth\game" rmdir /S /Q "%DST%\earth\game"
 if exist "%DST%\earth\plates" rmdir /S /Q "%DST%\earth\plates"
 if exist "%DST%\earth\calendar" rmdir /S /Q "%DST%\earth\calendar"
+if exist "%DST%\earth\solar" rmdir /S /Q "%DST%\earth\solar"
 
 echo 正在复制车牌查询页 deploy\plates → %DST%\plates ...
 if exist "%DST%\plates" rmdir /S /Q "%DST%\plates"
@@ -56,6 +57,11 @@ echo 正在复制中华万年历 deploy\calendar → %DST%\calendar ...
 if exist "%DST%\calendar" rmdir /S /Q "%DST%\calendar"
 if not exist "%DST%\calendar" mkdir "%DST%\calendar"
 xcopy /E /Y /I "deploy\calendar\*" "%DST%\calendar" >nul
+
+echo 正在复制二十四节气 deploy\solar → %DST%\solar ...
+if exist "%DST%\solar" rmdir /S /Q "%DST%\solar"
+if not exist "%DST%\solar" mkdir "%DST%\solar"
+xcopy /E /Y /I "deploy\solar\*" "%DST%\solar" >nul
 
 echo 正在复制友情链接增强脚本 → %DST%\friend-links.js ...
 copy /Y "deploy\site\friend-links.js" "%DST%\friend-links.js" >nul
