@@ -69,6 +69,11 @@
           <text class="friend-title">二十四节气</text>
           <text class="friend-sub">节气图鉴 · 按季划分</text>
         </view>
+        <view class="friend-link" @click="goFriend('/jxc/')">
+          <text class="friend-icon">📦</text>
+          <text class="friend-title">进销存系统</text>
+          <text class="friend-sub">本地部署 · 免费下载</text>
+        </view>
       </view>
     </view>
     <!-- #endif -->

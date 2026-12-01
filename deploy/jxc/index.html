@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一个适合中国人用的小型进销存系统</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#f5f7fa;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#1f2328;line-height:1.6;}
+  .wrap{width:100%;max-width:760px;margin:0 auto;padding:clamp(14px,4vw,32px) clamp(12px,4vw,28px) 60px;}
+  .hero{text-align:center;padding:8px 0 18px;}
+  .hero h1{margin:0 0 10px;font-size:clamp(22px,5vw,32px);letter-spacing:1px;}
+  .hero p{margin:0;color:#64748b;font-size:14px;}
+  .badge{display:inline-block;margin-top:12px;padding:5px 12px;background:#e8f3ff;color:#1d6fd4;border-radius:999px;font-size:12px;}
+  .dl{display:block;width:100%;max-width:320px;margin:22px auto 6px;padding:14px 18px;background:linear-gradient(135deg,#2b7cf6,#1a5fd0);color:#fff;border-radius:14px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(43,124,246,.28);}
+  .dl:active{transform:translateY(1px);}
+  .dl small{display:block;font-size:11px;font-weight:400;opacity:.85;margin-top:3px;}
+  .meta{text-align:center;color:#94a3b8;font-size:12px;margin:0 0 22px;}
+  h2{font-size:16px;margin:26px 0 12px;padding-left:10px;border-left:4px solid #2b7cf6;}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  @media(max-width:480px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border-radius:12px;padding:13px 14px;box-shadow:0 2px 10px rgba(31,35,40,.04);}
+  .card b{display:block;font-size:14px;margin-bottom:3px;}
+  .card span{font-size:12px;color:#64748b;}
+  .steps{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(31,35,40,.04);}
+  .steps li{margin:6px 0;font-size:13px;color:#475569;}
+  .note{background:#fff8e6;border-left:4px solid #f5a623;border-radius:8px;padding:10px 14px;font-size:12px;color:#8a6116;margin-top:14px;}
+  .foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>一个适合中国人用的<br>小型进销存系统</h1>
+    <p>单机部署 · 零外部依赖 · 数据只存在自己电脑里</p>
+    <span class="badge">纯本地离线版 · 电脑 / 手机 / 平板浏览器都能用</span>
+  </div>
+
+  <a class="dl" href="/download/jxc-system.zip" download="中国人的进销存系统.zip">⬇️ 下载完整安装包<small>约 49 MB · 含使用说明与故障排查</small></a>
+  <p class="meta">解压后双击 start.bat 即可启动 · 默认账号 admin / admin123</p>
+
+  <h2>核心功能</h2>
+  <div class="grid">
+    <div class="card"><b>📊 仪表盘</b><span>今日/本月销售额与利润、库存总值、14 天趋势、畅销 TOP；库存预警可勾选导出 Excel</span></div>
+    <div class="card"><b>📦 商品管理</b><span>SKU、分类、单位、进售价、库存下限预警；支持模板批量导入、按条件导出清单</span></div>
+    <div class="card"><b>⬇️ 采购入库 / ⬆️ 销售出库</b><span>开单自动增减库存、记成本算利润；库存不足拦截，收款可当场抵扣预收款</span></div>
+    <div class="card"><b>📷 扫码枪录入</b><span>扫条码/SKU/名称自动匹配商品并加行，重复扫累加数量，支持「编码*数量」</span></div>
+    <div class="card"><b>🏷️ 库存与盘点</b><span>实时预警、盘盈盘亏调整；组合查询，导出盘点表（不含价格）与库存清单</span></div>
+    <div class="card"><b>🧾 单据打印</b><span>A4 送货单/采购单，含明细、合计、金额大写、定金与未付、签字栏，历史单可补打</span></div>
+    <div class="card"><b>💰 收付款记账</b><span>一付多票、一票多付、预收预付、定金；应收应付与净头寸统计，流水可打印导出</span></div>
+    <div class="card"><b>📈 报表与 Excel 导出</b><span>一键导出整本 9 个工作表；库存金额、采购/销售明细均可按当前条件打印导出</span></div>
+    <div class="card"><b>👥 用户与权限</b><span>管理员/普通用户分权，在线状态实时可见；退单与改价可设为需管理员审批</span></div>
+    <div class="card"><b>💾 数据安全</b><span>数据存本机 SQLite，每天自动备份保留 7 份；一键下载完整数据库快照</span></div>
+  </div>
+
+  <h2>三步开始使用</h2>
+  <div class="steps">
+    <ol>
+      <li>电脑安装 <b>Node.js 22 LTS 或更高</b>（本包不含运行时）。</li>
+      <li>把文件夹解压到<b>纯英文、无空格</b>路径，如 <code>D:\InventorySystem</code>。</li>
+      <li>双击 <b>start.bat</b>，浏览器自动打开 <code>http://127.0.0.1:3000</code>，用 admin / admin123 登录。</li>
+    </ol>
+  </div>
+
+  <div class="note">⚠️ 首次使用请先在系统配置里清空演示数据；正式录入前请修改默认密码。手机同 WiFi 下访问「电脑局域网 IP:3000」即可共用。</div>
+
+  <div class="foot">本地部署 · 数据自主 · 适合小型超市与个体商户</div>
+</div>
+</body>
+</html>

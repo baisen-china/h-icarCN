@@ -42,6 +42,8 @@ if exist "%DST%\earth\game" rmdir /S /Q "%DST%\earth\game"
 if exist "%DST%\earth\plates" rmdir /S /Q "%DST%\earth\plates"
 if exist "%DST%\earth\calendar" rmdir /S /Q "%DST%\earth\calendar"
 if exist "%DST%\earth\solar" rmdir /S /Q "%DST%\earth\solar"
+if exist "%DST%\earth\jxc" rmdir /S /Q "%DST%\earth\jxc"
+if exist "%DST%\earth\download" rmdir /S /Q "%DST%\earth\download"
 
 echo 正在复制车牌查询页 deploy\plates → %DST%\plates ...
 if exist "%DST%\plates" rmdir /S /Q "%DST%\plates"
@@ -62,6 +64,14 @@ echo 正在复制二十四节气 deploy\solar → %DST%\solar ...
 if exist "%DST%\solar" rmdir /S /Q "%DST%\solar"
 if not exist "%DST%\solar" mkdir "%DST%\solar"
 xcopy /E /Y /I "deploy\solar\*" "%DST%\solar" >nul
+
+echo 正在复制进销存落地页 deploy\jxc → %DST%\jxc ...
+if exist "%DST%\jxc" rmdir /S /Q "%DST%\jxc"
+if not exist "%DST%\jxc" mkdir "%DST%\jxc"
+xcopy /E /Y /I "deploy\jxc\*" "%DST%\jxc" >nul
+echo 正在复制进销存安装包 → %DST%\download ...
+if not exist "%DST%\download" mkdir "%DST%\download"
+copy /Y "C:\c\中国人的进销存系统.zip" "%DST%\download\jxc-system.zip" >nul
 
 echo 正在复制友情链接增强脚本 → %DST%\friend-links.js ...
 copy /Y "deploy\site\friend-links.js" "%DST%\friend-links.js" >nul
