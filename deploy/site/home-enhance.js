@@ -166,11 +166,11 @@
       }
     }
     // 列表/空状态上方插入品牌话术（只插一次）
-    if (document.getElementById('he-brand')) return;
+    if (document.getElementById('he-brand')) return true;
     var anchor = document.querySelector('.page > .list') ||
                  document.querySelector('.list') ||
                  document.querySelector('.empty');
-    if (!anchor || !anchor.parentNode) return;
+    if (!anchor || !anchor.parentNode) return false;
     var brand = document.createElement('view');
     brand.id = 'he-brand';
     brand.className = 'he-brand';
@@ -182,18 +182,19 @@
     p.textContent = '默默支撑起城市大街小巷车辆行人的平安出行。它们不说话，却记得每一年车轮与脚步的经过。';
     brand.appendChild(h); brand.appendChild(p);
     anchor.parentNode.insertBefore(brand, anchor);
+    return true;
   }
 
   function start() {
     hookFetch();
     hookXHR();
     addStyle();
-    applyBrand();
-    // 品牌节点随列表渲染可能被重建，补一次
-    setTimeout(applyBrand, 1500);
     var n = 0;
+    var brandDone = false;
     var t = setInterval(function () {
-      if (decorate() || ++n > 150) clearInterval(t); // 最多等 15 秒
+      if (!brandDone && applyBrand()) brandDone = true;
+      if (decorate() && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
+      if (n > 150) clearInterval(t); // 最多等 15 秒
     }, 100);
     loadComments();
 
