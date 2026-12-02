@@ -171,7 +171,8 @@
                  document.querySelector('.list') ||
                  document.querySelector('.empty') ||
                  document.querySelector('.filter') ||
-                 document.querySelector('.topbar');
+                 document.querySelector('.topbar') ||
+                 document.getElementById('app');
     if (!anchor || !anchor.parentNode) return false;
     var brand = document.createElement('view');
     brand.id = 'he-brand';
@@ -183,7 +184,8 @@
     p.className = 'he-brand-sub';
     p.textContent = '默默支撑起城市大街小巷车辆行人的平安出行。它们不说话，却记得每一年车轮与脚步的经过。';
     brand.appendChild(h); brand.appendChild(p);
-    anchor.parentNode.insertBefore(brand, anchor);
+    if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
+    else anchor.parentNode.insertBefore(brand, anchor);
     return true;
   }
 
