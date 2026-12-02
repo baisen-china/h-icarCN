@@ -35,7 +35,11 @@
     '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
     '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
     '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
-    '.he-poem-track{will-change:transform;}',
+        // 关键：track 必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
+    // 而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在变但画面不动。
+    '.he-poem-track{display:block !important;will-change:transform;animation:he-poem-scroll 30s linear infinite;}',
+    '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
+    '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
     '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
     /* 地图行重排：电脑端把地图+访客并入筛选行，移动端整行移到诗下方 */
     '.topbar.he-merged{display:none !important;}',
@@ -318,36 +322,13 @@
     box.appendChild(track);
     // 插到地图行后面（紧跟 .topbar）
     topbar.parentNode.insertBefore(box, topbar.nextSibling);
-    startPoemScroll();
     return true;
   }
 
-  // CSS animation 在 uni-app 的 <view> 自定义元素上不产生的 transform（实测 running 但 transform 不变），
-  // 改用 rAF 直接改 style.transform 驱动滚动。
-  var poemScrollStarted = false;
-  function startPoemScroll() {
-    if (poemScrollStarted) return;
-    poemScrollStarted = true;
-    var track = document.querySelector('.he-poem-track');
-    var box = document.getElementById('he-poem');
-    if (!track || !box) { poemScrollStarted = false; return; }
-    var offset = 0, last = 0, paused = false;
-    box.addEventListener('mouseenter', function () { paused = true; });
-    box.addEventListener('mouseleave', function () { paused = false; });
-    function frame(ts) {
-      if (!last) last = ts;
-      var dt = ts - last; last = ts;
-      if (!paused && document.visibilityState !== 'hidden') {
-        // 速度：约 30s 走完一整轮（42 行 × 26px / 2 = 546px）
-        offset += dt * (546 / 30000);
-        var half = (track.scrollHeight || track.children.length * 26) / 2;
-        if (half > 0 && offset >= half) offset -= half;
-        track.style.transform = 'translateY(' + (-offset) + 'px)';
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
+  // 滚动由 CSS animation 驱动（.he-poem-track 上的 he-poem-scroll）。
+  // 此前用 rAF 改内联 transform 驱动，但 track 是 createElement('view') 造出的未知元素，
+  // 默认 display:inline，而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在涨画面不动。
+  // 现已强制 display:block，CSS 动画正常工作。
 
   // 地图行重排：
   // 电脑端(>=768px)：把 .mapbtn 移到 .filter 开头、.idbar 移到 .filter 末尾，原 .topbar 隐藏
