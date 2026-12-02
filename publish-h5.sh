@@ -72,13 +72,34 @@ echo "正在复制友情链接增强脚本 → $DST/friend-links.js ..."
 cp deploy/site/friend-links.js "$DST/friend-links.js"
 echo "正在复制首页增强脚本 → $DST/home-enhance.js ..."
 cp deploy/site/home-enhance.js "$DST/home-enhance.js"
-# 注入脚本引用（若 index.html 尚未包含）
-if ! grep -q 'friend-links.js' "$DST/index.html"; then
-  sed -i 's#</body>#<script src="/friend-links.js"></script>\n</body>#' "$DST/index.html"
-fi
-if ! grep -q 'home-enhance.js' "$DST/index.html"; then
-  sed -i 's#</body>#<script src="/home-enhance.js"></script>\n</body>#' "$DST/index.html"
-fi
+# 注入脚本引用（若 index.html 尚未包含）。
+# 用带时间戳的动态注入方式绕过浏览器缓存：
+# GitHub Pages 对静态资源返回 Cache-Control: max-age=600，移动端浏览器
+# （尤其微信/APP 内置浏览器）缓存更顽固，会导致手机端长期跑旧版脚本。
+python - "$DST/index.html" <<'PYEOF'
+import sys, re, io
+p = sys.argv[1]
+s = io.open(p, encoding='utf-8').read()
+# 先清掉旧的静态引用
+s = re.sub(r'\s*<script src="/(friend-links|home-enhance)\.js[^"]*"></script>', '', s)
+block = '''<script>
+		// 增强脚本加时间戳强制绕过浏览器缓存（移动端缓存更顽固）
+		(function () {
+			var v = Date.now();
+			var list = ['/friend-links.js', '/home-enhance.js'];
+			for (var i = 0; i < list.length; i++) {
+				var sc = document.createElement('script');
+				sc.src = list[i] + '?v=' + v;
+				sc.async = false;
+				document.head.appendChild(sc);
+			}
+		})();
+	</script>
+</body>'''
+s = s.replace('</body>', block, 1)
+io.open(p, 'w', encoding='utf-8').write(s)
+print('  已注入带版本戳的增强脚本引用')
+PYEOF
 
 printf 'h-icar.cn' > "$DST/CNAME"
 touch "$DST/.nojekyll"

@@ -45,6 +45,9 @@
     '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(var(--poem-cycle,-1196px))}}',
     '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
     '.he-poem-gap{color:transparent;}',
+    // 分隔符：空行之间的「· · ·」，明确标出一遍诗的结束。
+    // 纯空白行在诗框上下渐隐遮罩里会与「文字被淡出」混淆，纯靠留白分不出首尾。
+    '.he-poem-sep{font-size:13px;letter-spacing:3px;color:#6d87a6 !important;}',
     /* 地图行重排：电脑端把地图+访客并入筛选行，移动端整行移到诗下方 */
     '.topbar.he-merged{display:none !important;}',
     '.filter.he-withbar{display:flex;align-items:center;gap:10px;}',
@@ -308,6 +311,10 @@
   var POEM_GAP = 2;
   // 末尾补几行做无缝接缝：只需够填满可视区（3 行），留一行余量
   var POEM_TAIL = 4;
+  // 两段空白之间插一个淡色分隔符「· · ·」。
+  // 纯空白行在诗框的上下渐隐遮罩里容易被误读成「没有内容」，
+  // 有一个明确的符号，读者才能一眼看出「这里是一遍诗的结尾」。
+  var POEM_SEP = 1;
 
   function applyPoem() {
     if (document.getElementById('he-poem')) return true;
@@ -320,7 +327,7 @@
     track.className = 'he-poem-track';
 
     // 诗写两遍（复制 1 遍）：一个循环正好走 2 次诗文。
-    // 每遍诗结尾补 2 行空行 —— 让读者能分清「这一遍唱完了」与「下一遍开始了」。
+    // 每遍诗结尾补 2 行空行 + 1 行分隔符 —— 让读者能分清「这一遍唱完了」与「下一遍开始了」。
     for (var rep = 0; rep < 2; rep++) {
       for (var i = 0; i < POEM.length; i++) {
         var line = document.createElement('text');
@@ -328,8 +335,18 @@
         line.textContent = POEM[i];
         track.appendChild(line);
       }
-      // 结尾空行：用不换行空格占位，保证行高与正文一致（26px）
+      // 结尾留白 + 分隔符：让读者能分清「这一遍唱完了」与「下一遍开始了」。
+      // 布局为：留白 → 分隔符 → 留白。分隔符夹在两行空白中间，
+      // 滚动时能清楚看到「诗停了 → 分隔符 → 诗又起」。
       for (var g = 0; g < POEM_GAP; g++) {
+        if (g === Math.floor(POEM_GAP / 2)) {
+          for (var sp = 0; sp < POEM_SEP; sp++) {
+            var sep = document.createElement('text');
+            sep.className = 'he-poem-line he-poem-sep';
+            sep.textContent = '\u00b7 \u00b7 \u00b7';
+            track.appendChild(sep);
+          }
+        }
         var gap = document.createElement('text');
         gap.className = 'he-poem-line he-poem-gap';
         gap.textContent = '\u00a0';
@@ -351,9 +368,9 @@
     // 插到地图行后面（紧跟 .topbar）
     topbar.parentNode.insertBefore(box, topbar.nextSibling);
 
-    // 测量「一个循环」（2 遍诗 + 各自的空行）的真实高度，交给 CSS 变量
+    // 测量「一个循环」（2 遍诗 + 各自的留白与分隔符）的真实高度，交给 CSS 变量
     var cycleH = 0;
-    var perCopy = POEM.length + POEM_GAP;
+    var perCopy = POEM.length + POEM_GAP + POEM_SEP;
     for (var k = 0; k < perCopy * 2; k++) {
       var h = track.children[k].getBoundingClientRect().height;
       if (h > 0) cycleH += h;

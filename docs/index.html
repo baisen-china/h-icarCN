@@ -20,7 +20,21 @@
 	</head>
 	<body>
 		<div id="app"><!--app-html--></div>
-	<script src="/friend-links.js"></script>
-<script src="/home-enhance.js"></script>
+	<script>
+		// 增强脚本加时间戳强制绕过浏览器缓存。
+		// 原因：GitHub Pages 对静态资源返回 Cache-Control: max-age=600，
+		// 移动端浏览器（尤其微信/APP 内置浏览器）缓存更顽固，
+		// 会导致手机端长期跑旧版脚本（如诗歌没有首尾空行）。
+		(function () {
+			var v = Date.now();
+			var list = ['/friend-links.js', '/home-enhance.js'];
+			for (var i = 0; i < list.length; i++) {
+				var s = document.createElement('script');
+				s.src = list[i] + '?v=' + v;
+				s.async = false;
+				document.head.appendChild(s);
+			}
+		})();
+	</script>
 </body>
 </html>
