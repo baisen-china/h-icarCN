@@ -1,0 +1,239 @@
+/* 首页增强脚本
+ * 0) 品牌文案：标题「井盖龙虎榜」→「沉默的井盖」，并在列表上方加一段话术
+ * 1) 电脑端（>=768px）井盖列表两列显示，移动端保持一列
+ * 2) 每个井盖卡片追加「💬 跟帖 N」和「查看详情 →」链接
+ * 通过拦截 Supabase 的 manholes 查询响应拿到当前列表 id 顺序（与 DOM 卡片一一对应，
+ * 筛选/排序后同样准确），再单独统计 comments 表跟帖数。
+ */
+(function () {
+  'use strict';
+
+  var SB = 'https://etxxigwpnhjjbebybdoz.supabase.co/rest/v1/';
+  var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
+  var STYLE_ID = 'home-enhance-style';
+  var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
+  var commentMap = {};   // id -> 跟帖数
+  var nativeMode = false; // 新编译产物已原生包含跟帖/详情/两列，此时只补话术块
+
+  var css = [
+    '@media (min-width: 768px){',
+    '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
+    '  .page > .list .card{margin-bottom:0;}',
+    '}',
+    '.he-brand{margin:2px 2px 12px;padding:14px 16px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;}',
+    '.he-brand .he-brand-title{display:block;margin:0 0 5px;font-size:18px;font-weight:700;letter-spacing:2px;color:#143a63;}',
+    '.he-brand .he-brand-sub{display:block;font-size:12px;line-height:1.7;color:#64748b;}',
+    '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
+    '.he-comments{font-size:12px;color:#64748b;}',
+    '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
+    '.he-detail:active{opacity:.6;}'
+  ].join('');
+
+  function addStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var s = document.createElement('style');
+    s.id = STYLE_ID;
+    s.textContent = css;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function headers() {
+    return { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY };
+  }
+
+  // ---- 拦截 Supabase 响应，拿到首页实际加载的井盖 id 顺序 ----
+  function parseRows(text, url) {
+    if (!text || text.charAt(0) !== '[') return;
+    try {
+      var rows = JSON.parse(text);
+      if (!rows.length) return;
+      // manholes 列表查询：带 id 和 province/city 字段
+      if (url.indexOf('/manholes?') >= 0 && rows[0].id != null && rows[0].province != null) {
+        items = rows.map(function (r) { return r.id; });
+        decorate();
+      }
+    } catch (e) {}
+  }
+
+  function hookFetch() {
+    if (!window.fetch) return;
+    var orig = window.fetch;
+    window.fetch = function () {
+      var args = arguments;
+      var url = String(args[0] && args[0].url || args[0] || '');
+      return orig.apply(this, args).then(function (res) {
+        if (url.indexOf('supabase') >= 0 && res.clone) {
+          res.clone().text().then(function (t) { parseRows(t, url); }).catch(function () {});
+        }
+        return res;
+      });
+    };
+  }
+
+  function hookXHR() {
+    if (!window.XMLHttpRequest) return;
+    var origOpen = XMLHttpRequest.prototype.open;
+    var origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      this.__heUrl = String(u || '');
+      return origOpen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      var self = this;
+      this.addEventListener('load', function () {
+        if (self.__heUrl && self.__heUrl.indexOf('supabase') >= 0) {
+          parseRows(self.responseText, self.__heUrl);
+        }
+      });
+      return origSend.apply(this, arguments);
+    };
+  }
+
+  // ---- 统计跟帖数 ----
+  function loadComments() {
+    fetch(SB + 'comments?select=manhole_id&limit=1000', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var m = {};
+        (rows || []).forEach(function (c) {
+          var id = c.manhole_id;
+          if (id != null) m[id] = (m[id] || 0) + 1;
+        });
+        commentMap = m;
+        refreshCounts();
+      })
+      .catch(function () {});
+  }
+
+  function refreshCounts() {
+    if (nativeMode) return; // 原生数字已由编译后的代码渲染，勿用拦截顺序覆盖
+    var bars = document.querySelectorAll('.he-bar');
+    for (var i = 0; i < bars.length; i++) {
+      var cm = bars[i].querySelector('.he-comments');
+      var id = items[i];
+      if (cm && id != null) cm.textContent = '💬 跟帖 ' + (commentMap[id] || 0);
+    }
+  }
+
+  function decorate() {
+    addStyle();
+    var list = document.querySelector('.page > .list') || document.querySelector('.list');
+    if (!list) return false;
+    var cards = list.querySelectorAll('.card');
+    if (!cards.length) return false;
+    // 新产物卡片已原生带 .he-bar / 友链区，标记原生模式并跳过重复装饰
+    if (list.querySelector('.he-bar')) nativeMode = true;
+    if (nativeMode) return true;
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.querySelector('.he-bar')) continue;
+      var info = card.querySelector('.info');
+      if (!info) continue;
+      var bar = document.createElement('view');
+      bar.className = 'he-bar';
+
+      var cm = document.createElement('text');
+      cm.className = 'he-comments';
+      cm.textContent = '💬 跟帖 0';
+      bar.appendChild(cm);
+
+      var id = items[i];
+      if (id != null) {
+        var a = document.createElement('a');
+        a.className = 'he-detail';
+        a.href = '#/pages/detail/detail?id=' + id;
+        a.textContent = '查看详情 →';
+        a.addEventListener('click', function (e) { e.stopPropagation(); });
+        bar.appendChild(a);
+      }
+      info.appendChild(bar);
+    }
+    refreshCounts();
+    return true;
+  }
+
+  // ---- 品牌文案：改标题 + 列表上方加话术 ----
+  function applyBrand() {
+    if (document.title.indexOf('井盖龙虎榜') >= 0) {
+      document.title = document.title.replace(/井盖龙虎榜/g, '沉默的井盖');
+    }
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta && meta.content.indexOf('井盖龙虎榜') >= 0) {
+      meta.content = meta.content.replace(/井盖龙虎榜/g, '沉默的井盖');
+    }
+    // 替换页面内所有可见的旧品牌文本（导航栏标题等）
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walk.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf('井盖龙虎榜') >= 0) {
+        node.nodeValue = node.nodeValue.replace(/井盖龙虎榜/g, '沉默的井盖');
+      }
+    }
+    // 列表/空状态上方插入品牌话术（只插一次）
+    if (document.getElementById('he-brand')) return true;
+    var anchor = document.querySelector('.page > .list') ||
+                 document.querySelector('.list') ||
+                 document.querySelector('.empty') ||
+                 document.querySelector('.filter') ||
+                 document.querySelector('.topbar') ||
+                 document.getElementById('app');
+    if (!anchor || !anchor.parentNode) return false;
+    var brand = document.createElement('view');
+    brand.id = 'he-brand';
+    brand.className = 'he-brand';
+    var h = document.createElement('text');
+    h.className = 'he-brand-title';
+    h.textContent = '沉默的井盖';
+    var p = document.createElement('text');
+    p.className = 'he-brand-sub';
+    p.textContent = '默默支撑起城市大街小巷车辆行人的平安出行。它们不说话，却记得每一年车轮与脚步的经过。';
+    brand.appendChild(h); brand.appendChild(p);
+    if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
+    else anchor.parentNode.insertBefore(brand, anchor);
+    return true;
+  }
+
+  // 话术块若最初插在 #app 顶部，数据加载后移到列表/筛选器上方
+  function repositionBrand() {
+    var brand = document.getElementById('he-brand');
+    if (!brand || !brand.parentNode || brand.parentNode.id !== 'app') return;
+    var target = document.querySelector('.page > .list') ||
+                 document.querySelector('.list') ||
+                 document.querySelector('.empty') ||
+                 document.querySelector('.filter');
+    if (target && target.parentNode) target.parentNode.insertBefore(brand, target);
+  }
+
+  function start() {
+    hookFetch();
+    hookXHR();
+    addStyle();
+    var n = 0;
+    var brandDone = false;
+    var t = setInterval(function () {
+      if (!brandDone && applyBrand()) brandDone = true;
+      repositionBrand();
+      var done = decorate();
+      if (done && !nativeMode) loadComments(); // 仅旧产物需要注入跟帖数
+      if (done && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
+      if (n > 150) clearInterval(t); // 最多等 15 秒
+    }, 100);
+
+    // 筛选/排序后列表重渲染：补装饰
+    setTimeout(function () {
+      var list = document.querySelector('.page > .list') || document.querySelector('.list');
+      if (!list || !window.MutationObserver) return;
+      new MutationObserver(function () {
+        var cards = list.querySelectorAll('.card');
+        if (cards.length && !list.querySelector('.he-bar')) decorate();
+      }).observe(list, { childList: true });
+    }, 3000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();

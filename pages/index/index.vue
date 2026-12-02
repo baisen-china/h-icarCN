@@ -206,6 +206,7 @@ export default {
         ;(data || []).forEach(c => { if (c.manhole_id != null) m[c.manhole_id] = (m[c.manhole_id] || 0) + 1 })
         this.commentCounts = m
       } catch (e) {}
+    },
     medalIcon(item) {
       const md = this.medals[item.id]
       return md ? md.icon : ''

@@ -13,6 +13,7 @@
   var STYLE_ID = 'home-enhance-style';
   var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
   var commentMap = {};   // id -> 跟帖数
+  var nativeMode = false; // 新编译产物已原生包含跟帖/详情/两列，此时只补话术块
 
   var css = [
     '@media (min-width: 768px){',
@@ -105,6 +106,7 @@
   }
 
   function refreshCounts() {
+    if (nativeMode) return; // 原生数字已由编译后的代码渲染，勿用拦截顺序覆盖
     var bars = document.querySelectorAll('.he-bar');
     for (var i = 0; i < bars.length; i++) {
       var cm = bars[i].querySelector('.he-comments');
@@ -119,6 +121,9 @@
     if (!list) return false;
     var cards = list.querySelectorAll('.card');
     if (!cards.length) return false;
+    // 新产物卡片已原生带 .he-bar / 友链区，标记原生模式并跳过重复装饰
+    if (list.querySelector('.he-bar')) nativeMode = true;
+    if (nativeMode) return true;
 
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
@@ -209,10 +214,11 @@
     var t = setInterval(function () {
       if (!brandDone && applyBrand()) brandDone = true;
       repositionBrand();
-      if (decorate() && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
+      var done = decorate();
+      if (done && !nativeMode) loadComments(); // 仅旧产物需要注入跟帖数
+      if (done && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
       if (n > 150) clearInterval(t); // 最多等 15 秒
     }, 100);
-    loadComments();
 
     // 筛选/排序后列表重渲染：补装饰
     setTimeout(function () {

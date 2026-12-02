@@ -71,7 +71,10 @@
   function tryInject() {
     // 已含新入口（新版产物自带）则不重复注入
     if (document.querySelector('.fl-section') ||
-        (document.body && document.body.textContent.indexOf('全国车牌号查询表') >= 0)) {
+        document.querySelector('.friend-section') ||
+        document.querySelector('.friend-grid') ||
+        (document.body && (document.body.textContent.indexOf('全国车牌号查询表') >= 0 ||
+                           document.body.textContent.indexOf('车牌查询') >= 0))) {
       return true;
     }
     var old = document.querySelector('.friend-link');
