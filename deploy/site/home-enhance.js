@@ -20,13 +20,14 @@
     '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
     '  .page > .list .card{margin-bottom:0;}',
     '}',
-    '.he-brand{margin:2px 2px 12px;padding:16px 18px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;overflow:hidden;}',
-    '.he-brand .he-brand-title{display:block;margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:3px;color:#143a63;text-align:center;}',
-    '.he-brand .he-brand-sub{display:block;font-size:13px;line-height:1.6;color:#64748b;text-align:center;margin-bottom:10px;}',
-    '.he-poem{height:168px !important;max-height:168px !important;min-height:168px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);}',
-    '.he-poem-track{animation:he-poem-scroll 48s linear infinite;}',
+    '.he-brand{margin:2px 2px 12px;padding:14px 18px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;overflow:hidden;}',
+    '.he-brand .he-brand-head{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;}',
+    '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
+    '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
+    '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
+    '.he-poem-track{animation:he-poem-scroll 30s linear infinite;}',
     '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
-    '.he-poem-line{display:block;font-size:13px;line-height:2;color:#334155;text-align:center;white-space:pre-wrap;}',
+    '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
     '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
     '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
     '.he-comments{font-size:12px;color:#64748b;}',
@@ -187,55 +188,69 @@
     var brand = document.createElement('view');
     brand.id = 'he-brand';
     brand.className = 'he-brand';
+    // 标题与副标题放在同一行，副标题字号小两号
+    var head = document.createElement('view');
+    head.className = 'he-brand-head';
     var h = document.createElement('text');
     h.className = 'he-brand-title';
     h.textContent = '沉默的井盖';
     var p = document.createElement('text');
     p.className = 'he-brand-sub';
-    p.textContent = '每一块井盖，都是一座城市的年轮';
-    brand.appendChild(h); brand.appendChild(p);
+    p.textContent = '每一块井盖，都是一座城市的年轮。';
+    head.appendChild(h); head.appendChild(p);
+    brand.appendChild(head);
 
-    // 滚动播放的诗：内容复制两遍，配合 translateY(-50%) 实现无缝循环
-    var poem = [
-      '它们不说话',
-      '却记得你每一次来去匆匆的脚步',
-      '它们沉默着',
-      '托起大街小巷的车轮与行人',
-      '它们期盼着',
-      '哪怕你刹那间的一次回眸',
-      '它们静静地',
-      '守在自己方圆之地',
-      '它们身上铸着年份',
-      '有的比路过的人记事还早',
-      '雨水刷过一遍，雪压过一遍',
-      '字迹浅了，却一直没消失',
-      '铸铁的、橡胶的、圆的、方的',
-      '它们不挑自己被安放在哪里',
-      '井底的黑归井底',
-      '它们只管把朝天的那一面铺平',
-      '后来有人蹲下来给它们拍照',
-      '有人隔着屏幕',
-      '认出了自己走了十年的那条街',
-      '它们还是不说话',
-      '只是终于被看见了'
-    ];
+    if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
+    else anchor.parentNode.insertBefore(brand, anchor);
+    return true;
+  }
+
+  // 滚动诗：放到「🗺️ 地图」这一行（.topbar）下方，可见区域 3 行
+  var POEM = [
+    '它们不说话',
+    '却记得你每一次来去匆匆的脚步',
+    '它们沉默着',
+    '托起大街小巷的车轮与行人',
+    '它们期盼着',
+    '哪怕你刹那间的一次回眸',
+    '它们静静地',
+    '守在自己方圆之地',
+    '它们身上铸着年份',
+    '有的比路过的人记事还早',
+    '雨水刷过一遍，雪压过一遍',
+    '字迹浅了，却一直没消失',
+    '铸铁的、橡胶的、圆的、方的',
+    '它们不挑自己被安放在哪里',
+    '井底的黑归井底',
+    '它们只管把朝天的那一面铺平',
+    '后来有人蹲下来给它们拍照',
+    '有人隔着屏幕',
+    '认出了自己走了十年的那条街',
+    '它们还是不说话',
+    '只是终于被看见了'
+  ];
+
+  function applyPoem() {
+    if (document.getElementById('he-poem')) return true;
+    var topbar = document.querySelector('.topbar');
+    if (!topbar || !topbar.parentNode) return false;
     var box = document.createElement('view');
+    box.id = 'he-poem';
     box.className = 'he-poem';
     var track = document.createElement('view');
     track.className = 'he-poem-track';
+    // 内容复制两遍，配合 translateY(-50%) 实现无缝循环
     for (var rep = 0; rep < 2; rep++) {
-      for (var i = 0; i < poem.length; i++) {
+      for (var i = 0; i < POEM.length; i++) {
         var line = document.createElement('text');
         line.className = 'he-poem-line';
-        line.textContent = poem[i];
+        line.textContent = POEM[i];
         track.appendChild(line);
       }
     }
     box.appendChild(track);
-    brand.appendChild(box);
-
-    if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
-    else anchor.parentNode.insertBefore(brand, anchor);
+    // 插到地图行后面（紧跟 .topbar）
+    topbar.parentNode.insertBefore(box, topbar.nextSibling);
     return true;
   }
 
@@ -256,12 +271,14 @@
     addStyle();
     var n = 0;
     var brandDone = false;
+    var poemDone = false;
     var t = setInterval(function () {
       if (!brandDone && applyBrand()) brandDone = true;
+      if (!poemDone && applyPoem()) poemDone = true;
       repositionBrand();
       var done = decorate();
       if (done && !nativeMode) loadComments(); // 仅旧产物需要注入跟帖数
-      if (done && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
+      if (done && brandDone && poemDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
       if (n > 150) clearInterval(t); // 最多等 15 秒
     }, 100);
 
