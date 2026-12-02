@@ -49,6 +49,12 @@
         </picker>
       </view>
 
+      <!-- 铭文 / 铸造厂 -->
+      <view class="field">
+        <text class="label">铭文 / 铸造厂（选填，盖子上铸的字）</text>
+        <input v-model="form.inscription" placeholder="如：重庆铸造厂 / 1998 / 城管" />
+      </view>
+
       <button class="submit" :loading="uploading" @click="submit">上传</button>
     </view>
   </view>
@@ -101,7 +107,7 @@ export default {
       uploading: false,
       provinces: PROVINCES,
       materials: ['铸铁', '水泥', '复合材料', '球墨铸铁', '其他'],
-      form: { province: '', city: '', district: '', install_year: '', material: '', latitude: null, longitude: null, address: '' }
+      form: { province: '', city: '', district: '', install_year: '', material: '', inscription: '', latitude: null, longitude: null, address: '' }
     }
   },
   methods: {
@@ -181,6 +187,7 @@ export default {
           district: this.form.district,
           install_year: this.form.install_year ? parseInt(this.form.install_year) : null,
           material: this.form.material,
+          inscription: this.form.inscription || null,
           latitude: this.form.latitude != null ? Number(this.form.latitude) : null,
           longitude: this.form.longitude != null ? Number(this.form.longitude) : null,
           uploader_device_id: deviceId,

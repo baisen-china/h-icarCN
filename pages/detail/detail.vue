@@ -6,6 +6,7 @@
     <view class="meta-box">
       <text class="title"><text v-if="medalIcon">{{ medalIcon }} </text>📍 {{ item.province }} {{ item.city }} {{ item.district }}</text>
       <text class="row">年份：{{ item.install_year || '未知' }} ｜ 材质：{{ item.material || '未知' }}</text>
+      <text class="row inscription" v-if="item.inscription">铭文 / 铸造厂：{{ item.inscription }}</text>
       <text class="row age" v-if="item.install_year">年龄：{{ currentYear - item.install_year }} 年</text>
       <text class="row">上传时间：{{ item.created_at ? fmtTime(item.created_at) : '' }}</text>
       <text class="row">上传者：{{ item.display_name || '匿名用户' }}</text>
@@ -230,6 +231,7 @@ export default {
 .title { font-size: 17px; font-weight: bold; display: block; margin-bottom: 8px; }
 .row { display: block; font-size: 14px; color: #555; line-height: 1.8; }
 .age { color: #ff6b00; font-weight: bold; }
+.row.inscription { color: #8a5a00; font-weight: bold; }
 .geo-box { background: #fff; padding: 16px; margin-bottom: 10px; }
 .geo-title { font-size: 15px; font-weight: bold; margin-bottom: 8px; }
 .geo-addr { font-size: 14px; color: #333; line-height: 1.6; word-break: break-all; }

@@ -27,6 +27,7 @@
         <view class="info">
           <text class="title"><text v-if="medals[item.id] && medals[item.id].icon">{{ medals[item.id].icon }} </text>📍 {{ item.province || '未知' }} {{ item.city || '' }} {{ item.district || '' }}</text>
           <text class="meta">年份：{{ item.install_year || '未知' }} ｜ 材质：{{ item.material || '未知' }}</text>
+          <text class="meta inscription" v-if="item.inscription">铭文：{{ item.inscription }}</text>
           <text class="meta">上传者：{{ item.display_name || '匿名' }}</text>
           <text class="age" v-if="item.install_year">年龄：{{ currentYear - item.install_year }} 年</text>
           <view class="like-mini" @click.stop="doLike(item)">
@@ -83,7 +84,6 @@
     <!-- #endif -->
 
     <view class="sale-row">
-      <text class="sale">本域名待价而沽，有意者请联系QQ:24028；对，本QQ也可以卖！</text>
       <view class="reward-mini" @click="openReward">
         <text class="reward-mini-icon">☕</text>
         <text class="reward-mini-text">打赏</text>
@@ -134,9 +134,9 @@ export default {
       province: '',
       years: ['全部年份'],
       year: '',
-      sort: 'age_desc',
+      sort: 'created',
       sortOptions: ['最老优先', '最新优先', '最近上传'],
-      sortLabel: '最老优先',
+      sortLabel: '最近上传',
       currentYear: new Date().getFullYear(),
       visitCount: 0,
       likeCounts: {},
@@ -314,6 +314,7 @@ export default {
 .info { padding: 10px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .title { font-size: 15px; font-weight: bold; }
 .meta { font-size: 12px; color: #666; }
+.meta.inscription { color: #8a5a00; font-weight: bold; }
 .age { font-size: 13px; color: #ff6b00; font-weight: bold; }
 .like-mini { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #ff6b00; font-weight: bold; }
 .like-mini .like-tip { font-size: 11px; color: #999; font-weight: normal; }
