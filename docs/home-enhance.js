@@ -1,4 +1,5 @@
 /* 首页增强脚本
+ * 0) 品牌文案：标题「井盖龙虎榜」→「沉默的井盖」，并在列表上方加一段话术
  * 1) 电脑端（>=768px）井盖列表两列显示，移动端保持一列
  * 2) 每个井盖卡片追加「💬 跟帖 N」和「查看详情 →」链接
  * 通过拦截 Supabase 的 manholes 查询响应拿到当前列表 id 顺序（与 DOM 卡片一一对应，
@@ -18,6 +19,9 @@
     '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
     '  .page > .list .card{margin-bottom:0;}',
     '}',
+    '.he-brand{margin:2px 2px 12px;padding:14px 16px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;}',
+    '.he-brand .he-brand-title{display:block;margin:0 0 5px;font-size:18px;font-weight:700;letter-spacing:2px;color:#143a63;}',
+    '.he-brand .he-brand-sub{display:block;font-size:12px;line-height:1.7;color:#64748b;}',
     '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
     '.he-comments{font-size:12px;color:#64748b;}',
     '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
@@ -144,10 +148,49 @@
     return true;
   }
 
+  // ---- 品牌文案：改标题 + 列表上方加话术 ----
+  function applyBrand() {
+    if (document.title.indexOf('井盖龙虎榜') >= 0) {
+      document.title = document.title.replace(/井盖龙虎榜/g, '沉默的井盖');
+    }
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta && meta.content.indexOf('井盖龙虎榜') >= 0) {
+      meta.content = meta.content.replace(/井盖龙虎榜/g, '沉默的井盖');
+    }
+    // 替换页面内所有可见的旧品牌文本（导航栏标题等）
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walk.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf('井盖龙虎榜') >= 0) {
+        node.nodeValue = node.nodeValue.replace(/井盖龙虎榜/g, '沉默的井盖');
+      }
+    }
+    // 列表/空状态上方插入品牌话术（只插一次）
+    if (document.getElementById('he-brand')) return;
+    var anchor = document.querySelector('.page > .list') ||
+                 document.querySelector('.list') ||
+                 document.querySelector('.empty');
+    if (!anchor || !anchor.parentNode) return;
+    var brand = document.createElement('view');
+    brand.id = 'he-brand';
+    brand.className = 'he-brand';
+    var h = document.createElement('text');
+    h.className = 'he-brand-title';
+    h.textContent = '沉默的井盖';
+    var p = document.createElement('text');
+    p.className = 'he-brand-sub';
+    p.textContent = '默默支撑起城市大街小巷车辆行人的平安出行。它们不说话，却记得每一年车轮与脚步的经过。';
+    brand.appendChild(h); brand.appendChild(p);
+    anchor.parentNode.insertBefore(brand, anchor);
+  }
+
   function start() {
     hookFetch();
     hookXHR();
     addStyle();
+    applyBrand();
+    // 品牌节点随列表渲染可能被重建，补一次
+    setTimeout(applyBrand, 1500);
     var n = 0;
     var t = setInterval(function () {
       if (decorate() || ++n > 150) clearInterval(t); // 最多等 15 秒
