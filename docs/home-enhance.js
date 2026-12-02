@@ -10,6 +10,13 @@
 (function () {
   'use strict';
 
+  // 兜底：App.vue 的 <script setup> 用了 onLaunch / onAppShow / onAppHide 等 App 级钩子却未 import。
+  // HBuilderX 传统编译会自动注入这些全局钩子，Vite/CLI 编译不会，控制台会刷 ReferenceError。
+  // 这里补同名全局空函数消除报错；这些回调本就未执行，页面行为保持不变。
+  ['onLaunch', 'onAppShow', 'onAppHide', 'onExit', 'onLastPageBackPress'].forEach(function (n) {
+    if (typeof window[n] === 'undefined') window[n] = function () {};
+  });
+
   var SB = 'https://etxxigwpnhjjbebybdoz.supabase.co/rest/v1/';
   var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
   var STYLE_ID = 'home-enhance-style';
@@ -28,10 +35,15 @@
     '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
     '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
     '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
-    '.he-poem-track{animation:he-poem-scroll 30s linear infinite;}',
-    '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
+    '.he-poem-track{will-change:transform;}',
     '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
-    '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
+    /* 地图行重排：电脑端把地图+访客并入筛选行，移动端整行移到诗下方 */
+    '.topbar.he-merged{display:none !important;}',
+    '.filter.he-withbar{display:flex;align-items:center;gap:10px;}',
+    '.filter.he-withbar .mapbtn{flex:0 0 auto;order:-1;}',
+    '.filter.he-withbar .idbar{flex:0 0 auto;order:99;margin-left:auto;}',
+    '.filter.he-withbar .mapbtn,.filter.he-withbar .idbar{white-space:nowrap;}',
+    '.topbar.he-afterpoem{margin-top:2px;}',
     '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
     '.he-comments{font-size:12px;color:#64748b;}',
     '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
@@ -286,7 +298,70 @@
     box.appendChild(track);
     // 插到地图行后面（紧跟 .topbar）
     topbar.parentNode.insertBefore(box, topbar.nextSibling);
+    startPoemScroll();
     return true;
+  }
+
+  // CSS animation 在 uni-app 的 <view> 自定义元素上不产生的 transform（实测 running 但 transform 不变），
+  // 改用 rAF 直接改 style.transform 驱动滚动。
+  var poemScrollStarted = false;
+  function startPoemScroll() {
+    if (poemScrollStarted) return;
+    poemScrollStarted = true;
+    var track = document.querySelector('.he-poem-track');
+    var box = document.getElementById('he-poem');
+    if (!track || !box) { poemScrollStarted = false; return; }
+    var offset = 0, last = 0, paused = false;
+    box.addEventListener('mouseenter', function () { paused = true; });
+    box.addEventListener('mouseleave', function () { paused = false; });
+    function frame(ts) {
+      if (!last) last = ts;
+      var dt = ts - last; last = ts;
+      if (!paused && document.visibilityState !== 'hidden') {
+        // 速度：约 30s 走完一整轮（42 行 × 26px / 2 = 546px）
+        offset += dt * (546 / 30000);
+        var half = (track.scrollHeight || track.children.length * 26) / 2;
+        if (half > 0 && offset >= half) offset -= half;
+        track.style.transform = 'translateY(' + (-offset) + 'px)';
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // 地图行重排：
+  // 电脑端(>=768px)：把 .mapbtn 移到 .filter 开头、.idbar 移到 .filter 末尾，原 .topbar 隐藏
+  // 移动端(<768px)：地图行整体移到诗下方，保持原结构
+  var lastLayout = '';
+  function arrangeTopbar() {
+    var topbar = document.querySelector('.topbar');
+    var filter = document.querySelector('.filter');
+    var poem = document.getElementById('he-poem');
+    if (!topbar || !filter || !poem) return;
+    var mapbtn = topbar.querySelector('.mapbtn');
+    var idbar = topbar.querySelector('.idbar');
+    if (!mapbtn || !idbar) return;
+    var desktop = window.innerWidth >= 768;
+    var mode = desktop ? 'desktop' : 'mobile';
+    if (mode === lastLayout) return;
+    lastLayout = mode;
+
+    if (desktop) {
+      // 移动按钮/身份条进筛选行
+      filter.insertBefore(mapbtn, filter.firstChild);
+      filter.appendChild(idbar);
+      filter.classList.add('he-withbar');
+      topbar.classList.add('he-merged');
+      topbar.classList.remove('he-afterpoem');
+    } else {
+      // 还原到 topbar，并把 topbar 移到诗下方
+      topbar.insertBefore(mapbtn, topbar.firstChild);
+      topbar.appendChild(idbar);
+      filter.classList.remove('he-withbar');
+      topbar.classList.remove('he-merged');
+      topbar.classList.add('he-afterpoem');
+      if (poem.nextSibling !== topbar) poem.parentNode.insertBefore(topbar, poem.nextSibling);
+    }
   }
 
   // 话术块若最初插在 #app 顶部，数据加载后移到列表/筛选器上方
@@ -311,11 +386,22 @@
       if (!brandDone && applyBrand()) brandDone = true;
       if (!poemDone && applyPoem()) poemDone = true;
       repositionBrand();
+      arrangeTopbar();
       var done = decorate();
       if (done && !nativeMode) loadComments(); // 仅旧产物需要注入跟帖数
       if (done && brandDone && poemDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
       if (n > 150) clearInterval(t); // 最多等 15 秒
     }, 100);
+
+    // 窗口尺寸变化时重新排布地图行（resize + 定时轮询双保险）
+    if (window.addEventListener) {
+      var rzTimer;
+      window.addEventListener('resize', function () {
+        clearTimeout(rzTimer);
+        rzTimer = setTimeout(arrangeTopbar, 120);
+      });
+    }
+    setInterval(arrangeTopbar, 1000);
 
     // 筛选/排序后列表重渲染：补装饰
     setTimeout(function () {
