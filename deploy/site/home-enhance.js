@@ -23,7 +23,7 @@
     '.he-brand{margin:2px 2px 12px;padding:16px 18px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;overflow:hidden;}',
     '.he-brand .he-brand-title{display:block;margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:3px;color:#143a63;text-align:center;}',
     '.he-brand .he-brand-sub{display:block;font-size:13px;line-height:1.6;color:#64748b;text-align:center;margin-bottom:10px;}',
-    '.he-poem{height:168px;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);}',
+    '.he-poem{height:168px !important;max-height:168px !important;min-height:168px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);}',
     '.he-poem-track{animation:he-poem-scroll 48s linear infinite;}',
     '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
     '.he-poem-line{display:block;font-size:13px;line-height:2;color:#334155;text-align:center;white-space:pre-wrap;}',
