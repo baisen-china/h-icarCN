@@ -169,7 +169,9 @@
     if (document.getElementById('he-brand')) return true;
     var anchor = document.querySelector('.page > .list') ||
                  document.querySelector('.list') ||
-                 document.querySelector('.empty');
+                 document.querySelector('.empty') ||
+                 document.querySelector('.filter') ||
+                 document.querySelector('.topbar');
     if (!anchor || !anchor.parentNode) return false;
     var brand = document.createElement('view');
     brand.id = 'he-brand';
