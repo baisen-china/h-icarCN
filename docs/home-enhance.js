@@ -37,10 +37,14 @@
     '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
         // 关键：track 必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
     // 而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在变但画面不动。
-    '.he-poem-track{display:block !important;will-change:transform;animation:he-poem-scroll 30s linear infinite;}',
+    // 平移距离用 --poem-cycle 变量（运行时按「一个循环」的真实高度测量）：诗写 2 遍，一个循环走 2 次诗文。
+    // 动画挂在他 .he-anim 类上：等 --poem-cycle 量好后再加，避免首帧跳变。
+    '.he-poem-track{display:block !important;will-change:transform;}',
+    '.he-poem-track.he-anim{animation:he-poem-scroll 66s linear infinite;}',
     '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
-    '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
+    '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(var(--poem-cycle,-1196px))}}',
     '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
+    '.he-poem-gap{color:transparent;}',
     /* 地图行重排：电脑端把地图+访客并入筛选行，移动端整行移到诗下方 */
     '.topbar.he-merged{display:none !important;}',
     '.filter.he-withbar{display:flex;align-items:center;gap:10px;}',
@@ -300,6 +304,10 @@
     '它们还是不说话',
     '只是终于被看见了'
   ];
+  // 结尾空行数：分清「这一遍唱完」与「下一遍开始」
+  var POEM_GAP = 2;
+  // 末尾补几行做无缝接缝：只需够填满可视区（3 行），留一行余量
+  var POEM_TAIL = 4;
 
   function applyPoem() {
     if (document.getElementById('he-poem')) return true;
@@ -310,7 +318,9 @@
     box.className = 'he-poem';
     var track = document.createElement('view');
     track.className = 'he-poem-track';
-    // 内容复制两遍，配合 translateY(-50%) 实现无缝循环
+
+    // 诗写两遍（复制 1 遍）：一个循环正好走 2 次诗文。
+    // 每遍诗结尾补 2 行空行 —— 让读者能分清「这一遍唱完了」与「下一遍开始了」。
     for (var rep = 0; rep < 2; rep++) {
       for (var i = 0; i < POEM.length; i++) {
         var line = document.createElement('text');
@@ -318,10 +328,39 @@
         line.textContent = POEM[i];
         track.appendChild(line);
       }
+      // 结尾空行：用不换行空格占位，保证行高与正文一致（26px）
+      for (var g = 0; g < POEM_GAP; g++) {
+        var gap = document.createElement('text');
+        gap.className = 'he-poem-line he-poem-gap';
+        gap.textContent = '\u00a0';
+        track.appendChild(gap);
+      }
     }
+
+    // 无缝循环的关键：末尾补「开头几行」当接缝用。
+    // CSS animation 走到终点会瞬间跳回起点，若终点帧与起点帧画面一致就看不出跳变。
+    // 补的行数只需够填满可视区（3 行），多补一行留余量。
+    for (var t = 0; t < POEM_TAIL; t++) {
+      var tail = document.createElement('text');
+      tail.className = 'he-poem-line';
+      tail.textContent = POEM[t];
+      track.appendChild(tail);
+    }
+
     box.appendChild(track);
     // 插到地图行后面（紧跟 .topbar）
     topbar.parentNode.insertBefore(box, topbar.nextSibling);
+
+    // 测量「一个循环」（2 遍诗 + 各自的空行）的真实高度，交给 CSS 变量
+    var cycleH = 0;
+    var perCopy = POEM.length + POEM_GAP;
+    for (var k = 0; k < perCopy * 2; k++) {
+      var h = track.children[k].getBoundingClientRect().height;
+      if (h > 0) cycleH += h;
+    }
+    if (cycleH > 0) track.style.setProperty('--poem-cycle', (-cycleH) + 'px');
+    // 变量量好后再启动动画，避免首帧用 fallback 值导致跳变
+    track.className += ' he-anim';
     return true;
   }
 
