@@ -49,7 +49,11 @@
     '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
     '.he-detail:active{opacity:.6;}',
     /* 详情页留言区留白，避免 fixed 的「我要留言」按钮盖住最后一条 */
-    '.comment-section{padding-bottom:100px !important;}'
+    '.comment-section{padding-bottom:100px !important;}',
+    /* 首页：品牌块顶替原生导航栏（「沉默的井盖」小标题原本所在的位置） */
+    'body.he-home .uni-page-head{display:none !important;}',
+    'body.he-home uni-page-wrapper{margin-top:0 !important;padding-top:0 !important;}',
+    'body.he-home .he-brand{margin:14px 2px 8px !important;}'
   ].join('');
 
   // ---- 图片压缩：在数据层把 Supabase 原图 URL 改走 wsrv.nl 代理 ----
@@ -206,7 +210,20 @@
     return true;
   }
 
-  // ---- 品牌文案：改标题 + 列表上方加话术 ----
+  // ---- 品牌文案：改标题 + 品牌块顶替首页顶部导航栏 ----
+  // 找到首页所在的 uni-page 容器（首页特征：内部有 .page）
+  function findHomePage() {
+    var p = document.querySelector('.page');
+    while (p && p.tagName && p.tagName.toLowerCase() !== 'uni-page') p = p.parentElement;
+    return p;
+  }
+  // 路由判定：只有首页隐藏原生导航栏，详情页/上传页保持原样
+  function syncHomeMode() {
+    var h = location.hash || '';
+    var home = h === '' || h === '#/' || h.indexOf('#/pages/index/index') >= 0;
+    if (home) document.body.classList.add('he-home');
+    else document.body.classList.remove('he-home');
+  }
   function applyBrand() {
     if (document.title.indexOf('井盖龙虎榜') >= 0) {
       document.title = document.title.replace(/井盖龙虎榜/g, '沉默的井盖');
@@ -249,6 +266,9 @@
 
     if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
     else anchor.parentNode.insertBefore(brand, anchor);
+    // 优先放到首页 uni-page 顶部：顶替原生导航栏（原小标题所在处）
+    var uniPage = findHomePage();
+    if (uniPage) uniPage.insertBefore(brand, uniPage.firstChild);
     return true;
   }
 
@@ -364,21 +384,22 @@
     }
   }
 
-  // 话术块若最初插在 #app 顶部，数据加载后移到列表/筛选器上方
+  // 品牌块始终置于首页顶部（顶替原生导航栏），幂等
   function repositionBrand() {
     var brand = document.getElementById('he-brand');
-    if (!brand || !brand.parentNode || brand.parentNode.id !== 'app') return;
-    var target = document.querySelector('.page > .list') ||
-                 document.querySelector('.list') ||
-                 document.querySelector('.empty') ||
-                 document.querySelector('.filter');
-    if (target && target.parentNode) target.parentNode.insertBefore(brand, target);
+    if (!brand) return;
+    var uniPage = findHomePage();
+    if (uniPage && brand.parentNode !== uniPage) uniPage.insertBefore(brand, uniPage.firstChild);
   }
 
   function start() {
     hookFetch();
     hookXHR();
     addStyle();
+    syncHomeMode();
+    if (window.addEventListener) {
+      window.addEventListener('hashchange', syncHomeMode);
+    }
     var n = 0;
     var brandDone = false;
     var poemDone = false;
