@@ -189,6 +189,17 @@
     return true;
   }
 
+  // 话术块若最初插在 #app 顶部，数据加载后移到列表/筛选器上方
+  function repositionBrand() {
+    var brand = document.getElementById('he-brand');
+    if (!brand || !brand.parentNode || brand.parentNode.id !== 'app') return;
+    var target = document.querySelector('.page > .list') ||
+                 document.querySelector('.list') ||
+                 document.querySelector('.empty') ||
+                 document.querySelector('.filter');
+    if (target && target.parentNode) target.parentNode.insertBefore(brand, target);
+  }
+
   function start() {
     hookFetch();
     hookXHR();
@@ -197,6 +208,7 @@
     var brandDone = false;
     var t = setInterval(function () {
       if (!brandDone && applyBrand()) brandDone = true;
+      repositionBrand();
       if (decorate() && brandDone && ++n > 5) clearInterval(t); // 渲染完成后再观察几轮
       if (n > 150) clearInterval(t); // 最多等 15 秒
     }, 100);
