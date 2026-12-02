@@ -2,6 +2,8 @@
  * 0) 品牌文案：标题「井盖龙虎榜」→「沉默的井盖」，并在列表上方加一段话术
  * 1) 电脑端（>=768px）井盖列表两列显示，移动端保持一列
  * 2) 每个井盖卡片追加「💬 跟帖 N」和「查看详情 →」链接
+ * 3) 图片走 wsrv.nl 代理缩至 800px/q75（Supabase Storage 变换参数在此项目无效）
+ * 4) 详情页留言区加底部留白，避免「我要留言」浮层盖住最后一条
  * 通过拦截 Supabase 的 manholes 查询响应拿到当前列表 id 顺序（与 DOM 卡片一一对应，
  * 筛选/排序后同样准确），再单独统计 comments 表跟帖数。
  */
@@ -11,6 +13,7 @@
   var SB = 'https://etxxigwpnhjjbebybdoz.supabase.co/rest/v1/';
   var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
   var STYLE_ID = 'home-enhance-style';
+  var IMG_PROXY = 'https://wsrv.nl/?w=800&q=75&output=jpg&url=';
   var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
   var commentMap = {};   // id -> 跟帖数
   var nativeMode = false; // 新编译产物已原生包含跟帖/详情/两列，此时只补话术块
@@ -32,8 +35,21 @@
     '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
     '.he-comments{font-size:12px;color:#64748b;}',
     '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
-    '.he-detail:active{opacity:.6;}'
+    '.he-detail:active{opacity:.6;}',
+    /* 详情页留言区留白，避免 fixed 的「我要留言」按钮盖住最后一条 */
+    '.comment-section{padding-bottom:100px !important;}'
   ].join('');
+
+  // ---- 图片压缩：在数据层把 Supabase 原图 URL 改走 wsrv.nl 代理 ----
+  // Supabase Storage 的 ?width=&quality= 变换在本项目未生效（实测返回原图），
+  // 因此在 fetch/XHR 响应文本里直接替换 image_url，让组件拿到干净的小图地址。
+  var IMG_RE = /https:\/\/etxxigwpnhjjbebybdoz\.supabase\.co\/storage\/v1\/object\/public\/manhole-images\/[^"\\]+/g;
+  function rewriteImageUrls(text) {
+    if (!text || text.indexOf('manhole-images') < 0) return text;
+    return text.replace(IMG_RE, function (m) {
+      return IMG_PROXY + encodeURIComponent(m);
+    });
+  }
 
   function addStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -69,7 +85,18 @@
       var url = String(args[0] && args[0].url || args[0] || '');
       return orig.apply(this, args).then(function (res) {
         if (url.indexOf('supabase') >= 0 && res.clone) {
-          res.clone().text().then(function (t) { parseRows(t, url); }).catch(function () {});
+          // 读取一次文本：既用于拿 id 顺序，也用于替换图片 URL
+          return res.clone().text().then(function (t) {
+            parseRows(t, url);
+            var t2 = rewriteImageUrls(t);
+            if (t2 === t || !window.Response) return res;
+            // 用改写后的 body 造一个新 Response 还给业务层
+            try {
+              return new Response(t2, {
+                status: res.status, statusText: res.statusText, headers: res.headers
+              });
+            } catch (e) { return res; }
+          }).catch(function () { return res; });
         }
         return res;
       });
@@ -88,7 +115,15 @@
       var self = this;
       this.addEventListener('load', function () {
         if (self.__heUrl && self.__heUrl.indexOf('supabase') >= 0) {
-          parseRows(self.responseText, self.__heUrl);
+          var t = self.responseText;
+          parseRows(t, self.__heUrl);
+          var t2 = rewriteImageUrls(t);
+          if (t2 !== t) {
+            try {
+              Object.defineProperty(self, 'responseText', { value: t2, configurable: true });
+              Object.defineProperty(self, 'response', { value: t2, configurable: true });
+            } catch (e) {}
+          }
         }
       });
       return origSend.apply(this, arguments);
