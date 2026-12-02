@@ -1,0 +1,173 @@
+/* 首页增强脚本
+ * 1) 电脑端（>=768px）井盖列表两列显示，移动端保持一列
+ * 2) 每个井盖卡片追加「💬 跟帖 N」和「查看详情 →」链接
+ * 通过拦截 Supabase 的 manholes 查询响应拿到当前列表 id 顺序（与 DOM 卡片一一对应，
+ * 筛选/排序后同样准确），再单独统计 comments 表跟帖数。
+ */
+(function () {
+  'use strict';
+
+  var SB = 'https://etxxigwpnhjjbebybdoz.supabase.co/rest/v1/';
+  var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
+  var STYLE_ID = 'home-enhance-style';
+  var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
+  var commentMap = {};   // id -> 跟帖数
+
+  var css = [
+    '@media (min-width: 768px){',
+    '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
+    '  .page > .list .card{margin-bottom:0;}',
+    '}',
+    '.he-bar{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap;}',
+    '.he-comments{font-size:12px;color:#64748b;}',
+    '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
+    '.he-detail:active{opacity:.6;}'
+  ].join('');
+
+  function addStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var s = document.createElement('style');
+    s.id = STYLE_ID;
+    s.textContent = css;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function headers() {
+    return { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY };
+  }
+
+  // ---- 拦截 Supabase 响应，拿到首页实际加载的井盖 id 顺序 ----
+  function parseRows(text, url) {
+    if (!text || text.charAt(0) !== '[') return;
+    try {
+      var rows = JSON.parse(text);
+      if (!rows.length) return;
+      // manholes 列表查询：带 id 和 province/city 字段
+      if (url.indexOf('/manholes?') >= 0 && rows[0].id != null && rows[0].province != null) {
+        items = rows.map(function (r) { return r.id; });
+        decorate();
+      }
+    } catch (e) {}
+  }
+
+  function hookFetch() {
+    if (!window.fetch) return;
+    var orig = window.fetch;
+    window.fetch = function () {
+      var args = arguments;
+      var url = String(args[0] && args[0].url || args[0] || '');
+      return orig.apply(this, args).then(function (res) {
+        if (url.indexOf('supabase') >= 0 && res.clone) {
+          res.clone().text().then(function (t) { parseRows(t, url); }).catch(function () {});
+        }
+        return res;
+      });
+    };
+  }
+
+  function hookXHR() {
+    if (!window.XMLHttpRequest) return;
+    var origOpen = XMLHttpRequest.prototype.open;
+    var origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      this.__heUrl = String(u || '');
+      return origOpen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      var self = this;
+      this.addEventListener('load', function () {
+        if (self.__heUrl && self.__heUrl.indexOf('supabase') >= 0) {
+          parseRows(self.responseText, self.__heUrl);
+        }
+      });
+      return origSend.apply(this, arguments);
+    };
+  }
+
+  // ---- 统计跟帖数 ----
+  function loadComments() {
+    fetch(SB + 'comments?select=manhole_id&limit=1000', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var m = {};
+        (rows || []).forEach(function (c) {
+          var id = c.manhole_id;
+          if (id != null) m[id] = (m[id] || 0) + 1;
+        });
+        commentMap = m;
+        refreshCounts();
+      })
+      .catch(function () {});
+  }
+
+  function refreshCounts() {
+    var bars = document.querySelectorAll('.he-bar');
+    for (var i = 0; i < bars.length; i++) {
+      var cm = bars[i].querySelector('.he-comments');
+      var id = items[i];
+      if (cm && id != null) cm.textContent = '💬 跟帖 ' + (commentMap[id] || 0);
+    }
+  }
+
+  function decorate() {
+    addStyle();
+    var list = document.querySelector('.page > .list') || document.querySelector('.list');
+    if (!list) return false;
+    var cards = list.querySelectorAll('.card');
+    if (!cards.length) return false;
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.querySelector('.he-bar')) continue;
+      var info = card.querySelector('.info');
+      if (!info) continue;
+      var bar = document.createElement('view');
+      bar.className = 'he-bar';
+
+      var cm = document.createElement('text');
+      cm.className = 'he-comments';
+      cm.textContent = '💬 跟帖 0';
+      bar.appendChild(cm);
+
+      var id = items[i];
+      if (id != null) {
+        var a = document.createElement('a');
+        a.className = 'he-detail';
+        a.href = '#/pages/detail/detail?id=' + id;
+        a.textContent = '查看详情 →';
+        a.addEventListener('click', function (e) { e.stopPropagation(); });
+        bar.appendChild(a);
+      }
+      info.appendChild(bar);
+    }
+    refreshCounts();
+    return true;
+  }
+
+  function start() {
+    hookFetch();
+    hookXHR();
+    addStyle();
+    var n = 0;
+    var t = setInterval(function () {
+      if (decorate() || ++n > 150) clearInterval(t); // 最多等 15 秒
+    }, 100);
+    loadComments();
+
+    // 筛选/排序后列表重渲染：补装饰
+    setTimeout(function () {
+      var list = document.querySelector('.page > .list') || document.querySelector('.list');
+      if (!list || !window.MutationObserver) return;
+      new MutationObserver(function () {
+        var cards = list.querySelectorAll('.card');
+        if (cards.length && !list.querySelector('.he-bar')) decorate();
+      }).observe(list, { childList: true });
+    }, 3000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();

@@ -75,9 +75,13 @@ copy /Y "C:\c\中国人的进销存系统.zip" "%DST%\download\jxc-system.zip" >
 
 echo 正在复制友情链接增强脚本 → %DST%\friend-links.js ...
 copy /Y "deploy\site\friend-links.js" "%DST%\friend-links.js" >nul
+echo 正在复制首页增强脚本 → %DST%\home-enhance.js ...
+copy /Y "deploy\site\home-enhance.js" "%DST%\home-enhance.js" >nul
 REM 注入脚本引用（若 index.html 尚未包含）
 findstr /C:"friend-links.js" "%DST%\index.html" >nul
 if errorlevel 1 powershell -NoProfile -Command "$p='%DST%\index.html'; $c=Get-Content $p -Raw -Encoding UTF8; $c=$c.Replace('</body>','<script src=\"/friend-links.js\"></script>' + [Environment]::NewLine + '</body>'); Set-Content $p $c -Encoding UTF8 -NoNewline"
+findstr /C:"home-enhance.js" "%DST%\index.html" >nul
+if errorlevel 1 powershell -NoProfile -Command "$p='%DST%\index.html'; $c=Get-Content $p -Raw -Encoding UTF8; $c=$c.Replace('</body>','<script src=\"/home-enhance.js\"></script>' + [Environment]::NewLine + '</body>'); Set-Content $p $c -Encoding UTF8 -NoNewline"
 
 echo h-icar.cn> "%DST%\CNAME"
 echo. > "%DST%\.nojekyll"

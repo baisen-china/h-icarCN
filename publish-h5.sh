@@ -70,9 +70,14 @@ cp -f "C:/c/中国人的进销存系统.zip" "$DST/download/jxc-system.zip"
 
 echo "正在复制友情链接增强脚本 → $DST/friend-links.js ..."
 cp deploy/site/friend-links.js "$DST/friend-links.js"
+echo "正在复制首页增强脚本 → $DST/home-enhance.js ..."
+cp deploy/site/home-enhance.js "$DST/home-enhance.js"
 # 注入脚本引用（若 index.html 尚未包含）
 if ! grep -q 'friend-links.js' "$DST/index.html"; then
   sed -i 's#</body>#<script src="/friend-links.js"></script>\n</body>#' "$DST/index.html"
+fi
+if ! grep -q 'home-enhance.js' "$DST/index.html"; then
+  sed -i 's#</body>#<script src="/home-enhance.js"></script>\n</body>#' "$DST/index.html"
 fi
 
 printf 'h-icar.cn' > "$DST/CNAME"

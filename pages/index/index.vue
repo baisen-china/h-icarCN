@@ -33,6 +33,10 @@
             <text :class="{ on: likedToday(item.id) }">👍 {{ likeCounts[item.id] || 0 }}</text>
             <text class="like-tip">{{ likedToday(item.id) ? '今日已赞' : '点赞' }}</text>
           </view>
+          <view class="he-bar">
+            <text class="he-comments">💬 跟帖 {{ commentCounts[item.id] || 0 }}</text>
+            <text class="he-detail" @click.stop="goDetail(item)">查看详情 →</text>
+          </view>
         </view>
       </view>
     </view>
@@ -136,6 +140,7 @@ export default {
       currentYear: new Date().getFullYear(),
       visitCount: 0,
       likeCounts: {},
+      commentCounts: {},
       rewardVisible: false,
       rewardQrCode: rewardQrCode,
       isMobile: IS_MOBILE,
@@ -191,7 +196,16 @@ export default {
       this.medals = computeMedals(this.list, this.currentYear)
       // 批量拉取点赞数
       this.likeCounts = await fetchLikeCounts(this.list.map(i => i.id))
+      // 批量拉取跟帖数
+      this.loadCommentCounts()
     },
+    async loadCommentCounts() {
+      try {
+        const { data } = await supabase.from('comments').select('manhole_id').limit(1000)
+        const m = {}
+        ;(data || []).forEach(c => { if (c.manhole_id != null) m[c.manhole_id] = (m[c.manhole_id] || 0) + 1 })
+        this.commentCounts = m
+      } catch (e) {}
     medalIcon(item) {
       const md = this.medals[item.id]
       return md ? md.icon : ''
@@ -303,6 +317,14 @@ export default {
 .like-mini { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #ff6b00; font-weight: bold; }
 .like-mini .like-tip { font-size: 11px; color: #999; font-weight: normal; }
 .like-mini .on { color: #ff6b00; }
+.he-bar { display: flex; align-items: center; gap: 14px; margin-top: 4px; flex-wrap: wrap; }
+.he-comments { font-size: 12px; color: #64748b; }
+.he-detail { font-size: 12px; color: #2b7cf6; font-weight: bold; }
+/* 电脑端两列，移动端保持一列 */
+@media (min-width: 768px) {
+  .page > .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .page > .list .card { margin-bottom: 0; }
+}
 .empty { text-align: center; color: #999; margin-top: 60px; }
 .visit { text-align: center; color: #999; font-size: 12px; margin-top: 16px; }
 
