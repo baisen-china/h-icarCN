@@ -30,7 +30,10 @@
     '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
     '  .page > .list .card{margin-bottom:0;}',
     '}',
-    '.he-brand{margin:2px 2px 12px;padding:14px 18px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;overflow:hidden;}',
+    // 品牌块必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
+    // 内部再有 flex 子元素时，inline 盒会被拆成多个 line box，每片都重复绘制圆角+渐变背景，
+    // 于是页面左上角出现两块孤立的浅蓝碎片（标题区反而是纯白）。强制 block 后只画一整块。
+    '.he-brand{display:block !important;margin:2px 2px 12px;padding:10px 18px;background:none;border:0;border-radius:0;overflow:visible;}',
     '.he-brand .he-brand-head{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;}',
     '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
     '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
