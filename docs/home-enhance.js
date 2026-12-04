@@ -64,6 +64,10 @@
     '.he-detail:active{opacity:.6;}',
     /* 详情页留言区留白，避免 fixed 的「我要留言」按钮盖住最后一条 */
     '.comment-section{padding-bottom:100px !important;}',
+    /* 详情页大图：桌面端限宽居中，高度受视口限制（具体尺寸由 fitDetailHero 按图片比例算好写入）。
+       内部 div/img 保持 absolute + 100%，不改动定位，否则 uni-app 的图片加载逻辑会失效变灰。 */
+    'uni-image.hero.he-fit{margin:0 auto !important;display:block !important;overflow:hidden !important;border-radius:10px !important;}',
+    'uni-image.hero.he-fit > div:first-child,uni-image.hero.he-fit > img{width:100% !important;height:100% !important;object-fit:contain !important;background-size:100% 100% !important;}',
     /* 首页：品牌块顶替原生导航栏（「沉默的井盖」小标题原本所在的位置） */
     'body.he-home .uni-page-head{display:none !important;}',
     'body.he-home uni-page-wrapper{margin-top:0 !important;padding-top:0 !important;}',
@@ -424,6 +428,29 @@
     }
   }
 
+  // 详情页大图适配：按图片真实宽高比限制尺寸，避免桌面端铺满全屏。
+  // uni-app 的 mode="widthFix" 会按屏幕宽度算出一个内联 height（如 1440px 宽→1080px 高），
+  // 在桌面宽屏上这张小图被放大到铺满第一屏，信息全被挤下去。
+  // 这里按 naturalWidth/Height 等比缩放，同时受「最大宽 820」和「视口高度约 72%」双约束——
+  // 横图和竖图都不会变形，且一屏内能同时看到图片和文字信息。
+  function fitDetailHero(force) {
+    var hero = document.querySelector('uni-image.hero');
+    if (!hero) return;
+    if (!force && hero.classList.contains('he-fit')) return;
+    var img = hero.querySelector('img');
+    if (!img) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return; // 图片还没加载完，下次轮询再试
+    var maxW = window.innerWidth >= 768 ? 820 : window.innerWidth;
+    var maxH = Math.max(240, Math.round(window.innerHeight * 0.72));
+    var scale = Math.min(maxW / w, maxH / h);
+    var targetW = Math.round(w * scale);
+    var targetH = Math.round(h * scale);
+    hero.style.setProperty('width', targetW + 'px', 'important');
+    hero.style.setProperty('height', targetH + 'px', 'important');
+    hero.classList.add('he-fit');
+  }
+
   // 品牌块始终置于首页顶部（顶替原生导航栏），幂等
   function repositionBrand() {
     var brand = document.getElementById('he-brand');
@@ -459,10 +486,16 @@
       var rzTimer;
       window.addEventListener('resize', function () {
         clearTimeout(rzTimer);
-        rzTimer = setTimeout(arrangeTopbar, 120);
+        rzTimer = setTimeout(function () {
+          arrangeTopbar();
+          fitDetailHero(true); // 窗口变化时按新视口重算详情页大图
+        }, 120);
       });
     }
     setInterval(arrangeTopbar, 1000);
+    // 详情页大图适配：独立长期轮询（详情页无 brand/poem，主轮询会提前结束）
+    fitDetailHero();
+    setInterval(fitDetailHero, 300);
 
     // 筛选/排序后列表重渲染：补装饰
     setTimeout(function () {
