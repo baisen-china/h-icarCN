@@ -337,6 +337,53 @@
             border: 1px solid #e2e8f0;
             font-size: 0.8rem;
         }
+
+        /* ===== 移动端适配：尺寸随屏宽流式缩放，电脑端(>600px)完全不变 =====
+           基准：以 390px 为设计宽度，用 clamp(下限, vw 比例, 上限) 平滑缩放。
+           数字键盘用百分比 + aspect-ratio，任意宽度下自动缩放不溢出。 */
+        @media (max-width: 600px) {
+            body {
+                padding: clamp(6px, 2vw, 14px);
+                align-items: flex-start; /* 内容超高时可从顶部滚动，避免居中裁切 */
+            }
+            .container {
+                padding: clamp(14px, 5vw, 30px) clamp(10px, 3.6vw, 22px);
+                border-radius: clamp(16px, 5vw, 28px);
+            }
+            h1 { font-size: clamp(1.2rem, 6.2vw, 1.9rem); }
+            .subtitle { font-size: clamp(0.78rem, 3.6vw, 1rem); margin-bottom: clamp(14px, 4.6vw, 26px); }
+            .settings { gap: clamp(5px, 1.6vw, 10px); margin-bottom: clamp(12px, 4vw, 20px); flex-wrap: wrap; }
+            .setting-item { padding: clamp(6px, 2vw, 11px) clamp(8px, 2.6vw, 15px); gap: clamp(4px, 1.2vw, 8px); }
+            .setting-item label { font-size: clamp(0.72rem, 3.4vw, 0.95rem); white-space: nowrap; }
+            .setting-item input[type="checkbox"] { width: clamp(15px, 4.4vw, 20px); height: clamp(15px, 4.4vw, 20px); }
+            .score-board { margin-bottom: clamp(14px, 4.6vw, 26px); padding: clamp(10px, 3vw, 16px) clamp(4px, 1.2vw, 8px); }
+            .score-item { flex: 1; min-width: 0; }
+            .score-number { font-size: clamp(1.25rem, 6vw, 2rem); }
+            .score-label { font-size: clamp(0.66rem, 3.2vw, 0.9rem); white-space: nowrap; }
+            .question-area { padding: clamp(16px, 5vw, 28px) clamp(8px, 2.6vw, 14px); border-radius: clamp(14px, 4.5vw, 22px); margin-bottom: clamp(12px, 3.8vw, 20px); }
+            .question-row { gap: clamp(6px, 2vw, 12px); }
+            .question { font-size: clamp(1.7rem, 8.8vw, 3.2rem); letter-spacing: clamp(1px, 1.2vw, 5px); }
+            .answer-input {
+                width: clamp(80px, 26vw, 120px);
+                height: clamp(46px, 15vw, 62px);
+                font-size: clamp(1.5rem, 7.4vw, 2.3rem);
+                border-width: clamp(3px, 1vw, 4px);
+            }
+            .number-pad { margin-top: clamp(10px, 3vw, 16px); padding: clamp(7px, 2.2vw, 12px) clamp(4px, 1.2vw, 8px); }
+            .number-row { gap: clamp(4px, 1.4vw, 8px); margin-bottom: clamp(5px, 1.6vw, 8px); }
+            .number-btn {
+                width: calc((100% - 4 * clamp(4px, 1.4vw, 8px)) / 5);
+                height: auto; aspect-ratio: 1;
+                font-size: clamp(1.1rem, 6vw, 1.6rem);
+                border-radius: clamp(7px, 2.2vw, 12px);
+            }
+            .number-btn.clear, .number-btn.delete { width: calc((100% - clamp(4px, 1.4vw, 8px)) / 2); aspect-ratio: auto; height: clamp(40px, 12vw, 54px); font-size: clamp(0.85rem, 4.4vw, 1.15rem); }
+            .feedback { font-size: clamp(0.95rem, 5vw, 1.35rem); height: clamp(24px, 7vw, 32px); }
+            .streak { font-size: clamp(0.78rem, 4vw, 1.05rem); height: clamp(20px, 6vw, 28px); }
+            .hotkey-hint { display: none; } /* 手机无物理键盘，隐藏快捷键提示 */
+            .buttons { gap: clamp(8px, 2.6vw, 14px); }
+            .btn { padding: clamp(9px, 2.8vw, 13px) clamp(18px, 6vw, 32px); font-size: clamp(0.95rem, 5vw, 1.25rem); }
+        }
     </style>
 </head>
 <body>
