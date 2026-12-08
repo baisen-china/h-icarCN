@@ -47,37 +47,35 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
-  // 用一个链接定义创建一个 uni 风格卡片（原生 class，点击 window.open）
-  function makeNativeCard(l) {
-    var card = document.createElement('div');
-    card.className = 'friend-link';
-    card.style.cursor = 'pointer';
+  // 克隆一个原生卡片作为模板再改文字：uni-app 编译后的 CSS 带 scoped 属性
+  // （.friend-link[data-v-xxx]），直接 createElement 的卡片没有该属性会掉样式，
+  // cloneNode 能完整保留 scoped 属性、结构与样式，仅替换文本并绑定点击。
+  function makeNativeCard(l, template) {
+    var card = template.cloneNode(true);
+    var icon = card.querySelector('.friend-icon');
+    var t = card.querySelector('.friend-title');
+    var sub = card.querySelector('.friend-sub');
+    if (icon) icon.textContent = l.icon;
+    if (t) t.textContent = l.title;
+    if (sub) sub.textContent = l.sub;
     card.addEventListener('click', function () {
       window.open(l.href, '_blank');
     });
-    var icon = document.createElement('span');
-    icon.className = 'friend-icon';
-    icon.textContent = l.icon;
-    var t = document.createElement('span');
-    t.className = 'friend-title';
-    t.textContent = l.title;
-    var sub = document.createElement('span');
-    sub.className = 'friend-sub';
-    sub.textContent = l.sub;
-    card.appendChild(icon); card.appendChild(t); card.appendChild(sub);
     return card;
   }
 
   // 新版产物：往原生 .friend-grid 补缺失入口
   function patchNative(grid) {
     var existing = grid.querySelectorAll('.friend-link');
+    if (!existing.length) return false;
+    var template = existing[0]; // 克隆第一个原生卡片作模板
     var text = '';
     for (var i = 0; i < existing.length; i++) text += (existing[i].textContent || '') + '|';
     var added = 0;
     LINKS.forEach(function (l, idx) {
       var key = MATCH_KEY[idx];
       if (!key || text.indexOf(key) >= 0) return; // 原生已有该入口
-      grid.appendChild(makeNativeCard(l));
+      grid.appendChild(makeNativeCard(l, template));
       text += key + '|';
       added++;
     });
