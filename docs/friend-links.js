@@ -1,9 +1,11 @@
 /* 友情链接增强脚本
- * 作用：在 H5 首页底部把旧的单个「3D 地球」入口扩展为九个入口（每行三个）：
+ * 作用：在 H5 首页底部友情链接区补齐入口（每行三个）：
  *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气 / 进销存系统
  *   雷霆空战 / 随时随地背唐诗 / 幼儿加减法练习
- * 说明：源码 pages/index/index.vue 已同步改为多入口；本脚本用于当前已发行的
- *       旧版 H5 产物，待下次 HBuilderX 重新发行（新产物自带入口）后自动跳过。
+ * 兼容两种产物：
+ *   1) 新版产物自带 .friend-section/.friend-grid（原生若干入口）→ 只补缺失的卡片，
+ *      复用原生 class 与 window.open 行为，不整块替换，避免丢失原生入口。
+ *   2) 旧版产物只有单个 .friend-link → 整块替换为完整的九宫格。
  */
 (function () {
   'use strict';
@@ -18,6 +20,11 @@
     { icon: '⚡', title: '雷霆空战', sub: '雷电3 · 网页小游戏', href: '/leidian/' },
     { icon: '📖', title: '随时随地背唐诗', sub: '唐诗背诵 · 离线可用', href: '/tangshi/' },
     { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' }
+  ];
+  // 用于识别原生入口标题的关键词（原生标题可能是「车牌号查询」而非全称）
+  var MATCH_KEY = [
+    '地球', '车牌', '枪战', '万年历', '节气', '进销存',
+    '雷霆', '背唐诗', '加减法'
   ];
 
   var STYLE_ID = 'friend-links-style';
@@ -40,7 +47,45 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
-  function build() {
+  // 用一个链接定义创建一个 uni 风格卡片（原生 class，点击 window.open）
+  function makeNativeCard(l) {
+    var card = document.createElement('div');
+    card.className = 'friend-link';
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function () {
+      window.open(l.href, '_blank');
+    });
+    var icon = document.createElement('span');
+    icon.className = 'friend-icon';
+    icon.textContent = l.icon;
+    var t = document.createElement('span');
+    t.className = 'friend-title';
+    t.textContent = l.title;
+    var sub = document.createElement('span');
+    sub.className = 'friend-sub';
+    sub.textContent = l.sub;
+    card.appendChild(icon); card.appendChild(t); card.appendChild(sub);
+    return card;
+  }
+
+  // 新版产物：往原生 .friend-grid 补缺失入口
+  function patchNative(grid) {
+    var existing = grid.querySelectorAll('.friend-link');
+    var text = '';
+    for (var i = 0; i < existing.length; i++) text += (existing[i].textContent || '') + '|';
+    var added = 0;
+    LINKS.forEach(function (l, idx) {
+      var key = MATCH_KEY[idx];
+      if (!key || text.indexOf(key) >= 0) return; // 原生已有该入口
+      grid.appendChild(makeNativeCard(l));
+      text += key + '|';
+      added++;
+    });
+    return added > 0;
+  }
+
+  // 旧版产物：整块替换为完整九宫格
+  function buildFull() {
     var sec = document.createElement('div');
     sec.className = 'fl-section';
     var h = document.createElement('div');
@@ -72,20 +117,30 @@
     return sec;
   }
 
+  var patched = false;
   function tryInject() {
-    // 已含新入口（新版产物自带）则不重复注入
-    if (document.querySelector('.fl-section') ||
-        document.querySelector('.friend-section') ||
-        document.querySelector('.friend-grid') ||
-        (document.body && (document.body.textContent.indexOf('全国车牌号查询表') >= 0 ||
-                           document.body.textContent.indexOf('车牌查询') >= 0))) {
+    if (patched) return true;
+    // 已经有我们补过的卡片，视为完成
+    if (document.querySelector('.fl-section')) return true;
+
+    // 路径 1：新版产物有原生网格，补齐缺失入口
+    var grid = document.querySelector('.friend-grid');
+    if (grid) {
+      addStyle();
+      patchNative(grid);
+      patched = true;
       return true;
     }
+
+    // 路径 2：旧版产物只有单个 .friend-link，整块替换
     var old = document.querySelector('.friend-link');
-    if (!old || !old.parentNode) return false;
-    addStyle();
-    old.parentNode.replaceChild(build(), old);
-    return true;
+    if (old && old.parentNode) {
+      addStyle();
+      old.parentNode.replaceChild(buildFull(), old);
+      patched = true;
+      return true;
+    }
+    return false;
   }
 
   function start() {
