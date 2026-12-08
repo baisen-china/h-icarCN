@@ -21,8 +21,8 @@ fi
 
 mkdir -p "$DST"
 
-# 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、download、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+# 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、books、download、CNAME、.nojekyll），避免残留过期哈希文件
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
