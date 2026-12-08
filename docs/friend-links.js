@@ -1,8 +1,9 @@
 /* 友情链接增强脚本
- * 作用：在 H5 首页底部把旧的单个「3D 地球」入口扩展为四个入口（每行三个）：
+ * 作用：在 H5 首页底部把旧的单个「3D 地球」入口扩展为九个入口（每行三个）：
  *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气 / 进销存系统
- * 说明：源码 pages/index/index.vue 已同步改为四入口；本脚本用于当前已发行的
- *       旧版 H5 产物，待下次 HBuilderX 重新发行（新产物自带四入口）后自动跳过。
+ *   雷霆空战 / 随时随地背唐诗 / 幼儿加减法练习
+ * 说明：源码 pages/index/index.vue 已同步改为多入口；本脚本用于当前已发行的
+ *       旧版 H5 产物，待下次 HBuilderX 重新发行（新产物自带入口）后自动跳过。
  */
 (function () {
   'use strict';
@@ -13,7 +14,10 @@
     { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
     { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' },
     { icon: '🌾', title: '二十四节气', sub: '节气图鉴 · 按季划分', href: '/solar/' },
-    { icon: '📦', title: '进销存系统', sub: '本地部署 · 免费下载', href: '/jxc/' }
+    { icon: '📦', title: '进销存系统', sub: '本地部署 · 免费下载', href: '/jxc/' },
+    { icon: '⚡', title: '雷霆空战', sub: '雷电3 · 网页小游戏', href: '/leidian/' },
+    { icon: '📖', title: '随时随地背唐诗', sub: '唐诗背诵 · 离线可用', href: '/tangshi/' },
+    { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' }
   ];
 
   var STYLE_ID = 'friend-links-style';

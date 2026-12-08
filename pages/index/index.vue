@@ -79,6 +79,21 @@
           <text class="friend-title">进销存系统</text>
           <text class="friend-sub">本地部署 · 免费下载</text>
         </view>
+        <view class="friend-link" @click="goFriend('/leidian/')">
+          <text class="friend-icon">⚡</text>
+          <text class="friend-title">雷霆空战</text>
+          <text class="friend-sub">雷电3 · 网页小游戏</text>
+        </view>
+        <view class="friend-link" @click="goFriend('/tangshi/')">
+          <text class="friend-icon">📖</text>
+          <text class="friend-title">随时随地背唐诗</text>
+          <text class="friend-sub">唐诗背诵 · 离线可用</text>
+        </view>
+        <view class="friend-link" @click="goFriend('/math/')">
+          <text class="friend-icon">🧮</text>
+          <text class="friend-title">幼儿加减法练习</text>
+          <text class="friend-sub">口算启蒙 · 小朋友专用</text>
+        </view>
       </view>
     </view>
     <!-- #endif -->

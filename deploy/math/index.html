@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 小朋友加减法练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5a67d8;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .question-area {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .question {
+            font-size: 3.5rem;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 5px;
+        }
+
+        .answer-input {
+            width: 120px;
+            height: 60px;
+            font-size: 2.2rem;
+            text-align: center;
+            border: 4px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            border-color: #5a67d8;
+            transform: scale(1.05);
+        }
+
+        .answer-input.correct {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .answer-input.wrong {
+            border-color: #f56565;
+            background: #fff5f5;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            height: 30px;
+        }
+
+        .feedback.correct {
+            color: #48bb78;
+        }
+
+        .feedback.wrong {
+            color: #f56565;
+        }
+
+        .settings {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #edf2f7;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .setting-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .setting-item label {
+            cursor: pointer;
+            font-size: 1rem;
+            color: #4a5568;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        .streak {
+            margin-top: 5px;
+            font-size: 1rem;
+            color: #ed8936;
+            height: 25px;
+        }
+
+        .streak-fire {
+            animation: fire-pulse 0.5s ease infinite alternate;
+        }
+
+        @keyframes fire-pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        /* 数字键盘样式 */
+        .number-pad {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+        }
+
+        .number-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .number-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .number-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: #5a67d8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 0 #e2e8f0;
+        }
+
+        .number-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #e2e8f0;
+        }
+
+        .number-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #e2e8f0;
+        }
+
+        .number-btn.clear {
+            background: #feb2b2;
+            color: #c53030;
+            box-shadow: 0 4px 0 #fc8181;
+            width: 100px;
+        }
+
+        .number-btn.clear:hover {
+            box-shadow: 0 6px 0 #fc8181;
+        }
+
+        .number-btn.clear:active {
+            box-shadow: 0 2px 0 #fc8181;
+        }
+
+        .number-btn.delete {
+            background: #bee3f8;
+            color: #2b6cb0;
+            box-shadow: 0 4px 0 #90cdf4;
+            width: 100px;
+            font-size: 1.2rem;
+        }
+
+        .number-btn.delete:hover {
+            box-shadow: 0 6px 0 #90cdf4;
+        }
+
+        .number-btn.delete:active {
+            box-shadow: 0 2px 0 #90cdf4;
+        }
+
+        .hotkey-hint {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #718096;
+            line-height: 1.8;
+        }
+
+        .hotkey-hint kbd {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: bold;
+            border: 1px solid #e2e8f0;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌈 加减法大冒险</h1>
+        <p class="subtitle">100以内加减法练习</p>
+
+        <div class="settings">
+            <div class="setting-item">
+                <input type="checkbox" id="addition" checked>
+                <label for="addition">➕ 加法</label>
+            </div>
+            <div class="setting-item">
+                <input type="checkbox" id="subtraction" checked>
+                <label for="subtraction">➖ 减法</label>
+            </div>
+            <div class="setting-item">
+                <input type="checkbox" id="voice" checked>
+                <label for="voice">🔊 语音播报</label>
+            </div>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-number" id="correct">0</div>
+                <div class="score-label">✅ 答对</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" id="total">0</div>
+                <div class="score-label">📝 总数</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" id="accuracy">0%</div>
+                <div class="score-label">🎯 正确率</div>
+            </div>
+        </div>
+
+        <div class="question-area">
+            <div class="question-row">
+                <span class="question" id="question">? + ? = </span>
+                <input type="text" class="answer-input" id="answer" placeholder="?" autocomplete="off">
+            </div>
+            
+            <div class="number-pad">
+                <div class="number-row">
+                    <button class="number-btn" onclick="inputNumber('0')">0</button>
+                    <button class="number-btn" onclick="inputNumber('1')">1</button>
+                    <button class="number-btn" onclick="inputNumber('2')">2</button>
+                    <button class="number-btn" onclick="inputNumber('3')">3</button>
+                    <button class="number-btn" onclick="inputNumber('4')">4</button>
+                </div>
+                <div class="number-row">
+                    <button class="number-btn" onclick="inputNumber('5')">5</button>
+                    <button class="number-btn" onclick="inputNumber('6')">6</button>
+                    <button class="number-btn" onclick="inputNumber('7')">7</button>
+                    <button class="number-btn" onclick="inputNumber('8')">8</button>
+                    <button class="number-btn" onclick="inputNumber('9')">9</button>
+                </div>
+                <div class="number-row" style="margin-top: 8px;">
+                    <button class="number-btn clear" onclick="clearInput()">C 清除</button>
+                    <button class="number-btn delete" onclick="deleteNumber()">← 删除</button>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+            <div class="streak" id="streak"></div>
+
+            <div class="hotkey-hint">
+                <kbd>0-9</kbd> 输入数字 &nbsp; <kbd>Backspace</kbd> 删除 &nbsp; <kbd>Delete</kbd> 清除<br>
+                <kbd>Enter</kbd> 提交答案 &nbsp; <kbd>N</kbd> 下一题
+            </div>
+
+            <div class="buttons" style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="checkAnswer()">提交答案</button>
+                <button class="btn btn-secondary" onclick="newQuestion()">下一题</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        let currentAnswer = 0;
+        let correctCount = 0;
+        let totalCount = 0;
+        let currentStreak = 0;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            newQuestion();
+            
+            // 键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                // 数字键 0-9 - 输入数字
+                if (e.key >= '0' && e.key <= '9') {
+                    e.preventDefault();
+                    inputNumber(e.key);
+                }
+                // Backspace 键 - 删除
+                else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    deleteNumber();
+                }
+                // Delete 键 - 清除
+                else if (e.key === 'Delete' || e.key === 'Escape') {
+                    e.preventDefault();
+                    clearInput();
+                }
+                // Enter 键 - 提交答案
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkAnswer();
+                }
+                // N 键 - 下一题
+                else if (e.key === 'n' || e.key === 'N') {
+                    e.preventDefault();
+                    newQuestion();
+                }
+            });
+        });
+
+        // 生成新题目
+        function newQuestion() {
+            const additionChecked = document.getElementById('addition').checked;
+            const subtractionChecked = document.getElementById('subtraction').checked;
+
+            if (!additionChecked && !subtractionChecked) {
+                alert('请至少选择一种运算类型！');
+                return;
+            }
+
+            const types = [];
+            if (additionChecked) types.push('add');
+            if (subtractionChecked) types.push('sub');
+
+            const type = types[Math.floor(Math.random() * types.length)];
+
+            let num1, num2, operator;
+
+            if (type === 'add') {
+                // 加法：确保结果不超过100
+                num1 = Math.floor(Math.random() * 99) + 1;
+                num2 = Math.floor(Math.random() * (100 - num1));
+                operator = '+';
+                currentAnswer = num1 + num2;
+            } else {
+                // 减法：确保结果为正数
+                num1 = Math.floor(Math.random() * 99) + 1;
+                num2 = Math.floor(Math.random() * num1);
+                operator = '-';
+                currentAnswer = num1 - num2;
+            }
+
+            document.getElementById('question').textContent = num1 + ' ' + operator + ' ' + num2 + ' = ';
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').className = 'answer-input';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answer').value);
+            const answerInput = document.getElementById('answer');
+            const feedback = document.getElementById('feedback');
+
+            if (isNaN(userAnswer)) {
+                feedback.textContent = '请输入一个数字哦！';
+                feedback.className = 'feedback wrong';
+                return;
+            }
+
+            totalCount++;
+
+            if (userAnswer === currentAnswer) {
+                correctCount++;
+                currentStreak++;
+                answerInput.className = 'answer-input correct';
+                
+                const message = getCorrectMessage();
+                feedback.textContent = message.text;
+                speak(message.speak);
+                feedback.className = 'feedback correct';
+                
+                if (currentStreak >= 3) {
+                    document.getElementById('streak').innerHTML = '<span class="streak-fire">🔥</span> 连续答对 ' + currentStreak + ' 题！';
+                    speak('连续答对 ' + currentStreak + ' 题！');
+                }
+
+                if (currentStreak % 5 === 0) {
+                    celebrate();
+                }
+
+                setTimeout(newQuestion, 1500);
+            } else {
+                currentStreak = 0;
+                document.getElementById('streak').textContent = '';
+                answerInput.className = 'answer-input wrong';
+                feedback.textContent = '不对哦，正确答案是 ' + currentAnswer;
+                feedback.className = 'feedback wrong';
+                speak('不对哦，正确答案是 ' + currentAnswer);
+            }
+
+            updateScore();
+        }
+
+        // 更新分数显示
+        function updateScore() {
+            document.getElementById('correct').textContent = correctCount;
+            document.getElementById('total').textContent = totalCount;
+            const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        // 获取随机鼓励消息
+        function getCorrectMessage() {
+            const messages = [
+                { text: '🎉 太棒了！', speak: '太棒了！' },
+                { text: '⭐ 真聪明！', speak: '真聪明！' },
+                { text: '🌟 答对了！', speak: '答对了！' },
+                { text: '👏 好厉害！', speak: '好厉害！' },
+                { text: '🎊 真棒！', speak: '真棒！' },
+                { text: '💯 完美！', speak: '完美！' },
+                { text: '🏆 超级厉害！', speak: '超级厉害！' },
+                { text: '🌈 真了不起！', speak: '真了不起！' }
+            ];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        // 语音播报
+        function speak(text) {
+            if (!document.getElementById('voice').checked) return;
+            if (!window.speechSynthesis) return;
+            
+            // 取消之前的语音
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 1;
+            utterance.pitch = 1.2;
+            
+            // 尝试找到中文语音
+            const voices = window.speechSynthesis.getVoices();
+            const chineseVoice = voices.find(v => v.lang.includes('zh') || v.lang.includes('CN'));
+            if (chineseVoice) {
+                utterance.voice = chineseVoice;
+            }
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 庆祝动画
+        function celebrate() {
+            const celebration = document.getElementById('celebration');
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                celebration.appendChild(confetti);
+                
+                setTimeout(function() { confetti.remove(); }, 3000);
+            }
+        }
+
+        // 数字键盘输入
+        function inputNumber(num) {
+            const answerInput = document.getElementById('answer');
+            const currentValue = answerInput.value;
+            
+            // 限制最多输入3位数字
+            if (currentValue.length < 3) {
+                answerInput.value = currentValue + num;
+            }
+        }
+
+        // 清除输入
+        function clearInput() {
+            document.getElementById('answer').value = '';
+        }
+
+        // 删除最后一位
+        function deleteNumber() {
+            const answerInput = document.getElementById('answer');
+            answerInput.value = answerInput.value.slice(0, -1);
+        }
+    </script>
+</body>
+</html>

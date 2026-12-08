@@ -21,8 +21,8 @@ fi
 
 mkdir -p "$DST"
 
-# 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、download、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+# 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、download、CNAME、.nojekyll），避免残留过期哈希文件
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
@@ -37,7 +37,7 @@ mkdir -p "$DST/earth"
 rm -rf "$DST/earth"/*
 cp -r deploy/. "$DST/earth"/
 # 这几个页面单独发布到根路径，不重复放进 earth 子目录
-rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/download"
+rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/leidian" "$DST/earth/tangshi" "$DST/earth/math" "$DST/earth/download"
 
 echo "正在复制车牌查询页 deploy/plates → $DST/plates ..."
 mkdir -p "$DST/plates"
@@ -63,6 +63,21 @@ echo "正在复制进销存落地页 deploy/jxc → $DST/jxc ..."
 mkdir -p "$DST/jxc"
 rm -rf "$DST/jxc"/*
 cp -r deploy/jxc/. "$DST/jxc"/
+
+echo "正在复制雷霆空战 → $DST/leidian ..."
+mkdir -p "$DST/leidian"
+rm -rf "$DST/leidian"/*
+cp -r deploy/leidian/. "$DST/leidian"/
+
+echo "正在复制随时随地背唐诗 → $DST/tangshi ..."
+mkdir -p "$DST/tangshi"
+rm -rf "$DST/tangshi"/*
+cp -r deploy/tangshi/. "$DST/tangshi"/
+
+echo "正在复制幼儿加减法练习 → $DST/math ..."
+mkdir -p "$DST/math"
+rm -rf "$DST/math"/*
+cp -r deploy/math/. "$DST/math"/
 # 安装包较大（约 49MB），源 zip 放在 C:/c，发布时复制到 download 目录
 echo "正在复制进销存安装包 → $DST/download ..."
 mkdir -p "$DST/download"
