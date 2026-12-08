@@ -30,6 +30,14 @@
     '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
     '  .page > .list .card{margin-bottom:0;}',
     '}',
+    // 桌面端友链卡片被拉宽后原生 12px/10px 显小，单独放大；移动端(<768px)保持原样。
+    // 编译后样式带 [data-v-xxx] scoped 属性，用 !important 覆盖；克隆卡片同理。
+    '@media (min-width: 768px){',
+    '  .friend-heading{font-size:14px !important;}',
+    '  .friend-link .friend-icon{font-size:30px !important;}',
+    '  .friend-link .friend-title{font-size:15px !important;}',
+    '  .friend-link .friend-sub{font-size:12px !important;}',
+    '}',
     // 品牌块必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
     // 内部再有 flex 子元素时，inline 盒会被拆成多个 line box，每片都重复绘制圆角+渐变背景，
     // 于是页面左上角出现两块孤立的浅蓝碎片（标题区反而是纯白）。强制 block 后只画一整块。

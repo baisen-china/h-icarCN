@@ -365,6 +365,13 @@ export default {
 .friend-icon { font-size: 24px; line-height: 1; }
 .friend-title { font-size: 12px; font-weight: bold; color: #333; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .friend-sub { font-size: 10px; color: #999; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 桌面端卡片被拉宽后文字显小，单独放大；移动端保持上面的原始字号 */
+@media (min-width: 768px) {
+  .friend-heading { font-size: 14px; }
+  .friend-icon { font-size: 30px; }
+  .friend-title { font-size: 15px; }
+  .friend-sub { font-size: 12px; }
+}
 
 .sale-row { display: flex; align-items: center; margin-top: 6px; padding-left: 4px; }
 .sale { flex: 1; color: #bbb; font-size: 11px; }
