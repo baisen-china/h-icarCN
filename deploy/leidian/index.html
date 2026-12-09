@@ -183,24 +183,9 @@
   const BGM_NAMES = ['出征序曲','铁流滚滚','战旗飞扬','雷霆万钧','凯旋之光','BOSS 决战'];
   let bgmAudio=null;
   let bgm = { idx:-1, boss:false, playing:false, curSrc:'' };
-  // 左上角“当前曲目”标签：方便一眼确认 BGM 是否在播、卡在哪一步
-  let bgmLabelEl = (function(){
-    try{
-      const el = document.createElement('div');
-      el.style.cssText = 'position:absolute;left:10px;top:10px;z-index:6;font-size:11px;'+
-        'color:#9ff0ff;background:rgba(8,14,36,.55);border:1px solid rgba(55,224,255,.3);'+
-        'border-radius:8px;padding:3px 8px;letter-spacing:1px;pointer-events:none;'+
-        'font-family:inherit;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-      el.textContent = '♪ —';
-      const stage = document.getElementById('stage');
-      if(stage) stage.appendChild(el);
-      return el;
-    }catch(e){ return null; }
-  })();
-  function bgmSetLabel(txt){ if(bgmLabelEl) bgmLabelEl.textContent = '♪ ' + txt; }
-  function bgmShowError(msg){
-    if(bgmLabelEl){ bgmLabelEl.style.color='#ff9aa9'; bgmLabelEl.textContent='⚠ '+msg; }
-  }
+  // BGM 曲名只在画布左上角 HUD 显示一次，不再叠加 DOM 浮层
+  function bgmSetLabel(txt){}
+  function bgmShowError(msg){ console.warn('[BGM]', msg); }
   function bgmEnsure(){
     if(!bgmAudio){
       bgmAudio = new Audio();
@@ -304,9 +289,9 @@
   let godMode=false, codeBuf='';
   // 炸弹速射成就：10 秒内释放 12 颗炸弹 → 开启无敌模式
   let bombTimes=[];
-  // 回合循环：每通过一轮 5 关，敌机血量 +5%（cycle 从 1 开始）
-  let cycle=1, hpMul=1, cycleTimer=0;
-  function setCycle(n){ cycle=n; hpMul=Math.pow(1.05, cycle-1); }
+  // 回合循环：每通过一轮 5 关，敌机血量 +10%、得分 +15%（cycle 从 1 开始）
+  let cycle=1, hpMul=1, scoreMul=1, cycleTimer=0;
+  function setCycle(n){ cycle=n; hpMul=Math.pow(1.10, cycle-1); scoreMul=Math.pow(1.15, cycle-1); }
 
   // ---------- 关卡数据 ----------
   const ROUND_NAMES = ['黎明突袭','雷暴前线','钢铁洪流','深渊裂隙','终焉之翼'];
@@ -690,14 +675,14 @@
   function onEnemyKilled(e, byContact){
     if(!byContact){ explode(e.x,e.y, e.type==='shooter'?'#d9a0ff':'#ff8a5c', 16, 200); beep(220,0.12,'triangle',0.05); }
     combo++; comboTimer=2.5; bestCombo=Math.max(bestCombo,combo);
-    score += e.score * (1 + Math.floor(combo/5)*0.5);
+    score += e.score * (1 + Math.floor(combo/5)*0.5) * scoreMul;
     maybeDrop(e.x,e.y);
     if(e.type==='shooter') maybeDrop(e.x,e.y);
   }
   function onBossKilled(){
     explode(boss.x,boss.y,'#ffd166',60,320); explode(boss.x,boss.y,'#ff6b8a',40,260);
     shake=0.6; flash=0.5; beep(90,0.5,'sawtooth',0.08);
-    score += 2000*(roundIndex+1);
+    score += 2000*(roundIndex+1)*scoreMul;
     // 掉落奖励
     for(let i=0;i<3;i++) powerups.push({ x:boss.x+(i-1)*40, y:boss.y, r:12, vy:80, type:['P','B','H'][i], t:0 });
     boss=null; bossDefeated=true; state=STATE.ROUND_CLEAR; clearTimer=3.0;
@@ -1008,7 +993,7 @@
     ctx.fillStyle='#9ff0ff'; ctx.font='700 13px "PingFang SC",sans-serif'; ctx.textAlign='left';
     ctx.fillText('第'+(roundIndex+1)+'关 /'+rounds.length+'关', 12, 20);
     ctx.fillStyle='#ffd166'; ctx.font='700 11px "PingFang SC",sans-serif';
-    ctx.fillText('第'+cycle+'回合 敌机血×'+hpMul.toFixed(2), 12, 36);
+    ctx.fillText('第'+cycle+'回合 血×'+hpMul.toFixed(2)+' 分×'+scoreMul.toFixed(2), 12, 36);
     // BGM 曲名
     if(bgm.idx>=0){
       ctx.fillStyle='#7CFFB0'; ctx.font='600 10px "PingFang SC",sans-serif'; ctx.textAlign='left';
@@ -1102,10 +1087,10 @@
       <button class="btn" onclick="startGame()">重新出击</button>
     `);
   }
-  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +5%
+  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +10%、得分 +15%
   function beginNewCycle(){
     cycle++; setCycle(cycle);
-    score += 5000;
+    score += Math.round(5000*scoreMul);
     // 按新回合重建关卡数据
     rounds=[]; for(let i=0;i<5;i++) rounds.push(buildRound(i));
     // 通关补给：回满血、补一枚炸弹
@@ -1115,7 +1100,7 @@
     showScreen(`
       <div class="big-result win">第 ${cycle-1} 回 合 完 成</div>
       <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 回合</b><br>
-        敌机血量 <b>+5%</b>（当前倍率 <b>×${hpMul.toFixed(2)}</b>）</div>
+        敌机血量 <b>+10%</b>、得分 <b>+15%</b>（当前 血×${hpMul.toFixed(2)} · 分×${scoreMul.toFixed(2)}）</div>
       <div class="stat-row">
         <div class="stat">当前得分<span class="v">${Math.floor(score)}</span></div>
         <div class="stat">最高连击<span class="v">x${bestCombo}</span></div>
@@ -1141,7 +1126,7 @@
     showScreen(`
       <div class="subtitle">第 ${cycle} 回合　·　第 ${i+1} 关 / ${rounds.length} 关</div>
       <div class="title" style="font-size:min(11vw,42px)">${currentRound.name}</div>
-      <div class="hint">敌机血量 ×${hpMul.toFixed(2)}　准备迎敌…</div>
+      <div class="hint">敌机血量 ×${hpMul.toFixed(2)} · 得分 ×${scoreMul.toFixed(2)}　准备迎敌…</div>
     `);
     startBGM(i, false); // 每关启动对应风格的背景音乐
   }
