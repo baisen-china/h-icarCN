@@ -184,7 +184,7 @@
   ];
   const BGM_NAMES = ['出征序曲','铁流滚滚','战旗飞扬','雷霆万钧','凯旋之光','BOSS 决战'];
   let bgmAudio=null;
-  let bgm = { idx:-1, boss:false, playing:false, curSrc:'', retry:0, timer:null, gestureBound:false };
+  let bgm = { idx:-1, boss:false, playing:false, wantPlay:false, curSrc:'', retry:0, timer:null, gestureBound:false };
   // BGM 曲名只在画布左上角 HUD 显示一次，不再叠加 DOM 浮层
   function bgmSetLabel(txt){}
   function bgmShowError(msg){ console.warn('[BGM]', msg); }
@@ -194,9 +194,28 @@
       bgmAudio.loop = true;        // 循环播放
       bgmAudio.preload = 'auto';
       bgmAudio.volume = soundOn ? 0.85 : 0;
+      // 部分浏览器/移动端切后台或缓冲中断后不会自动续播，这里兜底重新播放
+      bgmAudio.addEventListener('ended', function(){
+        if(bgm.wantPlay && soundOn && bgmAudio.paused){
+          const p=bgmAudio.play(); if(p&&p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
+        }
+      });
     }
     return bgmAudio;
   }
+  // 播放守护：游戏中若音乐意外暂停（切后台、浏览器挂起等），自动续播
+  setInterval(function(){
+    if(!bgm.wantPlay || !soundOn || !bgmAudio || !bgmAudio.paused) return;
+    if(state!==STATE.PLAYING && state!==STATE.ROUND_INTRO && state!==STATE.ROUND_CLEAR && state!==STATE.CYCLE_CLEAR) return;
+    if(bgm.retry>=4) return;
+    const p=bgmAudio.play();
+    if(p&&p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
+  }, 1500);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden || !bgm.wantPlay || !soundOn || !bgmAudio || !bgmAudio.paused) return;
+    resumeAudio();
+    const p=bgmAudio.play(); if(p&&p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
+  });
   function bgmResolveSrc(idx,isBoss){
     let src = BGM_SRC[isBoss ? 5 : (idx||0)];
     // 未配置该关 / Boss 的曲子时，沿用“当前已在播放的曲子”，
@@ -225,10 +244,10 @@
       document.removeEventListener('pointerdown', retry);
       document.removeEventListener('keydown', retry);
       bgm.gestureBound=false;
-      if(!soundOn) return;
+      if(!soundOn || !bgm.wantPlay || !a.paused) return;   // 已在播/已停止时不重复播放
       resumeAudio();
       const p = a.play();
-      if(p && p.catch) p.catch(function(){});
+      if(p && p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
     };
     document.addEventListener('pointerdown', retry, { once:true });
     document.addEventListener('keydown', retry, { once:true });
@@ -247,7 +266,7 @@
     if(!src){ console.warn('[BGM] 未配置该关音乐'); bgmShowError('无音乐文件'); return; }
     const a = bgmEnsure();
     a.volume = soundOn ? 0.85 : 0;
-    bgm.idx = idx; bgm.boss = !!isBoss; bgm.playing = true; bgm.curSrc = src;
+    bgm.idx = idx; bgm.boss = !!isBoss; bgm.playing = true; bgm.wantPlay = true; bgm.curSrc = src;
     const name = BGM_NAMES[isBoss ? 5 : (idx||0)] || (isBoss?'BOSS':'关卡'+(idx+1));
     bgmSetLabel(name);
     const cands = bgmCandidates(src);
@@ -299,7 +318,7 @@
   function stopBGM(){
     if(bgmAudio) bgmAudio.pause();
     bgmClearRetry();   // 暂停/返回菜单：停止尚未执行的重试
-    bgm.playing = false;
+    bgm.playing = false; bgm.wantPlay = false;
     bgmSetLabel('—');
   }
   soundBtn.addEventListener('click', function(){
@@ -322,16 +341,17 @@
   let introTimer=0, clearTimer=0, shake=0, flash=0;
   // 密令：键盘连续输入 MYGOD 开启不死模式
   let godMode=false, codeBuf='';
-  // 炸弹速射成就：10 秒内释放 12 颗炸弹 → 开启无敌模式
-  let bombTimes=[];
+  // 炸弹连发成就：连续 8 颗 + 再连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
+  // “连续”判定：相邻两次炸弹间隔不超过 10 秒，超过则重新计数
+  let bombStreak=0, lastBombAt=0;
   // 回合循环：每通过一轮 5 关，敌机血量 +10%、得分 +15%（cycle 从 1 开始）
   let cycle=1, hpMul=1, scoreMul=1, cycleTimer=0;
   function setCycle(n){ cycle=n; hpMul=Math.pow(1.10, cycle-1); scoreMul=Math.pow(1.15, cycle-1); }
 
   // ---------- 关卡数据 ----------
-  const ROUND_NAMES = ['黎明突袭','雷暴前线','钢铁洪流','深渊裂隙','终焉之翼'];
+  const ROUND_NAMES = ['黎明突袭','雷暴前线','钢铁洪流','深渊裂隙','终极之翼'];
   const ROUND_TINT  = ['#37e0ff','#7c5cff','#ff7b4d','#ff4d97','#ffd166'];
-  const BOSS_NAMES  = ['破晓者','雷霆领主','钢铁巨像','虚空吞噬者','终焉审判官'];
+  const BOSS_NAMES  = ['破晓者','雷霆领主','钢铁巨像','虚空吞噬者','终极审判官'];
 
   function buildRound(idx){
     const spawns=[];
@@ -732,6 +752,7 @@
   function toggleGodMode(){
     if(state!==STATE.PLAYING && state!==STATE.ROUND_INTRO && state!==STATE.ROUND_CLEAR) return;
     godMode=!godMode;
+    bombStreak=0;   // 密令切换后重置连发计数，避免与炸弹成就互相干扰
     showBanner(godMode?'🔱 不死模式 开启':'不死模式 关闭');
     beep(godMode?1320:440,0.18,'sine',0.07);
   }
@@ -740,16 +761,25 @@
     if(state!==STATE.PLAYING || player.bombs<=0) return;
     player.bombs--; flash=0.45; shake=0.4; beep(70,0.4,'sawtooth',0.08);
 
-    // 10 秒内释放 12 颗炸弹 → 无敌模式（复用 godMode 不死机制）
+    // 连续 8 颗 + 再连续 8 颗 → 不死模式；不死中连续 10 颗 → 解除
     const now=performance.now();
-    bombTimes=bombTimes.filter(t=>now-t<=10000);
-    bombTimes.push(now);
-    if(bombTimes.length>=12 && !godMode){
-      godMode=true;
-      bombTimes=[];
-      showBanner('🔱 无敌模式启动！10秒内12颗炸弹');
-      beep(1320,0.5,'sine',0.09);
-      flash=0.6;
+    if(now-lastBombAt>10000) bombStreak=0;
+    lastBombAt=now;
+    bombStreak++;
+    if(!godMode){
+      if(bombStreak===8) showBanner('🔱 已连放 8 颗炸弹　再连放 8 颗激活不死模式');
+      if(bombStreak>=16){
+        godMode=true; bombStreak=0;
+        showBanner('🔱 不死模式启动！连续 16 颗炸弹');
+        beep(1320,0.5,'sine',0.09);
+        flash=0.6;
+      }
+    } else {
+      if(bombStreak>=10){
+        godMode=false; bombStreak=0;
+        showBanner('不死模式解除！连续 10 颗炸弹');
+        beep(440,0.3,'sine',0.07);
+      }
     }
 
     enemyBullets=[];
@@ -1102,12 +1132,12 @@
         开火：<b>自动连续射击</b><br>
         <b>Z / Shift</b> 或点击右下角 <b>💣按钮</b> 释放炸弹 &nbsp;·&nbsp; <b>P</b> 暂停<br>
         拾取 <b>P武器</b>（含导弹：单发→双发→双连发） · <b>S护盾</b>（10秒） · <b>B炸弹</b> · <b>H修复</b><br>
-        击破每关 <b>BOSS</b> 进入下一关，共 <b>5</b> 关
+        击败每关 <b>BOSS</b> 进入下一关，共 <b>5</b> 关
       </div>
       <button class="btn" onclick="startGame()">开始游戏</button>
       <div class="hint">提示：连续击杀可累积 COMBO 倍率</div>
       <div class="hint" style="opacity:.7">每关配不同风格背景音乐 · BOSS 战自动切换紧张变体</div>
-      <div class="hint" style="opacity:.6">秘籍：键盘连输 MYGOD 切换不死模式 · 10 秒内放 12 颗炸弹也可触发无敌</div>
+      <div class="hint" style="opacity:.6">秘籍：键盘连输 MYGOD 切换不死模式 · 连续放 8 颗、再连续放 8 颗炸弹可启动不死模式；不死状态下连续放 10 颗解除</div>
     `);
   }
   function gameOver(){
@@ -1150,7 +1180,7 @@
         <button class="btn ghost" onclick="showMenu()">返回主菜单</button>`);
     } else if(state===STATE.PAUSED){ hideScreen(); state=STATE.PLAYING; startBGM(bgm.idx, bgm.boss); }
   }
-  window.resumeGame=()=>{ if(state===STATE.PAUSED){ hideScreen(); state=STATE.PLAYING; } };
+  window.resumeGame=()=>{ if(state===STATE.PAUSED){ hideScreen(); state=STATE.PLAYING; startBGM(bgm.idx, bgm.boss); } };
 
   function startRound(i){
     roundIndex=i; currentRound=rounds[i];
@@ -1169,6 +1199,7 @@
   function startGame(){
     resumeAudio();
     score=0; combo=0; comboTimer=0; bestCombo=0;
+    bombStreak=0; lastBombAt=0;   // 新游戏重置炸弹连发计数
     setCycle(1);
     rounds=[]; for(let i=0;i<5;i++) rounds.push(buildRound(i));
     resetPlayer();
