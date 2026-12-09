@@ -302,6 +302,8 @@
   let introTimer=0, clearTimer=0, shake=0, flash=0;
   // 密令：键盘连续输入 MYGOD 开启不死模式
   let godMode=false, codeBuf='';
+  // 炸弹速射成就：10 秒内释放 12 颗炸弹 → 开启无敌模式
+  let bombTimes=[];
   // 回合循环：每通过一轮 5 关，敌机血量 +5%（cycle 从 1 开始）
   let cycle=1, hpMul=1, cycleTimer=0;
   function setCycle(n){ cycle=n; hpMul=Math.pow(1.05, cycle-1); }
@@ -717,6 +719,19 @@
   function useBomb(){
     if(state!==STATE.PLAYING || player.bombs<=0) return;
     player.bombs--; flash=0.45; shake=0.4; beep(70,0.4,'sawtooth',0.08);
+
+    // 10 秒内释放 12 颗炸弹 → 无敌模式（复用 godMode 不死机制）
+    const now=performance.now();
+    bombTimes=bombTimes.filter(t=>now-t<=10000);
+    bombTimes.push(now);
+    if(bombTimes.length>=12 && !godMode){
+      godMode=true;
+      bombTimes=[];
+      showBanner('🔱 无敌模式启动！10秒内12颗炸弹');
+      beep(1320,0.5,'sine',0.09);
+      flash=0.6;
+    }
+
     enemyBullets=[];
     for(const e of enemies){ e.hp-=20; if(e.hp<=0){ e.dead=true; onEnemyKilled(e,true); explode(e.x,e.y,'#ffd166',16,220); } }
     enemies=enemies.filter(e=>!e.dead);
@@ -1072,7 +1087,7 @@
       <button class="btn" onclick="startGame()">开始游戏</button>
       <div class="hint">提示：连续击杀可累积 COMBO 倍率</div>
       <div class="hint" style="opacity:.7">每关配不同风格背景音乐 · BOSS 战自动切换紧张变体</div>
-      <div class="hint" style="opacity:.6">秘籍：键盘连输 MYGOD 切换不死模式</div>
+      <div class="hint" style="opacity:.6">秘籍：键盘连输 MYGOD 切换不死模式 · 10 秒内放 12 颗炸弹也可触发无敌</div>
     `);
   }
   function gameOver(){
