@@ -62,6 +62,20 @@
     width:34px; height:34px; border-radius:10px; border:1px solid rgba(55,224,255,.35);
     background:rgba(8,14,36,.6); color:#9ff0ff; font-size:16px; display:flex; align-items:center; justify-content:center;
   }
+  .bomb-btn{
+    position:absolute; right:12px; bottom:16px; z-index:6; cursor:pointer;
+    width:60px; height:60px; border-radius:50%; touch-action:none;
+    border:2px solid rgba(255,209,102,.55);
+    background:radial-gradient(circle at 35% 30%, rgba(255,209,102,.28), rgba(8,14,36,.78));
+    box-shadow:0 4px 18px rgba(0,0,0,.5), inset 0 0 14px rgba(255,209,102,.18);
+    display:none; align-items:center; justify-content:center; flex-direction:column;
+    color:#ffd166; transition:transform .1s;
+  }
+  .bomb-btn.show{ display:flex; }
+  .bomb-btn:active{ transform:scale(.9); }
+  .bomb-btn .bico{ font-size:24px; line-height:1; }
+  .bomb-btn .bnum{ font-size:11px; font-weight:800; line-height:1.1; margin-top:2px; color:#fff; }
+  .bomb-btn.empty{ opacity:.45; }
   .big-result{ font-size:min(11vw,44px); font-weight:800; letter-spacing:3px; }
   .win{ color:#ffd166; text-shadow:0 0 24px rgba(255,209,102,.5); }
   .lose{ color:#ff6b8a; text-shadow:0 0 24px rgba(255,77,109,.5); }
@@ -71,6 +85,7 @@
   <div class="stage" id="stage">
     <canvas id="game" width="480" height="720"></canvas>
     <div class="sound-btn" id="soundBtn" title="音效开关">🔊</div>
+    <div class="bomb-btn" id="bombBtn" title="释放炸弹">💣<span class="bnum" id="bombBtnNum">3</span></div>
     <div class="screen" id="screen"></div>
   </div>
 
@@ -89,6 +104,8 @@
   })();
   const screenEl = document.getElementById('screen');
   const soundBtn = document.getElementById('soundBtn');
+  const bombBtn = document.getElementById('bombBtn');
+  const bombBtnNum = document.getElementById('bombBtnNum');
 
   // ---------- 游戏状态 ----------
   const STATE = { MENU:'menu', PLAYING:'playing', PAUSED:'paused', ROUND_INTRO:'intro', ROUND_CLEAR:'clear', CYCLE_CLEAR:'cycle', GAMEOVER:'over', VICTORY:'win' };
@@ -271,6 +288,10 @@
     if(soundOn){ if(typeof resumeAudio==='function'){ try{ resumeAudio(); }catch(e){} } if((state===STATE.PLAYING||state===STATE.ROUND_INTRO) && bgm.idx>=0) startBGM(bgm.idx, bgm.boss); }
     else { stopBGM(); }
   });
+
+  // 移动端炸弹按钮：点击释放炸弹（touchstart 立即响应并阻止默认缩放/双击）
+  bombBtn.addEventListener('click', function(e){ e.preventDefault(); useBomb(); });
+  bombBtn.addEventListener('touchstart', function(e){ e.preventDefault(); useBomb(); }, {passive:false});
 
   // ---------- 实体容器 ----------
   let player, playerBullets, enemyBullets, enemies, powerups, particles, boss, missiles;
@@ -509,8 +530,8 @@
       const tn=['无','单发','双发','双连发'][player.missileTier];
       showBanner('武器强化 → Lv'+player.level+'　导弹'+tn+(player.missileTier>0?(' Lv'+player.missileLv):'')+'　+300');
     }
-    else if(p.type==='S'){ player.shield=6; score+=200; showBanner('护盾启动 6s　+200'); }
-    else if(p.type==='B'){ player.bombs=Math.min(5,player.bombs+1); score+=250; showBanner('炸弹 +1　+250'); }
+    else if(p.type==='S'){ player.shield=10; score+=200; showBanner('护盾启动 10s　+200'); }
+    else if(p.type==='B'){ player.bombs=Math.min(99,player.bombs+1); score+=250; showBanner('炸弹 +1　+250'); }
     else if(p.type==='H'){ player.hp=Math.min(player.maxHp,player.hp+30); score+=200; showBanner('修复 +30　+200'); }
     beep(1320,0.12,'sine',0.06);
   }
@@ -1019,6 +1040,14 @@
       ctx.fillStyle='#ffd166'; ctx.font='800 16px sans-serif'; ctx.textAlign='left';
       ctx.fillText('COMBO x'+combo, 12, H-16);
     }
+
+    // 移动端炸弹按钮：仅游戏进行中显示，数量与状态同步
+    const inPlay = (state===STATE.PLAYING);
+    bombBtn.classList.toggle('show', inPlay);
+    if(inPlay){
+      bombBtnNum.textContent = player.bombs;
+      bombBtn.classList.toggle('empty', player.bombs<=0);
+    }
   }
 
   // ---------- 工具 ----------
@@ -1036,8 +1065,8 @@
       <div class="panel">
         操控：<b>鼠标 / 触屏拖动</b> 移动战机，<b>方向键 / WASD</b> 也可<br>
         开火：<b>自动连续射击</b><br>
-        <b>Z / Shift</b> 释放炸弹 &nbsp;·&nbsp; <b>P</b> 暂停<br>
-        拾取 <b>P武器</b>（含导弹：单发→双发→双连发） · <b>S护盾</b> · <b>B炸弹</b> · <b>H修复</b><br>
+        <b>Z / Shift</b> 或点击右下角 <b>💣按钮</b> 释放炸弹 &nbsp;·&nbsp; <b>P</b> 暂停<br>
+        拾取 <b>P武器</b>（含导弹：单发→双发→双连发） · <b>S护盾</b>（10秒） · <b>B炸弹</b> · <b>H修复</b><br>
         击破每回合 <b>BOSS</b> 进入下一回合，共 <b>5</b> 回合
       </div>
       <button class="btn" onclick="startGame()">开始游戏</button>
@@ -1066,7 +1095,7 @@
     rounds=[]; for(let i=0;i<5;i++) rounds.push(buildRound(i));
     // 通关补给：回满血、补一枚炸弹
     player.hp = player.maxHp;
-    player.bombs = Math.min(5, player.bombs+1);
+    player.bombs = Math.min(99, player.bombs+1);
     state = STATE.CYCLE_CLEAR; cycleTimer = 3.2;
     showScreen(`
       <div class="big-result win">周 目 ${cycle-1} 完 成</div>
