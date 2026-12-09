@@ -302,7 +302,7 @@
   let introTimer=0, clearTimer=0, shake=0, flash=0;
   // 密令：键盘连续输入 MYGOD 开启不死模式
   let godMode=false, codeBuf='';
-  // 周目循环：每通过一轮 5 关，敌机血量 +5%（cycle 从 1 开始）
+  // 回合循环：每通过一轮 5 关，敌机血量 +5%（cycle 从 1 开始）
   let cycle=1, hpMul=1, cycleTimer=0;
   function setCycle(n){ cycle=n; hpMul=Math.pow(1.05, cycle-1); }
 
@@ -991,9 +991,9 @@
     // 顶部面板
     ctx.fillStyle='rgba(6,10,28,.55)'; ctx.fillRect(0,0,W,66);
     ctx.fillStyle='#9ff0ff'; ctx.font='700 13px "PingFang SC",sans-serif'; ctx.textAlign='left';
-    ctx.fillText('回合 '+(roundIndex+1)+'/'+rounds.length, 12, 20);
+    ctx.fillText('第'+(roundIndex+1)+'关 /'+rounds.length+'关', 12, 20);
     ctx.fillStyle='#ffd166'; ctx.font='700 11px "PingFang SC",sans-serif';
-    ctx.fillText('第'+cycle+'周目 敌机血×'+hpMul.toFixed(2), 12, 36);
+    ctx.fillText('第'+cycle+'回合 敌机血×'+hpMul.toFixed(2), 12, 36);
     // BGM 曲名
     if(bgm.idx>=0){
       ctx.fillStyle='#7CFFB0'; ctx.font='600 10px "PingFang SC",sans-serif'; ctx.textAlign='left';
@@ -1067,11 +1067,11 @@
         开火：<b>自动连续射击</b><br>
         <b>Z / Shift</b> 或点击右下角 <b>💣按钮</b> 释放炸弹 &nbsp;·&nbsp; <b>P</b> 暂停<br>
         拾取 <b>P武器</b>（含导弹：单发→双发→双连发） · <b>S护盾</b>（10秒） · <b>B炸弹</b> · <b>H修复</b><br>
-        击破每回合 <b>BOSS</b> 进入下一回合，共 <b>5</b> 回合
+        击破每关 <b>BOSS</b> 进入下一关，共 <b>5</b> 关
       </div>
       <button class="btn" onclick="startGame()">开始游戏</button>
       <div class="hint">提示：连续击杀可累积 COMBO 倍率</div>
-      <div class="hint" style="opacity:.7">每回合配不同风格背景音乐 · BOSS 战自动切换紧张变体</div>
+      <div class="hint" style="opacity:.7">每关配不同风格背景音乐 · BOSS 战自动切换紧张变体</div>
       <div class="hint" style="opacity:.6">秘籍：键盘连输 MYGOD 切换不死模式</div>
     `);
   }
@@ -1079,7 +1079,7 @@
     state=STATE.GAMEOVER; stopBGM();
     showScreen(`
       <div class="big-result lose">任 务 失 败</div>
-      <div class="panel">你的战机在第 <b>${roundIndex+1}</b> 回合坠毁</div>
+      <div class="panel">你的战机在第 <b>${roundIndex+1}</b> 关坠毁</div>
       <div class="stat-row">
         <div class="stat">最终得分<span class="v">${Math.floor(score)}</span></div>
         <div class="stat">最高连击<span class="v">x${bestCombo}</span></div>
@@ -1087,11 +1087,11 @@
       <button class="btn" onclick="startGame()">重新出击</button>
     `);
   }
-  // 通关 5 关后进入下一周目：所有敌机（含 BOSS）血量 +5%
+  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +5%
   function beginNewCycle(){
     cycle++; setCycle(cycle);
     score += 5000;
-    // 按新周目重建关卡数据
+    // 按新回合重建关卡数据
     rounds=[]; for(let i=0;i<5;i++) rounds.push(buildRound(i));
     // 通关补给：回满血、补一枚炸弹
     player.hp = player.maxHp;
@@ -1099,7 +1099,7 @@
     state = STATE.CYCLE_CLEAR; cycleTimer = 3.2;
     showScreen(`
       <div class="big-result win">周 目 ${cycle-1} 完 成</div>
-      <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 周目</b><br>
+      <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 回合</b><br>
         敌机血量 <b>+5%</b>（当前倍率 <b>×${hpMul.toFixed(2)}</b>）</div>
       <div class="stat-row">
         <div class="stat">当前得分<span class="v">${Math.floor(score)}</span></div>
@@ -1124,11 +1124,11 @@
     playerBullets=[]; missiles=[];
     state=STATE.ROUND_INTRO; introTimer=2.2;
     showScreen(`
-      <div class="subtitle">第 ${cycle} 周目　·　回合 ${i+1} / ${rounds.length}</div>
+      <div class="subtitle">第 ${cycle} 回合　·　第 ${i+1} 关 / ${rounds.length} 关</div>
       <div class="title" style="font-size:min(11vw,42px)">${currentRound.name}</div>
       <div class="hint">敌机血量 ×${hpMul.toFixed(2)}　准备迎敌…</div>
     `);
-    startBGM(i, false); // 每回合启动对应风格的背景音乐
+    startBGM(i, false); // 每关启动对应风格的背景音乐
   }
 
   function startGame(){
