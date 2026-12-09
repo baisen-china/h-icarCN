@@ -178,7 +178,7 @@
     './bgm3.mp3',     // 第3关
     './bgm4.mp3',     // 第4关
     './bgm5.mp3',     // 第5关
-    './bgm_boss.mp3'  // Boss 战
+    ''                // Boss 战：留空则沿用当前关卡音乐（放入 bgm_boss.mp3 后可填 './bgm_boss.mp3'）
   ];
   const BGM_NAMES = ['出征序曲','铁流滚滚','战旗飞扬','雷霆万钧','凯旋之光','BOSS 决战'];
   let bgmAudio=null;
@@ -1113,7 +1113,7 @@
     player.bombs = Math.min(99, player.bombs+1);
     state = STATE.CYCLE_CLEAR; cycleTimer = 3.2;
     showScreen(`
-      <div class="big-result win">周 目 ${cycle-1} 完 成</div>
+      <div class="big-result win">第 ${cycle-1} 回 合 完 成</div>
       <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 回合</b><br>
         敌机血量 <b>+5%</b>（当前倍率 <b>×${hpMul.toFixed(2)}</b>）</div>
       <div class="stat-row">
