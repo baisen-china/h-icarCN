@@ -152,6 +152,8 @@
   }
   function beep(freq,dur,type,vol){
     if(!soundOn||!audioCtx) return;
+    // 背景音乐已成功播放时，不再叠加程序合成的音效
+    if(bgmAudio && !bgmAudio.paused && bgmAudio.readyState>=2) return;
     try{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain();
       o.type=type||'square'; o.frequency.value=freq;
@@ -182,7 +184,7 @@
   ];
   const BGM_NAMES = ['出征序曲','铁流滚滚','战旗飞扬','雷霆万钧','凯旋之光','BOSS 决战'];
   let bgmAudio=null;
-  let bgm = { idx:-1, boss:false, playing:false, curSrc:'' };
+  let bgm = { idx:-1, boss:false, playing:false, curSrc:'', retry:0, timer:null, gestureBound:false };
   // BGM 曲名只在画布左上角 HUD 显示一次，不再叠加 DOM 浮层
   function bgmSetLabel(txt){}
   function bgmShowError(msg){ console.warn('[BGM]', msg); }
@@ -202,14 +204,31 @@
     if(!src) src = bgm.curSrc || BGM_SRC[0] || '';
     return src;
   }
+  // BGM 真正出声才算播放成功（readyState>=2 且未暂停）
+  function bgmIsAudible(){ return !!(bgmAudio && !bgmAudio.paused && bgmAudio.readyState>=2); }
+  // 每关最多自动重试 4 次，每次间隔 1 秒；切关/暂停时清零
+  function bgmClearRetry(){
+    if(bgm.timer){ clearTimeout(bgm.timer); bgm.timer=null; }
+    bgm.retry=0;
+  }
+  function bgmRetryLater(idx,isBoss){
+    if(bgm.retry>=4){ console.warn('[BGM] 本关已重试 4 次，停止重试'); return; }
+    bgm.retry++;
+    console.warn('[BGM] 播放失败，'+bgm.retry+'/4 次重试，1 秒后重播');
+    bgm.timer=setTimeout(function(){ bgm.timer=null; startBGM(idx,isBoss,true); },1000);
+  }
   function bgmRetryOnGesture(a){
-    // 若本次 play() 被浏览器自动播放策略拦截，挂一次性用户交互监听，
-    // 下一次点击/按键即自动续播（兜底；正常手势内已能直接播放）。
+    // 自动播放策略拦截时的兜底：下一次用户交互续播（只绑定一次，避免重复叠加）
+    if(bgm.gestureBound) return;
+    bgm.gestureBound=true;
     const retry = function(){
-      const p = a.play();
-      if(p && p.catch) p.catch(function(){});
       document.removeEventListener('pointerdown', retry);
       document.removeEventListener('keydown', retry);
+      bgm.gestureBound=false;
+      if(!soundOn) return;
+      resumeAudio();
+      const p = a.play();
+      if(p && p.catch) p.catch(function(){});
     };
     document.addEventListener('pointerdown', retry, { once:true });
     document.addEventListener('keydown', retry, { once:true });
@@ -220,8 +239,9 @@
     try{ const u = new URL(src, location.href).href; if(out.indexOf(u)<0) out.push(u); }catch(e){}
     return out;
   }
-  function startBGM(idx,isBoss){
+  function startBGM(idx,isBoss,isRetry){
     if(!soundOn) return;
+    if(!isRetry) bgmClearRetry();   // 换关/重新开始：重试次数归零
     if(typeof resumeAudio==='function'){ try{ resumeAudio(); }catch(e){} }
     const src = bgmResolveSrc(idx,isBoss);
     if(!src){ console.warn('[BGM] 未配置该关音乐'); bgmShowError('无音乐文件'); return; }
@@ -231,15 +251,28 @@
     const name = BGM_NAMES[isBoss ? 5 : (idx||0)] || (isBoss?'BOSS':'关卡'+(idx+1));
     bgmSetLabel(name);
     const cands = bgmCandidates(src);
-    let ci = 0;
+    let ci = 0, failed = false;
+    const onPlaying = function(){
+      // 真正出声了：清掉本关重试计划
+      a.removeEventListener('playing', onPlaying);
+      bgmClearRetry();
+    };
+    a.addEventListener('playing', onPlaying, { once:true });
+    const failOnce = function(){
+      if(failed) return;
+      failed=true;
+      a.removeEventListener('playing', onPlaying);
+      bgmRetryLater(idx,isBoss);
+    };
     const tryCand = function(){
       if(ci >= cands.length){
-        // 所有候选都失败：显示实际解析到的地址，便于判断是“预览HTTP取不到本地文件”还是“文件确实缺失”
+        // 所有候选都失败：1 秒后重来，每关最多 4 次
         const resolved = (a.currentSrc || a.src || '');
         const tip = (location.protocol==='http:'||location.protocol==='https:')
           ? '预览模式无法访问本地mp3' : '检查文件/格式';
         bgmShowError('音乐加载失败', tip);
         console.warn('[BGM] 所有候选路径均失败：', cands, '| 当前解析:', resolved, '| 协议:', location.protocol);
+        failOnce();
         return;
       }
       const c = cands[ci++];
@@ -253,9 +286,10 @@
       a.load();
       const p = a.play();
       if(p && p.catch) p.catch(function(err){
-        // play 被自动播放策略拦截（非加载失败）：注册一次性用户交互续播
+        // play 被拦截或加载失败：同样进入 1 秒重试，并保留用户交互兜底
         if(ci >= cands.length){
-          console.warn('[BGM] play 被拦截，等待下次交互', err);
+          console.warn('[BGM] play 失败/被拦截，等待重试或下次交互', err);
+          failOnce();
           bgmRetryOnGesture(a);
         }
       });
@@ -264,6 +298,7 @@
   }
   function stopBGM(){
     if(bgmAudio) bgmAudio.pause();
+    bgmClearRetry();   // 暂停/返回菜单：停止尚未执行的重试
     bgm.playing = false;
     bgmSetLabel('—');
   }
