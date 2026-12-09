@@ -17,11 +17,12 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* 内容超高时从顶部排列，可向下滚动，底部按钮不会被裁 */
             padding: 20px;
         }
 
         .container {
+            margin: auto; /* flex 下配合 align-items:flex-start 仍能垂直居中，且超高时不裁切 */
             background: white;
             border-radius: 30px;
             padding: 40px;
@@ -179,7 +180,7 @@
             display: flex;
             justify-content: center;
             gap: 15px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap; /* 三个开关始终同一行 */
         }
 
         .setting-item {
@@ -189,6 +190,7 @@
             background: #edf2f7;
             padding: 10px 20px;
             border-radius: 25px;
+            white-space: nowrap;
         }
 
         .setting-item input[type="checkbox"] {
@@ -352,7 +354,7 @@
             }
             h1 { font-size: clamp(1.2rem, 6.2vw, 1.9rem); }
             .subtitle { font-size: clamp(0.78rem, 3.6vw, 1rem); margin-bottom: clamp(14px, 4.6vw, 26px); }
-            .settings { gap: clamp(5px, 1.6vw, 10px); margin-bottom: clamp(12px, 4vw, 20px); flex-wrap: wrap; }
+            .settings { gap: clamp(5px, 1.6vw, 10px); margin-bottom: clamp(12px, 4vw, 20px); flex-wrap: nowrap; }
             .setting-item { padding: clamp(6px, 2vw, 11px) clamp(8px, 2.6vw, 15px); gap: clamp(4px, 1.2vw, 8px); }
             .setting-item label { font-size: clamp(0.72rem, 3.4vw, 0.95rem); white-space: nowrap; }
             .setting-item input[type="checkbox"] { width: clamp(15px, 4.4vw, 20px); height: clamp(15px, 4.4vw, 20px); }
@@ -383,6 +385,16 @@
             .hotkey-hint { display: none; } /* 手机无物理键盘，隐藏快捷键提示 */
             .buttons { gap: clamp(8px, 2.6vw, 14px); }
             .btn { padding: clamp(9px, 2.8vw, 13px) clamp(18px, 6vw, 32px); font-size: clamp(0.95rem, 5vw, 1.25rem); }
+        }
+        /* 平板竖屏等中间宽度：保持一行开关，缩小留白让底部按钮完整显示 */
+        @media (min-width: 601px) and (max-width: 900px) {
+            body { padding: 12px; align-items: flex-start; }
+            .container { padding: 20px 24px; max-width: 560px; }
+            .settings { gap: 8px; }
+            .setting-item { padding: 8px 12px; gap: 6px; }
+            .setting-item label { font-size: 0.88rem; }
+            .score-board { margin-bottom: 18px; padding: 12px; }
+            .question-area { margin-bottom: 14px; }
         }
     </style>
 </head>
