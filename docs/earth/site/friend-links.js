@@ -1,4 +1,4 @@
-/* 友情链接增强脚本
+/* 工具拾遗增强脚本
  * 作用：在 H5 首页底部把旧的单个「3D 地球」入口扩展为四个入口（每行三个）：
  *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气 / 进销存系统
  * 说明：源码 pages/index/index.vue 已同步改为四入口；本脚本用于当前已发行的
@@ -41,7 +41,7 @@
     sec.className = 'fl-section';
     var h = document.createElement('div');
     h.className = 'fl-heading';
-    h.textContent = '🔗 友情链接';
+    h.textContent = '🔗 工具拾遗';
     sec.appendChild(h);
     var grid = document.createElement('div');
     grid.className = 'fl-grid';

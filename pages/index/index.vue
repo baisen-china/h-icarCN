@@ -47,7 +47,7 @@
 
     <!-- #ifdef H5 -->
     <view class="friend-section">
-      <view class="friend-heading">🔗 友情链接</view>
+      <view class="friend-heading">🔗 工具拾遗</view>
       <view class="friend-grid">
         <view class="friend-link" @click="goFriend('/earth/')">
           <text class="friend-icon">🌍</text>
@@ -345,7 +345,7 @@ export default {
 .empty { text-align: center; color: #999; margin-top: 60px; }
 .visit { text-align: center; color: #999; font-size: 12px; margin-top: 16px; }
 
-/* 友情链接入口（仅 H5 显示）：每行三个，竖排卡片 */
+/* 工具拾遗入口（仅 H5 显示）：每行三个，竖排卡片 */
 .friend-section { margin-top: 12px; }
 .friend-heading { font-size: 12px; color: #94a3b8; margin: 0 2px 8px; }
 .friend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

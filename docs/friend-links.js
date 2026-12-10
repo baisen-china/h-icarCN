@@ -1,5 +1,5 @@
-/* 友情链接增强脚本
- * 作用：在 H5 首页底部友情链接区补齐入口（每行三个）：
+/* 工具拾遗增强脚本
+ * 作用：在 H5 首页底部工具拾遗区补齐入口（每行三个）：
  *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气 / 进销存系统
  *   雷霆空战 / 随时随地背唐诗 / 幼儿加减法练习 / 读书角
  * 兼容两种产物：
@@ -89,7 +89,7 @@
     sec.className = 'fl-section';
     var h = document.createElement('div');
     h.className = 'fl-heading';
-    h.textContent = '🔗 友情链接';
+    h.textContent = '🔗 工具拾遗';
     sec.appendChild(h);
     var grid = document.createElement('div');
     grid.className = 'fl-grid';
