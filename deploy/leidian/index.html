@@ -1155,6 +1155,7 @@
       </div>
       <button class="btn" onclick="startGame()">开始游戏</button>
       <div class="hint">提示：连续击杀可累积 COMBO 倍率</div>
+      <div class="hint" style="color:#ffd66b">🔱 不死模式：5 秒内连放 8 颗炸弹 → 间隔 5 秒后，再于 5 秒内连放 8 颗即可激活；不死状态下连放 10 颗解除</div>
       <div class="hint" style="opacity:.7">每关配不同风格背景音乐 · BOSS 战自动切换紧张变体</div>
     `);
   }
@@ -1265,5 +1266,13 @@
   requestAnimationFrame(loop);
 })();
 </script>
+<!-- 返回首页按钮 -->
+<style>
+.back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.95);color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 12px rgba(15,23,42,.14);border:1px solid rgba(15,23,42,.07);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);line-height:1;transition:transform .15s,box-shadow .15s;}
+.back-home:hover{box-shadow:0 4px 16px rgba(15,23,42,.2);}
+.back-home:active{transform:scale(.95);}
+@media(max-width:600px){.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px;}}
+</style>
+<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
 </body>
 </html>

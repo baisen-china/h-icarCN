@@ -6597,3 +6597,12 @@ errors ${window.__errors.length}${window.__errors.length?`
  - `):""}`}}}}function fL(){let n=()=>{};return{move:{x:0,y:0},look:{dx:0,dy:0},fire:!1,ads:!1,sprint:!1,crouch:!1,locked:!1,touch:!1,sensitivity:1,down:()=>!1,pressed:()=>!1,update:n,endFrame:n,requestLock:n,exitLock:n}}function hL(n){return{pos:new K(0,0,4),vel:new K,yaw:0,pitch:0,health:100,maxHealth:100,alive:!0,onGround:!0,sprinting:!1,crouching:!1,ads:0,speed:0,eye:new K(0,zi.eye,4),forward:new K(0,0,-1),enabled:!1,reset(){},damage(){},heal(){},addRecoil(){},addShake(){},update(){}}}cL().catch(n=>yT(n&&n.stack||n));})();
 
 </script>
+
+<!-- 返回首页按钮 -->
+<style>
+.back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.95);color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 12px rgba(15,23,42,.14);border:1px solid rgba(15,23,42,.07);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);line-height:1;transition:transform .15s,box-shadow .15s;}
+.back-home:hover{box-shadow:0 4px 16px rgba(15,23,42,.2);}
+.back-home:active{transform:scale(.95);}
+@media(max-width:600px){.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px;}}
+</style>
+<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>

@@ -69,7 +69,7 @@ mkdir -p "$DST/leidian"
 rm -rf "$DST/leidian"/*
 cp -r deploy/leidian/. "$DST/leidian"/
 
-echo "正在复制随时随地背唐诗 → $DST/tangshi ..."
+echo "正在复制诗词学习 → $DST/tangshi ..."
 mkdir -p "$DST/tangshi"
 rm -rf "$DST/tangshi"/*
 cp -r deploy/tangshi/. "$DST/tangshi"/

@@ -86,7 +86,7 @@
         </view>
         <view class="friend-link" @click="goFriend('/tangshi/')">
           <text class="friend-icon">📖</text>
-          <text class="friend-title">随时随地背唐诗</text>
+          <text class="friend-title">诗词学习</text>
           <text class="friend-sub">唐诗背诵 · 离线可用</text>
         </view>
         <view class="friend-link" @click="goFriend('/math/')">
