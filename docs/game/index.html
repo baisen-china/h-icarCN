@@ -197,6 +197,7 @@ body { background: var(--ink); color: var(--bone); overflow: hidden; font-family
 .t-interact { width: 68px; height: 68px; right: calc(186px + var(--sar)); bottom: calc(96px + var(--sab)); border-color: var(--signal); color: var(--signal); display: none; }
 .t-interact.on { display: block; }
 .t-pause { width: 42px; height: 42px; border-radius: 0; right: calc(12px + var(--sar)); top: calc(12px + var(--sat)); letter-spacing: .2em; }
+.t-home { width: 42px; height: 42px; border-radius: 0; right: calc(62px + var(--sar)); top: calc(12px + var(--sat)); font-size: 16px; text-decoration: none; display: flex; align-items: center; justify-content: center; }
 /* touch layout: keep the thumbs' corners clear */
 .is-touch .h-ammo { bottom: auto; top: calc(64px + var(--sat)); }
 .is-touch .h-ammo-n { font-size: 44px; } .is-touch .h-pips { margin: 6px 0 5px; } .is-touch .h-pips i { height: 7px; width: 2px; }
@@ -381,6 +382,8 @@ kbd { display: inline-block; font: 500 10px/1 var(--f-mono); color: var(--bone);
 <div id="app">
   <canvas id="view" tabindex="0"></canvas>
   <div id="ui"></div>
+  <!-- 返回首页：复用游戏 t-btn 样式，贴在暂停按钮左侧，融入 HUD -->
+  <a class="t-btn t-home" href="/" aria-label="返回首页" title="返回首页">&#8592;</a>
   <div id="boot">
     <div class="boot-mark">SALTLINE</div>
     <div class="boot-sub" id="boot-msg">正在搭建码头</div>
@@ -6598,11 +6601,3 @@ errors ${window.__errors.length}${window.__errors.length?`
 
 </script>
 
-<!-- 返回首页按钮 -->
-<style>
-.back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.95);color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 12px rgba(15,23,42,.14);border:1px solid rgba(15,23,42,.07);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);line-height:1;transition:transform .15s,box-shadow .15s;}
-.back-home:hover{box-shadow:0 4px 16px rgba(15,23,42,.2);}
-.back-home:active{transform:scale(.95);}
-@media(max-width:600px){.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px;}}
-</style>
-<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>

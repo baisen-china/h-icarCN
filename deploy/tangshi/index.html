@@ -339,11 +339,18 @@
       }
 
       /* ===== 打赏按钮与弹层 ===== */
-      #tip-open {
+      /* 左下角控件组：返回首页 + 打赏，共用同一深色金边胶囊样式 */
+      .corner-tools {
         position: fixed;
         left: 16px;
         bottom: 16px;
         z-index: 210;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      #tip-open, .back-home {
         padding: 10px 18px;
         font: 14px/1.4 sans-serif;
         letter-spacing: .06em;
@@ -352,8 +359,9 @@
         border: 1px solid rgba(197, 168, 128, .55);
         border-radius: 999px;
         cursor: pointer;
+        text-decoration: none;
       }
-      #tip-open:hover { background: rgba(70, 58, 42, .92); }
+      #tip-open:hover, .back-home:hover { background: rgba(70, 58, 42, .92); }
       #tip-modal {
         position: fixed;
         left: 0; top: 0; right: 0; bottom: 0;
@@ -2451,8 +2459,11 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
       <div id="poem-status">准备中…</div>
     </div>
 
-    <!-- 打赏：二维码以 base64 内嵌，不引用外部图片文件 -->
-    <button id="tip-open" type="button">打赏支持</button>
+    <!-- 左下角控件组：返回首页 + 打赏；二维码以 base64 内嵌，不引用外部图片文件 -->
+    <div class="corner-tools">
+      <a class="back-home" href="/" aria-label="返回首页" title="返回首页">&larr; 首页</a>
+      <button id="tip-open" type="button">打赏支持</button>
+    </div>
     <div id="tip-modal" class="hidden">
       <div class="tip-box">
         <button id="tip-close" type="button" title="关闭">×</button>
@@ -9230,13 +9241,5 @@ function requestListData(url) {
       }
     </script>
 
-  <!-- 返回首页按钮 -->
-<style>
-.back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.95);color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 12px rgba(15,23,42,.14);border:1px solid rgba(15,23,42,.07);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);line-height:1;transition:transform .15s,box-shadow .15s;}
-.back-home:hover{box-shadow:0 4px 16px rgba(15,23,42,.2);}
-.back-home:active{transform:scale(.95);}
-@media(max-width:600px){.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px;}}
-</style>
-<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
-</body>
+  </body>
 </html>
