@@ -14,10 +14,17 @@
     font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     background:radial-gradient(120% 120% at 50% 0%, #141a3a 0%, #05060f 60%, #02030a 100%);
     color:#eaf6ff; display:flex; align-items:center; justify-content:center;
-    min-height:100vh; overflow:hidden; user-select:none;
+    min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none;
   }
   .stage{
-    position:relative; aspect-ratio:2/3; height:min(98vh,980px); max-width:98vw;
+    /* 平板/桌面浏览器地址栏会吃掉视口高度，vh 含被遮挡区导致底部被裁。
+       改为宽度驱动：aspect-ratio 2/3 → 高=宽*1.5，故宽度上限取
+       min(98vw, 98dvh*2/3, 980px*2/3)，高度由比例自动推导，整块舞台恒完整可见。
+       dvh 为动态可视高度，地址栏收起/展开时实时适配；vh 版本作旧浏览器回退。 */
+    position:relative; aspect-ratio:2/3; height:auto;
+    width:min(98vw, 65.333vh, 653px);           /* 回退：旧浏览器 */
+    width:min(98vw, 65.333dvh, 653px);          /* 现代浏览器 */
+    max-width:98vw; margin:auto;
     border-radius:18px; overflow:hidden;
     box-shadow:0 0 0 1px rgba(55,224,255,.25), 0 20px 70px rgba(0,0,0,.7), 0 0 80px rgba(55,224,255,.12);
     background:linear-gradient(180deg,#070b1e,#04060f);
@@ -367,9 +374,9 @@
   // 炸弹连发成就（隐藏）：5 秒内连续 8 颗以上 → 激活“保险”；
   // 冷却 5 秒后，再在 5 秒内连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
   let bombStreak=0, lastBombAt=0, godArmed=false, armedAt=0;
-  // 回合循环：每通过一轮 5 关，敌机血量 +10%、得分 +15%（cycle 从 1 开始）
+  // 回合循环：每通过一轮 5 关，敌机血量 +15%、得分 +20%（cycle 从 1 开始，逐回合复合叠加）
   let cycle=1, hpMul=1, scoreMul=1, cycleTimer=0;
-  function setCycle(n){ cycle=n; hpMul=Math.pow(1.10, cycle-1); scoreMul=Math.pow(1.15, cycle-1); }
+  function setCycle(n){ cycle=n; hpMul=Math.pow(1.15, cycle-1); scoreMul=Math.pow(1.20, cycle-1); }
 
   // ---------- 关卡数据 ----------
   const ROUND_NAMES = ['黎明突袭','雷暴前线','钢铁洪流','深渊裂隙','终极之翼'];
@@ -1179,7 +1186,7 @@
       <button class="btn" onclick="startGame()">重新出击</button>
     `);
   }
-  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +10%、得分 +15%
+  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +15%、得分 +20%
   function beginNewCycle(){
     cycle++; setCycle(cycle);
     score += Math.round(5000*scoreMul);
@@ -1192,7 +1199,7 @@
     showScreen(`
       <div class="big-result win">第 ${cycle-1} 回 合 完 成</div>
       <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 回合</b><br>
-        敌机血量 <b>+10%</b>、得分 <b>+15%</b>（当前 血×${hpMul.toFixed(2)} · 分×${scoreMul.toFixed(2)}）</div>
+        敌机血量 <b>+15%</b>、得分 <b>+20%</b>（当前 血×${hpMul.toFixed(2)} · 分×${scoreMul.toFixed(2)}）</div>
       <div class="stat-row">
         <div class="stat">当前得分<span class="v">${Math.floor(score)}</span></div>
         <div class="stat">最高连击<span class="v">x${bestCombo}</span></div>
