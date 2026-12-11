@@ -17,11 +17,12 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* 内容超高时从顶部排列，可向下滚动，底部按钮不会被裁 */
             padding: 20px;
         }
 
         .container {
+            margin: auto; /* flex 下配合 align-items:flex-start 仍能垂直居中，且超高时不裁切 */
             background: white;
             border-radius: 30px;
             padding: 40px;
@@ -178,29 +179,56 @@
             margin-bottom: 20px;
             display: flex;
             justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap; /* 4 个按钮始终同一行 */
         }
 
         .setting-item {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            min-height: 40px;
+            gap: 4px;
             background: #edf2f7;
-            padding: 10px 20px;
+            padding: 6px 10px;
             border-radius: 25px;
+            white-space: nowrap;
+            flex: none;
         }
 
         .setting-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
+            width: 16px;
+            height: 16px;
             cursor: pointer;
+            margin: 0;
         }
 
         .setting-item label {
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: #4a5568;
+        }
+
+        .reset-item {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #c53030;
+            font-weight: bold;
+            border: 2px solid #ffb3b8;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            line-height: 1.2;
+        }
+
+        .reset-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(197, 48, 48, 0.25);
+        }
+
+        .reset-item:active {
+            transform: translateY(0);
         }
 
         .celebration {
@@ -352,10 +380,11 @@
             }
             h1 { font-size: clamp(1.2rem, 6.2vw, 1.9rem); }
             .subtitle { font-size: clamp(0.78rem, 3.6vw, 1rem); margin-bottom: clamp(14px, 4.6vw, 26px); }
-            .settings { gap: clamp(5px, 1.6vw, 10px); margin-bottom: clamp(12px, 4vw, 20px); flex-wrap: wrap; }
-            .setting-item { padding: clamp(6px, 2vw, 11px) clamp(8px, 2.6vw, 15px); gap: clamp(4px, 1.2vw, 8px); }
-            .setting-item label { font-size: clamp(0.72rem, 3.4vw, 0.95rem); white-space: nowrap; }
-            .setting-item input[type="checkbox"] { width: clamp(15px, 4.4vw, 20px); height: clamp(15px, 4.4vw, 20px); }
+            .settings { gap: clamp(3px, 1.1vw, 8px); margin-bottom: clamp(12px, 4vw, 20px); flex-wrap: nowrap; }
+            .setting-item { padding: clamp(5px, 1.6vw, 9px) clamp(6px, 2vw, 11px); gap: clamp(3px, 0.9vw, 6px); }
+            .setting-item label { font-size: clamp(0.66rem, 3vw, 0.9rem); white-space: nowrap; }
+            .setting-item input[type="checkbox"] { width: clamp(13px, 3.8vw, 17px); height: clamp(13px, 3.8vw, 17px); }
+            .reset-item { font-size: clamp(0.66rem, 3vw, 0.9rem); border-width: 1.5px; }
             .score-board { margin-bottom: clamp(14px, 4.6vw, 26px); padding: clamp(10px, 3vw, 16px) clamp(4px, 1.2vw, 8px); }
             .score-item { flex: 1; min-width: 0; }
             .score-number { font-size: clamp(1.25rem, 6vw, 2rem); }
@@ -384,6 +413,17 @@
             .buttons { gap: clamp(8px, 2.6vw, 14px); }
             .btn { padding: clamp(9px, 2.8vw, 13px) clamp(18px, 6vw, 32px); font-size: clamp(0.95rem, 5vw, 1.25rem); }
         }
+        /* 平板竖屏等中间宽度：保持一行开关，缩小留白让底部按钮完整显示 */
+        @media (min-width: 601px) and (max-width: 900px) {
+            body { padding: 12px; align-items: flex-start; }
+            .container { padding: 20px 24px; max-width: 560px; }
+            .settings { gap: 6px; }
+            .setting-item { padding: 7px 10px; gap: 5px; }
+            .setting-item label { font-size: 0.84rem; }
+            .reset-item { font-size: 0.84rem; }
+            .score-board { margin-bottom: 18px; padding: 12px; }
+            .question-area { margin-bottom: 14px; }
+        }
     </style>
 </head>
 <body>
@@ -404,6 +444,7 @@
                 <input type="checkbox" id="voice" checked>
                 <label for="voice">🔊 语音播报</label>
             </div>
+            <button type="button" class="setting-item reset-item" onclick="resetAll()" title="重置成绩，重新开始">🔄 重置</button>
         </div>
 
         <div class="score-board">
@@ -652,6 +693,26 @@
                 
                 setTimeout(function() { confetti.remove(); }, 3000);
             }
+        }
+
+        // 重置：清零成绩、清空输入框与反馈，并出一题新题
+        function resetAll() {
+            correctCount = 0;
+            totalCount = 0;
+            currentStreak = 0;
+            updateScore();
+
+            const answerInput = document.getElementById('answer');
+            answerInput.value = '';
+            answerInput.className = 'answer-input';
+
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+            document.getElementById('streak').textContent = '';
+
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            newQuestion();
         }
 
         // 数字键盘输入
