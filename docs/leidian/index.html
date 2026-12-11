@@ -34,10 +34,12 @@
   /* 屏幕覆盖层 */
   .screen{
     position:absolute; inset:0; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; text-align:center; gap:18px; padding:28px;
+    align-items:center; justify-content:safe center; text-align:center; gap:14px;
+    padding:20px 28px; overflow-y:auto; overscroll-behavior:contain;
     background:radial-gradient(120% 90% at 50% 30%, rgba(10,16,48,.78), rgba(3,5,14,.92));
     backdrop-filter:blur(3px); z-index:5;
   }
+  .screen::-webkit-scrollbar{ width:0; }
   .screen.hidden{ display:none; }
   .title{
     font-size:min(13vw,52px); font-weight:800; letter-spacing:4px; line-height:1.05;
@@ -60,6 +62,21 @@
   .btn:hover{ transform:translateY(-2px); box-shadow:0 12px 30px rgba(55,224,255,.5); }
   .btn:active{ transform:translateY(0); }
   .btn.ghost{ background:transparent; color:#9ff0ff; border:1px solid rgba(55,224,255,.5); box-shadow:none; }
+  /* 难度选择模块 */
+  .difficulty{ width:100%; max-width:420px; }
+  .diff-title{ font-size:13px; color:#8fd6ff; letter-spacing:3px; margin-bottom:10px; }
+  .diff-grid{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .diff-item{
+    cursor:pointer; flex:1 1 auto; min-width:calc(33.33% - 6px);
+    border:1px solid rgba(55,224,255,.3); border-radius:10px;
+    background:rgba(10,18,46,.6); color:#9fd0ff; padding:8px 6px;
+    font-size:12px; line-height:1.3; transition:all .15s ease;
+  }
+  .diff-name{ display:block; font-size:14px; font-weight:800; }
+  .diff-rate{ display:block; font-size:10px; opacity:.8; margin-top:3px; }
+  .diff-item:hover{ border-color:rgba(55,224,255,.7); }
+  .diff-item.active{ background:rgba(55,224,255,.18); border-color:var(--dc,#37e0ff); color:#fff; box-shadow:0 0 14px rgba(55,224,255,.35); }
+  .diff-item.active .diff-name{ color:var(--dc,#37e0ff); }
   .stat-row{ display:flex; gap:26px; justify-content:center; }
   .stat{ font-size:13px; color:#9fd0ff; }
   .stat .v{ display:block; font-size:30px; font-weight:800; color:#fff; text-shadow:0 0 14px rgba(55,224,255,.4); }
@@ -374,9 +391,31 @@
   // 炸弹连发成就（隐藏）：5 秒内连续 8 颗以上 → 激活“保险”；
   // 冷却 5 秒后，再在 5 秒内连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
   let bombStreak=0, lastBombAt=0, godArmed=false, armedAt=0;
-  // 回合循环：每通过一轮 5 关，敌机血量 +15%、得分 +20%（cycle 从 1 开始，逐回合复合叠加）
+  // 难度配置：每通过一轮 5 关进入新回合，各难度按各自的规则增长
+  //   linear=true  → 均匀增加：每回合在初始值上叠加固定涨幅（血/分 = 1 + 涨幅*(回合-1)）
+  //   linear=false → 比前一回合增加：逐回合复合叠加（血/分 = (1+涨幅)^(回合-1)）
+  const DIFFICULTIES = [
+    { key:'xiucai',  name:'秀才',   hp:0.18, score:0.25, color:'#37e0ff', linear:true },
+    { key:'juren',   name:'举人',   hp:0.20, score:0.40, color:'#5cff9d' },
+    { key:'gongshi', name:'贡士',   hp:0.60, score:1.20, color:'#ffd166' },
+    { key:'jinshi',  name:'进士',   hp:1.50, score:3.00, color:'#ff9a4d' },
+    { key:'hanlin',  name:'翰林院', hp:2.00, score:5.00, color:'#ff4d6d' }
+  ];
+  let difficulty = DIFFICULTIES[0];  // 默认秀才
+  // 回合循环：cycle 从 1 开始
   let cycle=1, hpMul=1, scoreMul=1, cycleTimer=0;
-  function setCycle(n){ cycle=n; hpMul=Math.pow(1.15, cycle-1); scoreMul=Math.pow(1.20, cycle-1); }
+  function setCycle(n){
+    cycle=n;
+    const k = n-1;
+    if(difficulty.linear){
+      hpMul = 1 + difficulty.hp*k;      // 秀才：每回合均匀 +18%
+      scoreMul = 1 + difficulty.score*k; // 秀才：每回合均匀 +25%
+    } else {
+      hpMul = Math.pow(1+difficulty.hp, k);    // 其余：比前一回合 +X%（复合）
+      scoreMul = Math.pow(1+difficulty.score, k);
+    }
+  }
+  function pct(x){ return Math.round(x*100); }
 
   // ---------- 关卡数据 ----------
   const ROUND_NAMES = ['黎明突袭','雷暴前线','钢铁洪流','深渊裂隙','终极之翼'];
@@ -1161,6 +1200,16 @@
     showScreen(`
       <div class="title">雷霆空战</div>
       <div class="subtitle">T H U N D E R &nbsp; S T R I K E</div>
+      <div class="difficulty">
+        <div class="diff-title">选择难度</div>
+        <div class="diff-grid">
+          ${DIFFICULTIES.map(d=>`
+            <button class="diff-item${d===difficulty?' active':''}" data-key="${d.key}" onclick="selectDifficulty('${d.key}')" style="--dc:${d.color}">
+              <span class="diff-name">${d.name}</span>
+              <span class="diff-rate">${d.linear?'均匀':'递增'} 血+${pct(d.hp)}% · 分+${pct(d.score)}%</span>
+            </button>`).join('')}
+        </div>
+      </div>
       <div class="panel">
         操控：<b>鼠标 / 触屏拖动</b> 移动战机，<b>方向键 / WASD</b> 也可<br>
         开火：<b>自动连续射击</b><br>
@@ -1186,7 +1235,7 @@
       <button class="btn" onclick="startGame()">重新出击</button>
     `);
   }
-  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）血量 +15%、得分 +20%
+  // 通关 5 关后进入下一回合：所有敌机（含 BOSS）按当前难度涨幅增强
   function beginNewCycle(){
     cycle++; setCycle(cycle);
     score += Math.round(5000*scoreMul);
@@ -1199,7 +1248,7 @@
     showScreen(`
       <div class="big-result win">第 ${cycle-1} 回 合 完 成</div>
       <div class="panel">全部 5 关通过！即将进入 <b>第 ${cycle} 回合</b><br>
-        敌机血量 <b>+15%</b>、得分 <b>+20%</b>（当前 血×${hpMul.toFixed(2)} · 分×${scoreMul.toFixed(2)}）</div>
+        ${difficulty.name}模式（${difficulty.linear?'每回合均匀增加':'比前一回合增加'}）：敌机血量 <b>+${pct(difficulty.hp)}%</b>、得分 <b>+${pct(difficulty.score)}%</b>（当前 血×${hpMul.toFixed(2)} · 分×${scoreMul.toFixed(2)}）</div>
       <div class="stat-row">
         <div class="stat">当前得分<span class="v">${Math.floor(score)}</span></div>
         <div class="stat">最高连击<span class="v">x${bestCombo}</span></div>
@@ -1272,9 +1321,23 @@
     render();
   }
 
+  // 切换难度：仅更新选中态，不重绘整个菜单
+  function selectDifficulty(key){
+    const d = DIFFICULTIES.find(x=>x.key===key);
+    if(!d) return;
+    difficulty = d;
+    try{
+      document.querySelectorAll('.diff-item').forEach(btn=>{
+        btn.classList.toggle('active', btn.dataset.key===key);
+      });
+      beep(660,0.06,'sine',0.04);
+    }catch(e){}
+  }
+
   // 暴露给按钮
   window.startGame=startGame;
   window.showMenu=showMenu;
+  window.selectDifficulty=selectDifficulty;
 
   // 启动
   showMenu();
