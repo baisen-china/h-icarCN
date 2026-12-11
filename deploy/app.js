@@ -31371,7 +31371,12 @@
         }
       }
       function getZoomScale(delta) {
-        const normalized_delta = Math.abs(delta) / (100 * (window.devicePixelRatio | 0));
+        // 修复：原 (window.devicePixelRatio | 0) 按位取整，浏览器缩放<100%(DPR<1)时为0，
+        // 造成除零 → 缩放系数变 0/Infinity，滚轮一次就把镜头跳到 min/max。
+        // 用 float 且下限 1 保证分母恒正，并把单次步长夹在温和区间，恢复平滑过渡。
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        let normalized_delta = Math.abs(delta) / (100 * dpr);
+        normalized_delta = Math.max(0.01, Math.min(normalized_delta, 1));
         return Math.pow(0.95, scope.zoomSpeed * normalized_delta);
       }
       function rotateLeft(angle2) {
