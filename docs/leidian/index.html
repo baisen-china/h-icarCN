@@ -17,10 +17,7 @@
     min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none;
   }
   .stage{
-    /* 平板/桌面浏览器地址栏会吃掉视口高度，vh 含被遮挡区导致底部被裁。
-       改为宽度驱动：aspect-ratio 2/3 → 高=宽*1.5，故宽度上限取
-       min(98vw, 98dvh*2/3, 980px*2/3)，高度由比例自动推导，整块舞台恒完整可见。
-       dvh 为动态可视高度，地址栏收起/展开时实时适配；vh 版本作旧浏览器回退。 */
+    /* 桌面/横屏：保持 2:3 竖版比例居中（高度由宽度推导，恒完整可见） */
     position:relative; aspect-ratio:2/3; height:auto;
     width:min(98vw, 65.333vh, 653px);           /* 回退：旧浏览器 */
     width:min(98vw, 65.333dvh, 653px);          /* 现代浏览器 */
@@ -28,6 +25,17 @@
     border-radius:18px; overflow:hidden;
     box-shadow:0 0 0 1px rgba(55,224,255,.25), 0 20px 70px rgba(0,0,0,.7), 0 0 80px rgba(55,224,255,.12);
     background:linear-gradient(180deg,#070b1e,#04060f);
+  }
+  /* 竖屏（手机）：整屏铺满，不留上下空白，游戏内逻辑分辨率随屏幕比例自适应 */
+  @media (orientation:portrait){
+    .stage{
+      aspect-ratio:auto;
+      width:100vw; height:100vh;
+      width:100vw; height:100dvh;
+      max-width:none; margin:0;
+      border-radius:0;
+      box-shadow:0 0 0 1px rgba(55,224,255,.12);
+    }
   }
   canvas{ width:100%; height:100%; display:block; touch-action:none; image-rendering:auto; }
 
@@ -126,14 +134,36 @@
   "use strict";
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  const W = 480, H = 720;
-  // 按设备像素比放大内部分辨率，使放大后的画面更清晰（玩法坐标仍为 480x720）
-  (function setupCanvas(){
+  const stageEl = document.getElementById('stage');
+  const DESIGN_W = 480, DESIGN_H = 720;
+  let W = DESIGN_W, H = DESIGN_H;
+  // 大小自适应：逻辑宽度固定 480（横向玩法不变），逻辑高度按舞台实际比例换算。
+  // 手机竖屏铺满整屏（H 变高，纵向活动空间更大）；桌面/横屏保持 480x720。
+  // 画布内部分辨率按设备像素比放大，保证清晰。
+  function applySize(){
+    const r = stageEl.getBoundingClientRect();
+    const cssW = Math.max(1, r.width), cssH = Math.max(1, r.height);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = DESIGN_W;
+    H = Math.max(360, Math.round(W * cssH / cssW));
     canvas.width = Math.round(W*dpr);
     canvas.height = Math.round(H*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-  })();
+  }
+  function onResize(){
+    applySize();
+    // 尺寸变化后把玩家拉回可视范围（敌人/子弹超界会被自然移除）
+    if(state===STATE.PLAYING && player){
+      player.x = Math.max(16, Math.min(W-16, player.x));
+      player.y = Math.max(40, Math.min(H-20, player.y));
+      pointerX = Math.max(0, Math.min(W, pointerX));
+      pointerY = Math.max(0, Math.min(H, pointerY));
+    }
+  }
+  applySize();
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', ()=>setTimeout(onResize,150));
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', onResize); }
   const screenEl = document.getElementById('screen');
   const soundBtn = document.getElementById('soundBtn');
   const bombBtn = document.getElementById('bombBtn');
