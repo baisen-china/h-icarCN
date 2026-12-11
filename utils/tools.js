@@ -1,0 +1,79 @@
+/**
+ * 工具拾遗清单（小程序端共用数据源）
+ *
+ * 说明：个人主体小程序无法配置「业务域名」，web-view 无法加载 h-icar.cn，
+ * 因此小程序端改为「引导页 + 二维码 + 复制链接」的方式使用这些 H5 工具。
+ *
+ * 二维码为全站唯一一张（线上 /qr/hub.png，本地 base64 兜底见 utils/qr-local.js）：
+ *   统一指向 https://h-icar.cn/ ，该页面底部「工具拾遗」九宫格包含全部 10 个工具入口，
+ *   扫码一次即可看到并选择任意工具，无需为每个工具各生成一张二维码。
+ *
+ * path   → H5 站内相对路径（web-view 直开模式下用）
+ */
+export const SITE_ORIGIN = 'https://h-icar.cn'
+
+/**
+ * 小程序端是否用 web-view 直接内嵌 H5。
+ *
+ * false（当前）：个人主体小程序无法配置「业务域名」，web-view 在真机会被拦截，
+ *   改走「引导页 + 二维码 + 复制链接」。
+ * true：日后升级为企业/个体工商户主体、并在后台「服务器域名 → 业务域名」配好
+ *   h-icar.cn 之后，把这里改成 true 并**重新编译**（uni build -p mp-weixin），
+ *   即可无缝切回内嵌打开，无需改动其他代码。
+ *
+ * 注意：编译器会折叠常量分支，改完必须重新编译才会生效。
+ */
+export const USE_WEBVIEW = false
+
+export const TOOLS = [
+  { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都' },
+  { key: 'plates',   path: '/plates/',   icon: '🚗', title: '车牌号查询',       sub: '31 省 · 420 条代号' },
+  { key: 'game',     path: '/game/',     icon: '🎮', title: '码头枪战',         sub: '网页小游戏' },
+  { key: 'calendar', path: '/calendar/', icon: '📅', title: '中华万年历',       sub: '农历节气 · 黄历' },
+  { key: 'solar',    path: '/solar/',    icon: '🌾', title: '二十四节气',       sub: '节气图鉴 · 按季划分' },
+  { key: 'jxc',      path: '/jxc/',      icon: '📦', title: '进销存系统',       sub: '本地部署 · 免费下载' },
+  { key: 'leidian',  path: '/leidian/',  icon: '⚡', title: '雷霆空战',         sub: '雷电3 · 网页小游戏' },
+  { key: 'tangshi',  path: '/tangshi/',  icon: '📖', title: '诗词学习',         sub: '唐诗背诵 · 离线可用' },
+  { key: 'math',     path: '/math/',     icon: '🧮', title: '幼儿加减法练习',   sub: '口算启蒙 · 小朋友专用' },
+  { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读' }
+]
+
+/** 按 key 取工具；取不到时按 path 反查；再取不到返回 null */
+export function findTool(key, path) {
+  if (key) {
+    const hit = TOOLS.find(t => t.key === key)
+    if (hit) return hit
+  }
+  if (path) {
+    const norm = path.replace(/^\/+/, '')
+    const hit = TOOLS.find(t => t.path.replace(/^\/+/, '') === norm)
+    if (hit) return hit
+  }
+  return null
+}
+
+/** 按 path 取工具（首页 goFriend 用） */
+export function findToolByPath(path) {
+  return findTool('', path)
+}
+
+/**
+ * 扫码/复制后的落地页地址（统一入口）。
+ * 打开站点首页，底部「工具拾遗」九宫格可进入全部 10 个工具。
+ */
+export function toolUrl(tool) {
+  return SITE_ORIGIN + '/'
+}
+
+/** 工具自身直链（web-view 直开模式下用） */
+export function toolDirectUrl(tool) {
+  return SITE_ORIGIN + tool.path
+}
+
+/** 统一二维码图片地址（真实 http(s) 图片，微信长按识别才能生效） */
+export function toolQrUrl(tool) {
+  return SITE_ORIGIN + '/qr/hub.png'
+}
+
+/** 统一二维码在本地兜底表（utils/qr-local.js）里的键名 */
+export const QR_HUB_KEY = 'hub'
