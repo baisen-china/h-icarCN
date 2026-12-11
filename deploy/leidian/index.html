@@ -254,6 +254,7 @@
     if(!bgmAudio){
       bgmAudio = new Audio();
       bgmAudio.loop = true;        // 循环播放
+      bgmAudio.playbackRate = 1;   // 锁定正常速度，避免浏览器/系统记忆倍速
       bgmAudio.preload = 'auto';
       bgmAudio.volume = soundOn ? 0.85 : 0;
       // 缓冲恢复后自动续播：waiting 期间不干预，canplay 时再播（避免边缓冲边 play 造成卡顿）
@@ -285,7 +286,7 @@
   document.addEventListener('visibilitychange', function(){
     if(document.hidden || !bgm.wantPlay || !soundOn || !bgmAudio || !bgmAudio.paused) return;
     resumeAudio();
-    const p=bgmAudio.play(); if(p&&p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
+    const p=bgmAudio.play(); if(p&&p.catch) p.catch(function(err){ if(err&&err.name==='AbortError') return; bgmRetryLater(bgm.idx,bgm.boss); });
   });
   function bgmResolveSrc(idx,isBoss){
     let src = BGM_SRC[isBoss ? 5 : (idx||0)];
@@ -318,7 +319,7 @@
       if(!soundOn || !bgm.wantPlay || !a.paused) return;   // 已在播/已停止时不重复播放
       resumeAudio();
       const p = a.play();
-      if(p && p.catch) p.catch(function(){ bgmRetryLater(bgm.idx,bgm.boss); });
+      if(p && p.catch) p.catch(function(err){ if(err&&err.name==='AbortError') return; bgmRetryLater(bgm.idx,bgm.boss); });
     };
     document.addEventListener('pointerdown', retry, { once:true });
     document.addEventListener('keydown', retry, { once:true });
@@ -336,6 +337,7 @@
     const src = bgmResolveSrc(idx,isBoss);
     if(!src){ console.warn('[BGM] 未配置该关音乐'); bgmShowError('无音乐文件'); return; }
     const a = bgmEnsure();
+    a.playbackRate = 1;   // 每次切曲都确保标准速度
     a.volume = soundOn ? 0.85 : 0;
     bgm.idx = idx; bgm.boss = !!isBoss; bgm.playing = true; bgm.wantPlay = true; bgm.curSrc = src; bgm.guardAt=Date.now();
     const name = BGM_NAMES[isBoss ? 5 : (idx||0)] || (isBoss?'BOSS':'关卡'+(idx+1));
@@ -382,6 +384,9 @@
       }
       const p = a.play();
       if(p && p.catch) p.catch(function(err){
+        // AbortError = 被后续 pause()/load() 主动中断（切歌、重试、暂停时的正常现象），
+        // 不是加载失败，忽略它——否则会误触发重试，导致音乐播几秒就停、反复重来。
+        if(err && err.name==='AbortError') return;
         // play 被拦截或加载失败：同样进入 1 秒重试，并保留用户交互兜底
         if(ci >= cands.length){
           console.warn('[BGM] play 失败/被拦截，等待重试或下次交互', err);
