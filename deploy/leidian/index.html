@@ -183,10 +183,10 @@
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
     if(e.code==='KeyP') togglePause();
     if(e.code==='KeyZ'||e.code==='ShiftLeft') useBomb();
-    // 密令检测：连续输入 GOGOGOGOGO 开启/关闭不死模式（避免与浏览器/插件快捷键冲突）
-    if(e.key && e.key.length===1 && /[a-zA-Z]/.test(e.key)){
-      codeBuf=(codeBuf+e.key.toUpperCase()).slice(-10);
-      if(codeBuf==='GOGOGOGOGO'){ toggleGodMode(); codeBuf=''; }
+    // 密令检测：连续输入 888888888 开启/关闭不死模式（数字键，避免被倍速插件快捷键抢走）
+    if(e.key && e.key.length===1 && /[0-9]/.test(e.key)){
+      codeBuf=(codeBuf+e.key).slice(-9);
+      if(codeBuf==='888888888'){ toggleGodMode(); codeBuf=''; }
     }
   });
   document.addEventListener('keyup', e=>{ keys[e.code]=false; });
@@ -428,7 +428,7 @@
   let roundIndex=0, rounds=[], currentRound=null;
   let spawnIndex=0, roundTime=0, bossDefeated=false;
   let introTimer=0, clearTimer=0, shake=0, flash=0;
-  // 密令：键盘连续输入 GOGOGOGOGO 开启/关闭不死模式
+  // 密令：键盘连续输入 888888888 开启/关闭不死模式
   let godMode=false, codeBuf='';
   // 炸弹连发成就（隐藏）：5 秒内连续 8 颗以上 → 激活“保险”；
   // 冷却 5 秒后，再在 5 秒内连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
