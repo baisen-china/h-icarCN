@@ -8,7 +8,7 @@
     "quickapp" : {},
     /* 小程序特有相关 */
     "mp-weixin" : {
-        "appid" : "",
+        "appid" : "wxe5c91776d0d9f79a",
         "setting" : {
             "urlCheck" : false
         },
