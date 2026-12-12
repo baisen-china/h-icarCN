@@ -1,4 +1,8 @@
 <script setup>
+	// 小程序端（CLI 编译）不会像 HBuilderX 那样自动注入这些生命周期函数，
+	// 必须显式导入，否则 app.js 里 onLaunch 是未定义裸调用，导致整个 App 挂载失败、页面空白。
+	import { onLaunch, onAppShow, onAppHide, onLastPageBackPress, onExit } from '@dcloudio/uni-app'
+
 	// #ifdef APP-ANDROID || APP-HARMONY
 	let firstBackTime = 0
 	// #endif
