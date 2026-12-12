@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉字笔画顺序演示</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    h1 { color: #333; margin-bottom: 8px; font-size: 24px; }
+    .subtitle { color: #888; margin-bottom: 32px; font-size: 14px; }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #4a90d9; }
+    button {
+      padding: 10px 24px;
+      background: #4a90d9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #357abd; }
+    .character-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .writer-container {
+      width: 200px;
+      height: 200px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .controls button {
+      padding: 8px 16px;
+      font-size: 14px;
+      background: #f0f0f0;
+      color: #333;
+    }
+    .controls button:hover { background: #e0e0e0; }
+    .controls button.primary {
+      background: #4a90d9;
+      color: #fff;
+    }
+    .stroke-info {
+      margin-top: 16px;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      min-height: 20px;
+    }
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      background: #f8f8f8;
+      color: #333;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { border-color: #4a90d9; color: #4a90d9; }
+    .example-section { margin-top: 24px; }
+    .example-title { font-size: 14px; color: #999; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <h1>🀄 汉字笔画顺序演示</h1>
+  <p class="subtitle">基于 hanzi-writer · 输入任意汉字查看笔画动画</p>
+
+  <div class="card">
+    <div class="input-row">
+      <input type="text" id="charInput" placeholder="输入汉字，如：中、爱、笔" maxlength="4" />
+      <button onclick="renderCharacter()">显示</button>
+    </div>
+
+    <div class="preset-row">
+      <button class="preset-btn" onclick="renderChar('中')">中</button>
+      <button class="preset-btn" onclick="renderChar('华')">华</button>
+      <button class="preset-btn" onclick="renderChar('人')">人</button>
+      <button class="preset-btn" onclick="renderChar('民')">民</button>
+      <button class="preset-btn" onclick="renderChar('共')">共</button>
+      <button class="preset-btn" onclick="renderChar('和')">和</button>
+      <button class="preset-btn" onclick="renderChar('国')">国</button>
+    </div>
+
+    <div class="character-area">
+      <div id="writer" class="writer-container"></div>
+      <div class="controls">
+        <button class="primary" onclick="showAnimation()">▶ 播放动画</button>
+        <button onclick="startQuiz()">✍ 开始练习</button>
+        <button onclick="speakChar(currentChar)">🔊 发音</button>
+        <button onclick="hideAll()">隐藏笔画</button>
+        <button onclick="showAll()">显示全部</button>
+        <button onclick="resetWriter()">重置</button>
+      </div>
+      <div class="stroke-info" id="strokeInfo"></div>
+    </div>
+  </div>
+
+  <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
+  <script>
+    let writer = null;
+    let currentChar = '';
+
+    // 🔊 发音功能 - 使用 Web Speech API
+    function speakChar(char) {
+      if (!char) return;
+      window.speechSynthesis.cancel(); // 取消之前的发音
+      const utterance = new SpeechSynthesisUtterance(char);
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.8; // 稍慢，便于听清
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderChar(char) {
+      const el = document.getElementById('writer');
+      el.innerHTML = '';
+
+      writer = HanziWriter.create(el, char, {
+        width: 200,
+        height: 200,
+        showOutline: true,
+        padding: 10,
+        strokeAnimationSpeed: 1,
+        delayBetweenStrokes: 200,
+        radicalColor: '#e74c3c',
+        strokeColor: '#333',
+        outlineColor: '#ddd',
+        quizStartStrokeNum: 0
+      });
+
+      currentChar = char;
+      updateInfo();
+    }
+
+    function renderCharacter() {
+      const val = document.getElementById('charInput').value.trim();
+      if (val) renderChar(val);
+    }
+
+    function showAnimation() {
+      if (!writer) return;
+      writer.animateCharacter();
+      updateInfo();
+    }
+
+    function startQuiz() {
+      if (!writer) return;
+      writer.quiz({
+        showHintAfterTaps: 3,
+        highlightColor: '#2ecc71',
+        onCorrectStroke: function(info) {
+          document.getElementById('strokeInfo').textContent =
+            `✓ 第 ${info.strokeNum + 1} 画正确！`;
+        },
+        onIncorrectStroke: function(info) {
+          document.getElementById('strokeInfo').textContent =
+            `✗ 第 ${info.strokeNum + 1} 画有误，请重试`;
+        },
+        onComplete: function(summary) {
+          document.getElementById('strokeInfo').textContent =
+            `🎉 完成！错误 ${summary.totalMistakes} 次`;
+        }
+      });
+    }
+
+    function hideAll() {
+      if (!writer) return;
+      writer.hideCharacter();
+    }
+
+    function showAll() {
+      if (!writer) return;
+      writer.showCharacter();
+    }
+
+    function resetWriter() {
+      if (!writer) return;
+      writer.reset();
+      document.getElementById('strokeInfo').textContent = '';
+    }
+
+    function updateInfo() {
+      if (!writer) return;
+      const strokes = writer._character.strokes;
+      document.getElementById('strokeInfo').textContent =
+        `「${document.getElementById('charInput').value || document.querySelector('.preset-btn:hover')?.textContent || '中'}」共 ${strokes.length} 画`;
+    }
+
+    // 回车触发
+    document.getElementById('charInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') renderCharacter();
+    });
+
+    // 默认展示"中"字
+    renderChar('中');
+  </script>
+</body>
+</html>
