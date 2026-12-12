@@ -37,3 +37,7 @@ verify_math_layout.js
 scripts/qrcode/
 scripts/png_dec.js
 scripts/debug_qr.js
+
+# ===== 本地素材归档（10个工具的原始HTML+书籍PDF，体积大，不入库）=====
+友情链接/
+.sync_backup_path
