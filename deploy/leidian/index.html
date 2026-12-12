@@ -273,9 +273,10 @@
     }
     return bgmAudio;
   }
-  // 播放守护：仅在“已缓冲好(readyState>=3)却仍暂停”时续播，间隔 3 秒，避免缓冲中途反复 play 造成卡顿
+  // 播放守护：readyState>=2(已有当前帧可播)却仍暂停时续播，间隔 3 秒。
+  // 原来要求 >=3，音频卡在 2（可播但未缓冲完）时永远不会自动恢复；放宽到 2 后可自愈。
   setInterval(function(){
-    if(!bgm.wantPlay || !soundOn || !bgmAudio || !bgmAudio.paused || bgmAudio.readyState<3) return;
+    if(!bgm.wantPlay || !soundOn || !bgmAudio || !bgmAudio.paused || bgmAudio.readyState<2) return;
     if(state!==STATE.PLAYING && state!==STATE.ROUND_INTRO && state!==STATE.ROUND_CLEAR && state!==STATE.CYCLE_CLEAR) return;
     // 刚加载/重试过则跳过，给缓冲留时间
     if(Date.now()-bgm.guardAt < 3500) return;
@@ -340,6 +341,9 @@
     a.playbackRate = 1;   // 每次切曲都确保标准速度
     a.volume = soundOn ? 0.85 : 0;
     bgm.idx = idx; bgm.boss = !!isBoss; bgm.playing = true; bgm.wantPlay = true; bgm.curSrc = src; bgm.guardAt=Date.now();
+    // 自动播放策略兜底：只要打算播，就提前绑定下一次用户交互（点击/键盘）重播。
+    // 原来只在候选全部失败后才绑定，收藏页直开/键盘进入被拦截时绑得太晚。
+    bgmRetryOnGesture(a);
     const name = BGM_NAMES[isBoss ? 5 : (idx||0)] || (isBoss?'BOSS':'关卡'+(idx+1));
     bgmSetLabel(name);
     const cands = bgmCandidates(src);
@@ -370,6 +374,9 @@
       const c = cands[ci++];
       const onErr = function(){
         a.removeEventListener('error', onErr);
+        // 加载失败：清掉 loadedSrc 标记，确保换候选/重试时会真正重新 load 一次。
+        // 两个候选(相对/绝对 URL)解析后是同一地址，不清就会跳过 load、反复 play 坏源。
+        bgm.loadedSrc = '';
         tryCand();   // 尝试下一个候选路径
       };
       a.addEventListener('error', onErr, { once:true });
