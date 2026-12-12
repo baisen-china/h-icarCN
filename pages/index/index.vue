@@ -45,58 +45,16 @@
 
     <view class="visit">🌐 累计访问 {{ visitCount }} 次</view>
 
-    <!-- #ifdef H5 -->
     <view class="friend-section">
       <view class="friend-heading">🔗 工具拾遗</view>
       <view class="friend-grid">
-        <view class="friend-link" @click="goFriend('/earth/')">
-          <text class="friend-icon">🌍</text>
-          <text class="friend-title">3D 世界地球仪</text>
-          <text class="friend-sub">旋转地球 · 各国首都</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/plates/')">
-          <text class="friend-icon">🚗</text>
-          <text class="friend-title">车牌号查询</text>
-          <text class="friend-sub">31 省 · 420 条代号</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/game/')">
-          <text class="friend-icon">🎮</text>
-          <text class="friend-title">码头枪战</text>
-          <text class="friend-sub">网页小游戏</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/calendar/')">
-          <text class="friend-icon">📅</text>
-          <text class="friend-title">中华万年历</text>
-          <text class="friend-sub">农历节气 · 黄历</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/solar/')">
-          <text class="friend-icon">🌾</text>
-          <text class="friend-title">二十四节气</text>
-          <text class="friend-sub">节气图鉴 · 按季划分</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/jxc/')">
-          <text class="friend-icon">📦</text>
-          <text class="friend-title">进销存系统</text>
-          <text class="friend-sub">本地部署 · 免费下载</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/leidian/')">
-          <text class="friend-icon">⚡</text>
-          <text class="friend-title">雷霆空战</text>
-          <text class="friend-sub">雷电3 · 网页小游戏</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/tangshi/')">
-          <text class="friend-icon">📖</text>
-          <text class="friend-title">诗词学习</text>
-          <text class="friend-sub">唐诗背诵 · 离线可用</text>
-        </view>
-        <view class="friend-link" @click="goFriend('/math/')">
-          <text class="friend-icon">🧮</text>
-          <text class="friend-title">幼儿加减法练习</text>
-          <text class="friend-sub">口算启蒙 · 小朋友专用</text>
+        <view class="friend-link" v-for="tool in tools" :key="tool.key" @click="goFriend(tool.path)">
+          <text class="friend-icon">{{ tool.icon }}</text>
+          <text class="friend-title">{{ tool.title }}</text>
+          <text class="friend-sub">{{ tool.sub }}</text>
         </view>
       </view>
     </view>
-    <!-- #endif -->
 
     <view class="sale-row">
       <view class="reward-mini" @click="openReward">
@@ -126,6 +84,7 @@ import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
 import { computeMedals } from '@/utils/medal.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
 import rewardQrCode from '@/utils/reward-qr.js'
+import { findToolByPath, USE_WEBVIEW, TOOLS } from '@/utils/tools.js'
 
 // 环境判定：桌面保持内嵌二维码原样；移动端改用真实图片（微信长按识别只认“真实 img + http(s) 图片地址”，
 // base64 内嵌图在很多机型上无法被识别）
@@ -158,6 +117,7 @@ export default {
       commentCounts: {},
       rewardVisible: false,
       rewardQrCode: rewardQrCode,
+      tools: TOOLS,
       isMobile: IS_MOBILE,
       isWeixin: IS_WEIXIN,
       qrImgHtml: QR_IMG_HTML
@@ -258,11 +218,28 @@ export default {
     goMap() {
       uni.navigateTo({ url: '/pages/map/map' })
     },
-    // #ifdef H5
     goFriend(path) {
+      // #ifdef H5
       window.open(path, '_blank')
+      // #endif
+      // #ifdef MP-WEIXIN
+      // 个人主体小程序无法配置「业务域名」，web-view 加载 h-icar.cn 在真机上会被拦截。
+      // 因此小程序端改走「工具引导页」：展示二维码（长按识别后在微信中打开）+ 复制链接。
+      // 若日后升级为企业/个体工商户主体并在后台配好业务域名，
+      // 把 utils/tools.js 里的 USE_WEBVIEW 改为 true，即可无缝切回内嵌打开。
+      const tool = findToolByPath(path)
+      if (USE_WEBVIEW) {
+        uni.navigateTo({
+          url: '/pages/webview/webview?path=' + encodeURIComponent(path)
+        })
+      } else {
+        uni.navigateTo({
+          url: '/pages/tool/tool?key=' + encodeURIComponent(tool ? tool.key : '') +
+                '&path=' + encodeURIComponent(path)
+        })
+      }
+      // #endif
     },
-    // #endif
     goUpload() {
       uni.switchTab({ url: '/pages/upload/upload' })
     },
