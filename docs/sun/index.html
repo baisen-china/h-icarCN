@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>完整太阳系模拟系统</title>
+    <style>
+        body {
+            margin: 0;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* 悬浮按钮样式 */
+        .speed-buttons {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        }
+
+        /* 新增左上角按钮样式 */
+        .new-speed-buttons {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+        }
+
+        .speed-buttons button,
+        .new-speed-buttons button {
+            display: block;
+            margin-bottom: 5px;
+            padding: 5px 10px;
+            background-color: white; /* 默认白色背景 */
+        }
+
+        /* 星体名称显示样式 */
+        #star-name {
+            position: absolute;
+            pointer-events: none;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px;
+            border-radius: 3px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 原悬浮按钮 -->
+    <div class="speed-buttons">
+        <button id="speed-100">转速100%</button>
+        <button id="speed-50">转速50%</button>
+        <button id="speed-25">转速25%</button>
+        <button id="speed-10">转速10%</button>
+        <button id="speed-2">转速2%</button>
+        <button id="speed-0">卫星静止</button>
+    </div>
+    <!-- 新增左上角按钮 -->
+    <div class="new-speed-buttons">
+        <button id="new-speed-100">行星转速100%</button>
+        <button id="new-speed-50">行星转速50%</button>
+        <button id="new-speed-10">行星转速10%</button>
+        <button id="new-speed-2">行星转速2%</button>
+        <button id="new-speed-0">行星静止</button>
+    </div>
+    <!-- 星体名称显示元素 -->
+    <div id="star-name"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const AU_SCALE = 100;  // 天文单位缩放比
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 天体配置（含所有行星与主要卫星）
+        const celestialConfig = [
+            {
+                name: '太阳',
+                type: 'star',
+                radius: 30,
+                color: 0xffd700  // 金黄色
+            },
+            {
+                name: '水星',
+                type: 'planet',
+                radius: 4.8,
+                orbit: 0.387 * AU_SCALE,
+                speed: 4.09,
+                color: 0x888877,
+                orbitColor: 0x666666  // 暗黄色
+            },
+            {
+                name: '金星',
+                type: 'planet',
+                radius: 12.1,
+                orbit: 0.723 * AU_SCALE,
+                speed: 1.62,
+                color: 0xffe4b2,
+                orbitColor: 0xffd700  // 金黄色
+            },
+            {
+                name: '地球',
+                type: 'planet',
+                radius: 12.7,
+                orbit: 1 * AU_SCALE,
+                speed: 1,
+                color: 0x0066ff,
+                orbitColor: 0x0099ff,  // 蓝色
+                satellites: [
+                    { name: '月球', radius: 4.0, orbit: 0.4 * AU_SCALE, speed: 13.2, color: 0xcccccc }
+                ]
+            },
+            {
+                name: '火星',
+                type: 'planet',
+                radius: 6.7,
+                orbit: 1.524 * AU_SCALE,
+                speed: 0.53,
+                color: 0xff3300,
+                orbitColor: 0xcc3333,  // 红色
+                satellites: [
+                    { name: '火卫一', radius: 1.2, orbit: 0.3 * AU_SCALE, speed: 22.5, color: 0x996633 },
+                    { name: '火卫二', radius: 0.6, orbit: 0.6 * AU_SCALE, speed: 18.7, color: 0x663300 }
+                ]
+            },
+            {
+                name: '木星',
+                type: 'gas-giant',
+                radius: 69.9,
+                orbit: 5.204 * AU_SCALE,
+                speed: 0.084,
+                color: 0xff9933,
+                orbitColor: 0xff6600,  // 土黄色
+                satellites: [
+                    { name: '木卫一', radius: 8.2, orbit: 1.2 * AU_SCALE, speed: 42.5, color: 0xff9966 },
+                    { name: '木卫二', radius: 7.8, orbit: 1.8 * AU_SCALE, speed: 34.1, color: 0x99ccff },
+                    { name: '木卫三', radius: 13.4, orbit: 2.5 * AU_SCALE, speed: 28.3, color: 0xcc9966 },
+                    { name: '木卫四', radius: 12.3, orbit: 3.2 * AU_SCALE, speed: 21.6, color: 0x666633 }
+                ]
+            },
+            {
+                name: '土星',
+                type: 'gas-giant',
+                radius: 58.2,
+                orbit: 9.582 * AU_SCALE,
+                speed: 0.034,
+                color: 0xcc9900,
+                orbitColor: 0xffd700,  // 赭红色
+                satellites: [
+                    { name: '土卫六', radius: 10.5, orbit: 1.5 * AU_SCALE, speed: 15.9, color: 0x66ccff },
+                    { name: '土卫五', radius: 6.1, orbit: 2.0 * AU_SCALE, speed: 23.4, color: 0x99ff99 }
+                ]
+            },
+            {
+                name: '天王星',
+                type: 'ice-giant',
+                radius: 25.3,
+                orbit: 19.201 * AU_SCALE,
+                speed: 0.012,
+                color: 0x66ccff,
+                orbitColor: 0x3399ff  // 淡蓝色
+            },
+            {
+                name: '海王星',
+                type: 'ice-giant',
+                radius: 24.6,
+                orbit: 30.07 * AU_SCALE,
+                speed: 0.006,
+                color: 0x003399,
+                orbitColor: 0x3366ff,  // 深蓝色
+                satellites: [
+                    { name: '海卫一', radius: 8.5, orbit: 1.8 * AU_SCALE, speed: 12.4, color: 0x99ccff }
+                ]
+            }
+        ];
+
+        // 天体生成逻辑（确保太阳光源）
+        function createCelestial(config) {
+            const geometry = new THREE.SphereGeometry(config.radius, 32, 32);
+            const material = new THREE.MeshPhongMaterial({
+                color: config.color,
+                emissive: config.type === 'star' ? config.color : 0x000000
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.name = config.name; // 设置星体名称
+
+            // 太阳作为光源核心
+            if (config.type === 'star') {
+                const light = new THREE.PointLight(0xffffff, 2);
+                light.position.set(0, 0, 0);
+                scene.add(light);
+            }
+
+            if (config.orbitColor) {
+                const orbit = createOrbitLine(config.orbit, config.orbitColor);
+                scene.add(orbit);
+            }
+
+            mesh.userData = {
+                orbitRadius: config.orbit,
+                speed: config.speed,
+                angle: Math.random() * Math.PI * 2
+            };
+            return mesh;
+        }
+
+        // 轨道生成函数
+        function createOrbitLine(radius, color) {
+            const geometry = new THREE.BufferGeometry();
+            const points = [];
+            for (let i = 0; i <= 128; i++) {
+                const angle = (i / 128) * Math.PI * 2;
+                points.push(new THREE.Vector3(
+                    Math.cos(angle) * radius,
+                    0,
+                    Math.sin(angle) * radius
+                ));
+            }
+            geometry.setFromPoints(points);
+            return new THREE.Line(
+                geometry,
+                new THREE.LineBasicMaterial({ color: color })
+            );
+        }
+
+        // 初始化系统（显示所有天体）
+        const celestialBodies = [];
+        const satellites = [];
+        celestialConfig.forEach(config => {
+            const body = createCelestial(config);
+            scene.add(body);
+            if (config.name!== '太阳') {
+                body.position.x = config.orbit;
+            }
+
+            if (config.satellites) {
+                config.satellites.forEach(satConfig => {
+                    const satellite = createCelestial(satConfig);
+                    satellite.parentBody = body;
+                    satellites.push(satellite);
+                    scene.add(satellite);
+                });
+            }
+            celestialBodies.push(body);
+        });
+
+        // 辅助光源增强显示
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+        // 调整相机位置以便更好地看到太阳
+        camera.position.set(0, 500, 3000);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.minDistance = 100;
+        controls.maxDistance = 5000;
+
+        // 存储原始行星速度
+        const originalPlanetSpeeds = celestialBodies.filter(body => body.name!== '太阳').map(body => body.userData.speed);
+
+        // 按钮事件处理函数
+        function setPlanetSpeed(factor) {
+            celestialBodies.filter(body => body.name!== '太阳').forEach((body, index) => {
+                body.userData.speed = originalPlanetSpeeds[index] * factor;
+            });
+        }
+
+        // 为新增按钮添加事件监听器
+        const newSpeedButtons = document.querySelectorAll('.new-speed-buttons button');
+        newSpeedButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                newSpeedButtons.forEach(btn => {
+                    btn.style.backgroundColor = 'white';
+                });
+                this.style.backgroundColor = 'blue';
+                const speedMap = {
+                    'new-speed-100': 1,
+                    'new-speed-50': 0.5,
+                    'new-speed-10': 0.1,
+                    'new-speed-2': 0.02,
+                    'new-speed-0': 0
+                };
+                setPlanetSpeed(speedMap[this.id]);
+            });
+        });
+
+        // 存储原始卫星速度
+        const originalSatelliteSpeeds = satellites.map(satellite => satellite.userData.speed);
+
+        // 原按钮事件处理函数
+        function setSatelliteSpeed(factor) {
+            satellites.forEach((satellite, index) => {
+                satellite.userData.speed = originalSatelliteSpeeds[index] * factor;
+            });
+        }
+
+        // 为原按钮添加事件监听器
+        const speedButtons = document.querySelectorAll('.speed-buttons button');
+        speedButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                speedButtons.forEach(btn => {
+                    btn.style.backgroundColor = 'white';
+                });
+                this.style.backgroundColor = 'blue';
+                const speedMap = {
+                    'speed-100': 1,
+                    'speed-50': 0.5,
+                    'speed-25': 0.25,
+                    'speed-10': 0.1,
+                    'speed-2': 0.02,
+                    'speed-0': 0
+                };
+                setSatelliteSpeed(speedMap[this.id]);
+            });
+        });
+
+
+        // 射线检测相关
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const starNameElement = document.getElementById('star-name');
+
+        function onMouseMove(event) {
+            // 计算鼠标在标准化设备坐标中的位置
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+
+        // 动画循环（确保卫星运动可见）
+        function animate() {
+            requestAnimationFrame(animate);
+
+            celestialBodies.forEach(body => {
+                if (body.userData.speed > 0) {
+                    body.userData.angle += body.userData.speed * 0.02;
+                    body.position.x = Math.cos(body.userData.angle) * body.userData.orbitRadius;
+                    body.position.z = Math.sin(body.userData.angle) * body.userData.orbitRadius;
+                }
+                body.rotation.y += 0.005;
+            });
+
+            satellites.forEach(satellite => {
+                const parent = satellite.parentBody;
+                satellite.userData.angle += satellite.userData.speed * 0.02;
+                satellite.position.x = parent.position.x + Math.cos(satellite.userData.angle) * satellite.userData.orbitRadius;
+                satellite.position.z = parent.position.z + Math.sin(satellite.userData.angle) * satellite.userData.orbitRadius;
+                satellite.rotation.y += 0.005;
+            });
+
+            // 射线检测
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects([...celestialBodies, ...satellites]);
+
+            if (intersects.length > 0) {
+                const intersect = intersects[0];
+                const object = intersect.object;
+                starNameElement.style.display = 'block';
+                starNameElement.style.left = (mouse.x * (window.innerWidth / 2) + window.innerWidth / 2) + 'px';
+                starNameElement.style.top = (-mouse.y * (window.innerHeight / 2) + window.innerHeight / 2) + 'px';
+                starNameElement.textContent = object.name;
+            } else {
+                starNameElement.style.display = 'none';
+            }
+
+            controls.update(); // 更新 OrbitControls
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 窗口响应
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            controls.update(); // 窗口大小改变时更新 OrbitControls
+        });
+
+        // 鼠标移动事件监听
+        window.addEventListener('mousemove', onMouseMove, false);
+    </script>
+</body>
+
+</html>
