@@ -5,7 +5,7 @@
  * 因此小程序端改为「引导页 + 二维码 + 复制链接」的方式使用这些 H5 工具。
  *
  * 二维码为全站唯一一张（线上 /qr/hub.png，本地 base64 兜底见 utils/qr-local.js）：
- *   统一指向 https://h-icar.cn/ ，该页面底部「工具拾遗」九宫格包含全部 10 个工具入口，
+ *   统一指向 https://h-icar.cn/ ，该页面底部「工具拾遗」网格包含全部 12 个工具入口，
  *   扫码一次即可看到并选择任意工具，无需为每个工具各生成一张二维码。
  *
  * path   → H5 站内相对路径（web-view 直开模式下用）
@@ -33,9 +33,11 @@ export const TOOLS = [
   { key: 'solar',    path: '/solar/',    icon: '🌾', title: '二十四节气',       sub: '节气图鉴 · 按季划分' },
   { key: 'jxc',      path: '/jxc/',      icon: '📦', title: '进销存系统',       sub: '本地部署 · 免费下载' },
   { key: 'leidian',  path: '/leidian/',  icon: '⚡', title: '雷霆空战',         sub: '雷电3 · 网页小游戏' },
-  { key: 'tangshi',  path: '/tangshi/',  icon: '📖', title: '诗词学习',         sub: '唐诗背诵 · 离线可用' },
+  { key: 'tangshi',  path: '/tangshi/',  icon: '📖', title: '少儿学诗词',       sub: '少儿读诗词 · 离线可用' },
   { key: 'math',     path: '/math/',     icon: '🧮', title: '幼儿加减法练习',   sub: '口算启蒙 · 小朋友专用' },
-  { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读' }
+  { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读' },
+  { key: 'sun',      path: '/sun/',      icon: '☀️', title: '3D 太阳系',        sub: '太阳系模拟 · 行星轨道' },
+  { key: 'bishun',   path: '/bishun/',   icon: '✍️', title: '汉字笔顺学习',     sub: '任意汉字 · 笔画动画' }
 ]
 
 /** 按 key 取工具；取不到时按 path 反查；再取不到返回 null */
@@ -59,7 +61,7 @@ export function findToolByPath(path) {
 
 /**
  * 扫码/复制后的落地页地址（统一入口）。
- * 打开站点首页，底部「工具拾遗」九宫格可进入全部 10 个工具。
+ * 打开站点首页，底部「工具拾遗」网格可进入全部 12 个工具。
  */
 export function toolUrl(tool) {
   return SITE_ORIGIN + '/'
