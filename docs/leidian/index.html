@@ -183,13 +183,37 @@
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
     if(e.code==='KeyP') togglePause();
     if(e.code==='KeyZ'||e.code==='ShiftLeft') useBomb();
-    // 密令检测：连续输入 888888888 开启/关闭不死模式（数字键，避免被倍速插件快捷键抢走）
-    if(e.key && e.key.length===1 && /[0-9]/.test(e.key)){
-      codeBuf=(codeBuf+e.key).slice(-9);
-      if(codeBuf==='888888888'){ toggleGodMode(); codeBuf=''; }
+    // 密令检测：连续输入 MYGOD 开启/关闭不死模式（兼容旧数字密令 888888888）
+    if(e.key && e.key.length===1 && /[a-zA-Z0-9]/.test(e.key)){
+      codeBuf=(codeBuf+e.key.toUpperCase()).slice(-9);
+      if(codeBuf.endsWith('MYGOD') || codeBuf==='888888888'){ toggleGodMode(); codeBuf=''; }
     }
   });
   document.addEventListener('keyup', e=>{ keys[e.code]=false; });
+
+  // ---------- 键盘焦点诱饵：绕开浏览器扩展的倍速快捷键（A/S/D 等） ----------
+  // 视频倍速类扩展（如 Global Speed）在 keydown 时若发现焦点在 INPUT/TEXTAREA/contentEditable 内，
+  // 会直接放弃处理该按键，避免破坏文字输入。这里放一枚不可见输入框承接焦点：
+  // 按键仍会正常冒泡到 document，页面的 WASD 移动与 MYGOD 密令都能收到，扩展则变成哑巴。
+  const keySink = document.createElement('input');
+  keySink.type = 'text';
+  keySink.setAttribute('aria-hidden', 'true');
+  keySink.setAttribute('autocomplete', 'off');
+  keySink.setAttribute('tabindex', '-1');
+  keySink.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;z-index:-1;';
+  document.body.appendChild(keySink);
+  // 仅在带鼠标的桌面环境启用；触屏设备聚焦输入框会弹软键盘，必须避开
+  const KEY_SINK_ON = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+  function grabKeys(){
+    if(!KEY_SINK_ON || document.activeElement===keySink) return;
+    try{ keySink.focus({ preventScroll:true }); }catch(e){ try{ keySink.focus(); }catch(e2){} }
+  }
+  grabKeys();
+  window.addEventListener('focus', grabKeys);          // 从别的窗口切回来
+  document.addEventListener('click', grabKeys);        // 点了按钮/画布之后抢回焦点
+  document.addEventListener('keydown', function(){     // 焦点被别的元素拿走时立刻纠正
+    if(KEY_SINK_ON && document.activeElement!==keySink) grabKeys();
+  }, true);
 
   function canvasPos(e){
     const r = canvas.getBoundingClientRect();
@@ -255,6 +279,12 @@
       bgmAudio = new Audio();
       bgmAudio.loop = true;        // 循环播放
       bgmAudio.playbackRate = 1;   // 锁定正常速度，避免浏览器/系统记忆倍速
+      bgmAudio.defaultPlaybackRate = 1;
+      // 事件式兜底：外部（倍速扩展/系统记忆）一旦改动速率，立刻拉回 1 倍，
+      // 比每秒轮询更及时，也不会和键盘焦点诱饵（keySink）互相干扰。
+      bgmAudio.addEventListener('ratechange', function(){
+        if(Math.abs(bgmAudio.playbackRate-1) > 0.001) bgmAudio.playbackRate = 1;
+      });
       bgmAudio.preload = 'auto';
       bgmAudio.volume = soundOn ? 0.85 : 0;
       // 缓冲恢复后自动续播：waiting 期间不干预，canplay 时再播（避免边缓冲边 play 造成卡顿）
@@ -422,13 +452,16 @@
   bombBtn.addEventListener('touchstart', function(e){ e.preventDefault(); useBomb(); }, {passive:false});
 
   // ---------- 实体容器 ----------
-  let player, playerBullets, enemyBullets, enemies, powerups, particles, boss, missiles;
+  let player, playerBullets, enemyBullets, enemies, powerups, boss, missiles;
+  // particles 必须从 [] 起手：主循环在菜单/结算页也会调 updateParticles，
+  // 留 undefined 会每帧抛 "particles is not iterable"，导致菜单背景星星不刷新。
+  let particles = [];
   let stars = [];
   let score=0, combo=0, comboTimer=0, bestCombo=0;
   let roundIndex=0, rounds=[], currentRound=null;
   let spawnIndex=0, roundTime=0, bossDefeated=false;
   let introTimer=0, clearTimer=0, shake=0, flash=0;
-  // 密令：键盘连续输入 888888888 开启/关闭不死模式
+  // 密令：键盘连续输入 MYGOD 开启/关闭不死模式（兼容 888888888）
   let godMode=false, codeBuf='';
   // 炸弹连发成就（隐藏）：5 秒内连续 8 颗以上 → 激活“保险”；
   // 冷却 5 秒后，再在 5 秒内连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
