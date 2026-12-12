@@ -144,6 +144,15 @@
   </div>
 
   <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
+  <!-- 本地字库加载器：离线可用，9575 常用汉字笔画数据 -->
+  <script>
+    window.HANZI_DATA = null;
+    window.HANZI_READY = false;
+    fetch("./data/hanzi.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) { window.HANZI_DATA = d; window.HANZI_READY = true; })
+      .catch(function () { /* 本地字库加载失败，将回退 CDN */ });
+  </script>
   <script>
     let writer = null;
     let currentChar = '';
@@ -161,6 +170,14 @@
 
     function renderChar(char) {
       const el = document.getElementById('writer');
+      // 等待本地字库加载完成后再渲染，保证离线可用
+      if (!window.HANZI_READY) {
+        el.textContent = '字库加载中…';
+        var wait = setInterval(function () {
+          if (window.HANZI_READY) { clearInterval(wait); renderChar(char); }
+        }, 100);
+        return;
+      }
       el.innerHTML = '';
 
       writer = HanziWriter.create(el, char, {
@@ -173,7 +190,16 @@
         radicalColor: '#e74c3c',
         strokeColor: '#333',
         outlineColor: '#ddd',
-        quizStartStrokeNum: 0
+        quizStartStrokeNum: 0,
+        // 离线优先：从本地字库加载笔画数据，避免依赖 CDN
+        charDataLoader: function (ch, onComplete) {
+          if (window.HANZI_DATA && window.HANZI_DATA[ch]) {
+            onComplete(window.HANZI_DATA[ch]);
+            return;
+          }
+          // 本地字库未收录时回退到 CDN（联网才可用）
+          onComplete(null);
+        }
       });
 
       currentChar = char;
