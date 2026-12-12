@@ -183,10 +183,10 @@
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
     if(e.code==='KeyP') togglePause();
     if(e.code==='KeyZ'||e.code==='ShiftLeft') useBomb();
-    // 密令检测：连续输入 MYGOD 开启/关闭不死模式
+    // 密令检测：连续输入 GOGOGOGOGO 开启/关闭不死模式（避免与浏览器/插件快捷键冲突）
     if(e.key && e.key.length===1 && /[a-zA-Z]/.test(e.key)){
-      codeBuf=(codeBuf+e.key.toUpperCase()).slice(-5);
-      if(codeBuf==='MYGOD'){ toggleGodMode(); codeBuf=''; }
+      codeBuf=(codeBuf+e.key.toUpperCase()).slice(-10);
+      if(codeBuf==='GOGOGOGOGO'){ toggleGodMode(); codeBuf=''; }
     }
   });
   document.addEventListener('keyup', e=>{ keys[e.code]=false; });
@@ -273,13 +273,6 @@
     }
     return bgmAudio;
   }
-  // 倍速守护：某些浏览器/扩展/无障碍设置会把 media 播放速率记忆成非 1（如 3.9 倍），
-  // 表现为 BGM 极快、密令输入时左上角弹出倍速浮层。每秒强制校正回 1，杜绝被篡改。
-  setInterval(function(){
-    if(bgmAudio && Math.abs(bgmAudio.playbackRate-1) > 0.001){
-      bgmAudio.playbackRate = 1;
-    }
-  }, 1000);
   // 播放守护：readyState>=2(已有当前帧可播)却仍暂停时续播，间隔 3 秒。
   // 原来要求 >=3，音频卡在 2（可播但未缓冲完）时永远不会自动恢复；放宽到 2 后可自愈。
   setInterval(function(){
@@ -435,7 +428,7 @@
   let roundIndex=0, rounds=[], currentRound=null;
   let spawnIndex=0, roundTime=0, bossDefeated=false;
   let introTimer=0, clearTimer=0, shake=0, flash=0;
-  // 密令：键盘连续输入 MYGOD 开启不死模式
+  // 密令：键盘连续输入 GOGOGOGOGO 开启/关闭不死模式
   let godMode=false, codeBuf='';
   // 炸弹连发成就（隐藏）：5 秒内连续 8 颗以上 → 激活“保险”；
   // 冷却 5 秒后，再在 5 秒内连续 8 颗 → 开启不死模式；不死中连续 10 颗 → 解除
