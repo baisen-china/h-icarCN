@@ -24,3 +24,16 @@ Thumbs.db
 
 # ===== 临时产物 =====
 .reports_cols.js
+
+# ===== 本地调试 / 自动化临时文件 =====
+.cdp-*/
+.cdp*/
+.gmv*.html
+*.genie
+console_crop.png
+upload-result*.json
+upload_two_files.py
+verify_math_layout.js
+scripts/qrcode/
+scripts/png_dec.js
+scripts/debug_qr.js
