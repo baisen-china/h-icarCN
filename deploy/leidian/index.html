@@ -1419,5 +1419,13 @@
   requestAnimationFrame(loop);
 })();
 </script>
+<script>
+// BGM 本地缓存：注册 Service Worker，首次后台缓存音频，以后零网络/可离线播放
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
