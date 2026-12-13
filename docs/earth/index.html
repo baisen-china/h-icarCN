@@ -409,5 +409,13 @@
 <script src="./data/country-stories-en.js"></script>
 <script src="./data/i18n.js"></script>
 <script src="./app.js"></script>
+<script>
+// 本地缓存：注册 Service Worker，首次后台缓存静态资源，以后零网络打开
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
