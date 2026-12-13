@@ -144,14 +144,123 @@
   </div>
 
   <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
-  <!-- 本地字库加载器：离线可用，9575 常用汉字笔画数据 -->
+  <!-- 本地字库缓存：IndexedDB 逐字持久化。首次后台下载，以后本地直读、零网络 -->
   <script>
-    window.HANZI_DATA = null;
+  (function () {
+    'use strict';
+    var DB_NAME = 'bishun_hanzi_v1';
+    var STORE = 'chars';
+    var META_KEY = '__meta__';
+    var MIN_COUNT = 9000;   // 字库共 9575 字，留余量判断是否缓存完整
+    var idb = null;
+
+    window.HANZI_DATA = null;       // 内存兜底（IndexedDB 不可用时）
     window.HANZI_READY = false;
-    fetch("./data/hanzi.json")
-      .then(function (r) { return r.json(); })
-      .then(function (d) { window.HANZI_DATA = d; window.HANZI_READY = true; })
-      .catch(function () { /* 本地字库加载失败，将回退 CDN */ });
+    window.HANZI_CACHE = 'init';    // init / downloading / local / none
+
+    function openDB() {
+      return new Promise(function (resolve, reject) {
+        if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var d = req.result;
+          if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+
+    function txGet(tx, key) {
+      return new Promise(function (resolve) {
+        try {
+          var r = tx.objectStore(STORE).get(key);
+          r.onsuccess = function () { resolve(r.result || null); };
+          r.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    // 按字查本地缓存，供 charDataLoader 调用
+    window.hanziLocalGet = function (ch) {
+      if (!idb) return Promise.resolve(null);
+      try {
+        var tx = idb.transaction(STORE, 'readonly');
+        return txGet(tx, ch);
+      } catch (e) { return Promise.resolve(null); }
+    };
+
+    function signalReady() {
+      window.HANZI_READY = true;
+      window.dispatchEvent(new Event('hanzi-ready'));
+    }
+
+    // 首次：后台下载 30MB 字库，分批写入 IndexedDB，不阻塞界面
+    function downloadAndCache() {
+      window.HANZI_CACHE = 'downloading';
+      fetch('./data/hanzi.json')
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          delete data.package;
+          window.HANZI_DATA = data;          // 内存兜底：下载完立即可用
+          var chars = Object.keys(data);
+          if (!idb || !chars.length) { signalReady(); return; }
+          var i = 0, BATCH = 400;
+          function writeBatch() {
+            if (i >= chars.length) {
+              // 写完标记，下次启动直接走本地缓存，不再下载
+              try {
+                var t = idb.transaction(STORE, 'readwrite');
+                t.objectStore(STORE).put({ count: chars.length, ts: Date.now() }, META_KEY);
+                t.oncomplete = function () { window.HANZI_CACHE = 'local'; };
+              } catch (e) {}
+              signalReady();
+              return;
+            }
+            try {
+              var tx = idb.transaction(STORE, 'readwrite');
+              var s = tx.objectStore(STORE);
+              var end = Math.min(i + BATCH, chars.length);
+              for (var j = i; j < end; j++) s.put(data[chars[j]], chars[j]);
+              i = end;
+              tx.oncomplete = function () { setTimeout(writeBatch, 0); };
+              tx.onerror = function () { setTimeout(writeBatch, 0); };
+            } catch (e) { i += BATCH; setTimeout(writeBatch, 0); }
+          }
+          writeBatch();
+        })
+        .catch(function (err) {
+          window.HANZI_CACHE = 'none';
+          console.warn('[字库] 后台下载失败', err);
+        });
+    }
+
+    // 启动：先查本地缓存，命中则零网络秒开；否则后台慢慢下载
+    openDB()
+      .then(function (db) {
+        idb = db;
+        var tx = idb.transaction(STORE, 'readonly');
+        return txGet(tx, META_KEY).then(function (meta) {
+          if (meta && meta.count >= MIN_COUNT) {
+            window.HANZI_CACHE = 'local';
+            signalReady();          // 缓存完整，直接本地读取
+          } else {
+            downloadAndCache();     // 首次：后台下载
+          }
+        });
+      })
+      .catch(function () {
+        // IndexedDB 不可用：退化为原内存加载方式
+        window.HANZI_CACHE = 'none';
+        fetch('./data/hanzi.json')
+          .then(function (r) { return r.json(); })
+          .then(function (d) { window.HANZI_DATA = d; signalReady(); })
+          .catch(function () {});
+      });
+  })();
   </script>
   <script>
     let writer = null;
@@ -170,12 +279,14 @@
 
     function renderChar(char) {
       const el = document.getElementById('writer');
-      // 等待本地字库加载完成后再渲染，保证离线可用
+      // 字库尚未就绪：首次下载时给出明确进度提示，就绪后自动重渲染
       if (!window.HANZI_READY) {
-        el.textContent = '字库加载中…';
+        el.textContent = (window.HANZI_CACHE === 'downloading')
+          ? '字库首次准备中，后台下载字库…（完成后自动显示，以后免下载）'
+          : '字库加载中…';
         var wait = setInterval(function () {
           if (window.HANZI_READY) { clearInterval(wait); renderChar(char); }
-        }, 100);
+        }, 150);
         return;
       }
       el.innerHTML = '';
@@ -191,14 +302,14 @@
         strokeColor: '#333',
         outlineColor: '#ddd',
         quizStartStrokeNum: 0,
-        // 离线优先：从本地字库加载笔画数据，避免依赖 CDN
+        // 离线优先：按字从 IndexedDB 本地缓存读取，零网络
         charDataLoader: function (ch, onComplete) {
-          if (window.HANZI_DATA && window.HANZI_DATA[ch]) {
-            onComplete(window.HANZI_DATA[ch]);
-            return;
-          }
-          // 本地字库未收录时回退到 CDN（联网才可用）
-          onComplete(null);
+          window.hanziLocalGet(ch).then(function (data) {
+            if (data) { onComplete(data); return; }
+            // 内存兜底（IndexedDB 不可用时的退化模式）
+            if (window.HANZI_DATA && window.HANZI_DATA[ch]) { onComplete(window.HANZI_DATA[ch]); return; }
+            onComplete(null);   // 该字未收录
+          });
         }
       });
 
