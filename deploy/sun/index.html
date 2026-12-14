@@ -200,7 +200,7 @@
             }
 
             if (config.orbitColor) {
-                const orbit = createOrbitLine(config.orbit, config.orbitColor);
+                const orbit = createOrbitLine(config.orbit, config.orbitColor, config.name);
                 scene.add(orbit);
             }
 
@@ -212,8 +212,11 @@
             return mesh;
         }
 
+        // 轨道线集合（供鼠标悬停检测）
+        const orbitLines = [];
+
         // 轨道生成函数
-        function createOrbitLine(radius, color) {
+        function createOrbitLine(radius, color, name) {
             const geometry = new THREE.BufferGeometry();
             const points = [];
             for (let i = 0; i <= 128; i++) {
@@ -225,10 +228,13 @@
                 ));
             }
             geometry.setFromPoints(points);
-            return new THREE.Line(
+            const line = new THREE.Line(
                 geometry,
                 new THREE.LineBasicMaterial({ color: color })
             );
+            line.userData = { isOrbit: true, planetName: name };
+            orbitLines.push(line);
+            return line;
         }
 
         // 初始化系统（显示所有天体）
@@ -323,6 +329,8 @@
 
         // 射线检测相关
         const raycaster = new THREE.Raycaster();
+        // Line 是零宽度的线，需放大检测阈值，鼠标靠近轨道即可命中
+        raycaster.params.Line.threshold = 12;
         const mouse = new THREE.Vector2();
         const starNameElement = document.getElementById('star-name');
 
@@ -353,17 +361,25 @@
                 satellite.rotation.y += 0.005;
             });
 
-            // 射线检测
+            // 射线检测：先检测天体，未命中再检测轨道线（天体优先）
             raycaster.setFromCamera(mouse, camera);
-            const intersects = raycaster.intersectObjects([...celestialBodies, ...satellites]);
+            const bodyHits = raycaster.intersectObjects([...celestialBodies, ...satellites]);
+            let labelText = null;
 
-            if (intersects.length > 0) {
-                const intersect = intersects[0];
-                const object = intersect.object;
+            if (bodyHits.length > 0) {
+                labelText = bodyHits[0].object.name;
+            } else {
+                const orbitHits = raycaster.intersectObjects(orbitLines, false);
+                if (orbitHits.length > 0) {
+                    labelText = (orbitHits[0].object.userData.planetName || '行星') + '轨道';
+                }
+            }
+
+            if (labelText) {
                 starNameElement.style.display = 'block';
                 starNameElement.style.left = (mouse.x * (window.innerWidth / 2) + window.innerWidth / 2) + 'px';
                 starNameElement.style.top = (-mouse.y * (window.innerHeight / 2) + window.innerHeight / 2) + 'px';
-                starNameElement.textContent = object.name;
+                starNameElement.textContent = labelText;
             } else {
                 starNameElement.style.display = 'none';
             }
