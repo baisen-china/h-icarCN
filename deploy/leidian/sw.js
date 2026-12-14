@@ -1,27 +1,50 @@
 /* 雷霆空战 · BGM 本地缓存 Service Worker
- * 策略：mp3 音频 Cache First（首次后台缓存，以后零网络、可离线播放）；
+ * 策略：mp3 音频 Cache First（播放到哪首缓存哪首，以后零网络、可离线播放）；
  *       HTML Network First（密令/玩法改了能立即生效，绝不缓存旧页面）。
  * 维护提示：若替换了任意 bgm*.mp3，请把 CACHE 版本号 +1 以强制刷新音频缓存。
+ * v2：修复 Range 请求返回完整 200 导致音频不可寻址、206 被误写入缓存、
+ *     install 一次性拉 19MB 抢首关带宽；版本号随 bgm3 换曲 +1。
  */
-var CACHE = 'leidian-v1';
-var MP3S = [
-  './bgm.mp3',
-  './bgm2.mp3',
-  './bgm3.mp3',
-  './bgm4.mp3',
-  './bgm5.mp3',
-  './bgm_boss.mp3'
-];
+var CACHE = 'leidian-v2';
+var MP3_RE = /\.mp3(\?|$)/i;
+
+// 解析 Range: bytes=start-end（end 可省略），返回 {start,end} 或 null
+function parseRange(header, size){
+  if(!header) return null;
+  var m = /bytes=(\d*)-(\d*)/.exec(header);
+  if(!m) return null;
+  var start = m[1] ? parseInt(m[1], 10) : 0;
+  var end = m[2] ? parseInt(m[2], 10) : (size - 1);
+  if(isNaN(start)) start = 0;
+  if(isNaN(end) || end >= size) end = size - 1;
+  if(start > end) return null;
+  return { start: start, end: end };
+}
+
+// 命中完整缓存后，按浏览器 <audio> 的 Range 请求切出 206，保证可寻址/可循环/可 seek
+function withRange(full, req){
+  var range = req.headers.get && req.headers.get('range');
+  if(!range) return full;
+  return full.arrayBuffer().then(function(buf){
+    var r = parseRange(range, buf.byteLength);
+    if(!r) return full;
+    var slice = buf.slice(r.start, r.end + 1);
+    return new Response(slice, {
+      status: 206,
+      statusText: 'Partial Content',
+      headers: {
+        'Content-Type': full.headers.get('Content-Type') || 'audio/mpeg',
+        'Content-Range': 'bytes ' + r.start + '-' + r.end + '/' + buf.byteLength,
+        'Content-Length': String(slice.byteLength),
+        'Accept-Ranges': 'bytes'
+      }
+    });
+  });
+}
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      // 后台逐个缓存音频，单个失败不影响整体安装；不阻塞页面
-      return Promise.all(MP3S.map(function (u) {
-        return c.add(u).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+  // 不在安装时批量拉 6 首（约 19MB）抢首关带宽；改为播放到哪首缓存哪首
+  e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', function (e) {
@@ -48,7 +71,7 @@ self.addEventListener('fetch', function (e) {
       fetch(req).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); });
         }
         return res;
       }).catch(function () {
@@ -60,17 +83,21 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // mp3：缓存优先，命中即零网络（<audio> 的 Range 请求直接用完整响应回放）
-  if (/\.mp3(\?|$)/i.test(url.pathname + url.search)) {
+  // mp3：缓存优先。缓存里只放「完整 200」，Range 请求由 withRange 现场切 206 返回。
+  if (MP3_RE.test(url.pathname + url.search)) {
     e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return hit;
-        return fetch(req).then(function (res) {
-          if (res && (res.status === 200 || res.status === 206)) {
+      caches.match(url.href, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return withRange(hit, req);
+        // 未命中：用干净的 URL（不带 Range）取完整文件；只缓存 200，206 绝不写入
+        return fetch(url.href).then(function (res) {
+          if (res && res.status === 200) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(req, copy); });
+            caches.open(CACHE).then(function (c) {
+              c.put(url.href, copy).catch(function () {});
+            });
+            return withRange(res, req);
           }
-          return res;
+          return res;   // 非 200 原样返回，不缓存
         });
       })
     );
@@ -84,7 +111,7 @@ self.addEventListener('fetch', function (e) {
       return fetch(req).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); });
         }
         return res;
       });
