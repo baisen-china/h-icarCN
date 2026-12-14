@@ -46,6 +46,37 @@
             border-radius: 3px;
             display: none;
         }
+
+        /* 移动端虚拟光标（小鼠标）：仅触屏设备显示 */
+        #virtual-cursor {
+            display: none;
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            z-index: 998;
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            border-radius: 50%;
+            background: rgba(255, 70, 70, 0.28);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.55);
+            transform: translate(-50%, -50%);
+            touch-action: none; /* 关键：交给我们自己拖动，不让浏览器滚动/缩放 */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* 十字准星 */
+        #virtual-cursor::before,
+        #virtual-cursor::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        #virtual-cursor::before {
+            left: 50%; top: -7px; bottom: -7px; width: 1px; transform: translateX(-50%);
+        }
+        #virtual-cursor::after {
+            top: 50%; left: -7px; right: -7px; height: 1px; transform: translateY(-50%);
+        }
     </style>
 </head>
 
@@ -69,6 +100,8 @@
     </div>
     <!-- 星体名称显示元素 -->
     <div id="star-name"></div>
+    <!-- 移动端虚拟光标（小鼠标） -->
+    <div id="virtual-cursor" aria-hidden="true"></div>
     <script src="./lib/three.min.js"></script>
     <script src="./lib/OrbitControls.js"></script>
 
@@ -340,6 +373,50 @@
             mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
         }
 
+        // ===== 移动端虚拟光标（小鼠标）=====
+        // 触屏设备无真实鼠标，射线焦点永远停在屏幕中心。用一个可拖动的准星作为焦点。
+        const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches || ('ontouchstart' in window);
+        const cursorEl = document.getElementById('virtual-cursor');
+        let cursorX = window.innerWidth / 2;
+        let cursorY = window.innerHeight / 2;
+
+        function placeCursor(x, y) {
+            cursorX = Math.max(0, Math.min(window.innerWidth, x));
+            cursorY = Math.max(0, Math.min(window.innerHeight, y));
+            if (cursorEl) {
+                cursorEl.style.left = cursorX + 'px';
+                cursorEl.style.top = cursorY + 'px';
+            }
+            // 与 onMouseMove 共用同一套 mouse 坐标
+            mouse.x = (cursorX / window.innerWidth) * 2 - 1;
+            mouse.y = -(cursorY / window.innerHeight) * 2 + 1;
+        }
+
+        if (isTouch && cursorEl) {
+            cursorEl.style.display = 'block';
+            placeCursor(cursorX, cursorY);
+
+            let dragging = false;
+            cursorEl.addEventListener('pointerdown', function (e) {
+                dragging = true;
+                try { cursorEl.setPointerCapture(e.pointerId); } catch (_) {}
+                e.preventDefault();
+                e.stopPropagation();
+            }, { passive: false });
+            cursorEl.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                placeCursor(e.clientX, e.clientY);
+                e.preventDefault();
+                e.stopPropagation();
+            }, { passive: false });
+            cursorEl.addEventListener('pointerup', function (e) {
+                dragging = false;
+                try { cursorEl.releasePointerCapture(e.pointerId); } catch (_) {}
+                e.stopPropagation();
+            });
+            cursorEl.addEventListener('pointercancel', function () { dragging = false; });
+        }
+
         // 动画循环（确保卫星运动可见）
         function animate() {
             requestAnimationFrame(animate);
@@ -377,8 +454,12 @@
 
             if (labelText) {
                 starNameElement.style.display = 'block';
-                starNameElement.style.left = (mouse.x * (window.innerWidth / 2) + window.innerWidth / 2) + 'px';
-                starNameElement.style.top = (-mouse.y * (window.innerHeight / 2) + window.innerHeight / 2) + 'px';
+                let lx = mouse.x * (window.innerWidth / 2) + window.innerWidth / 2;
+                let ly = -mouse.y * (window.innerHeight / 2) + window.innerHeight / 2;
+                // 触屏时标签挪到光标右上方，避免盖住准星
+                if (isTouch) { lx += 20; ly -= 20; }
+                starNameElement.style.left = lx + 'px';
+                starNameElement.style.top = ly + 'px';
                 starNameElement.textContent = labelText;
             } else {
                 starNameElement.style.display = 'none';
@@ -395,6 +476,7 @@
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             controls.update(); // 窗口大小改变时更新 OrbitControls
+            if (isTouch) placeCursor(cursorX, cursorY); // 尺寸变化后把光标约束回可视区
         });
 
         // 鼠标移动事件监听
