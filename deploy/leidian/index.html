@@ -348,6 +348,9 @@
       document.removeEventListener('keydown', retry);
       bgm.gestureBound=false;
       if(!soundOn || !bgm.wantPlay || !a.paused) return;   // 已在播/已停止时不重复播放
+      // 用户主动交互＝新一次尝试：清零重试并取消旧的重试计划，
+      // 否则断网/切后台耗尽 4 次后本关会一直静音到下一关。
+      bgmClearRetry();
       resumeAudio();
       const p = a.play();
       if(p && p.catch) p.catch(function(err){ if(err&&err.name==='AbortError') return; bgmRetryLater(bgm.idx,bgm.boss); });
@@ -413,24 +416,34 @@
       // 关键优化：只有曲目真正变化时才重新 load（整首 3~5 分钟重载会造成卡顿）
       // 同一首歌（如暂停续播、Boss 切回、重试）直接复用已缓冲的音频，只调 play
       const abs = function(u){ try{ return new URL(u, location.href).href; }catch(e){ return u; } };
+      // 统一处理 play 的异步结果：任何非 AbortError 的失败都进重试通道。
+      // 旧代码用 ci>=cands.length 判断，但 play 被拦截时 ci 只自增到 1（共 2 个候选），
+      // 条件永远不成立 → 静默失败、这一关没声音。
+      const doPlay = function(){
+        const p = a.play();
+        if(p && p.catch) p.catch(function(err){
+          // AbortError = 被后续 pause()/load() 主动中断（切歌/重试的正常现象），忽略
+          if(err && err.name==='AbortError') return;
+          console.warn('[BGM] play 失败/被拦截，进入重试', err);
+          failOnce();
+          bgmRetryOnGesture(a);
+        });
+      };
       if(bgm.loadedSrc !== abs(c)){
         a.pause();
         a.src = c;     // 属性赋值：浏览器按本页目录/绝对地址自动解析（处理中文/编码）
         a.load();
         bgm.loadedSrc = abs(c);
+        // 换曲后资源尚未就绪，同帧 play 容易静默失败；等 canplay 再播，留出缓冲时间
+        if(a.readyState >= 2) doPlay();
+        else a.addEventListener('canplay', function onReady(){
+          a.removeEventListener('canplay', onReady);
+          doPlay();
+        }, { once:true });
+        return;
       }
-      const p = a.play();
-      if(p && p.catch) p.catch(function(err){
-        // AbortError = 被后续 pause()/load() 主动中断（切歌、重试、暂停时的正常现象），
-        // 不是加载失败，忽略它——否则会误触发重试，导致音乐播几秒就停、反复重来。
-        if(err && err.name==='AbortError') return;
-        // play 被拦截或加载失败：同样进入 1 秒重试，并保留用户交互兜底
-        if(ci >= cands.length){
-          console.warn('[BGM] play 失败/被拦截，等待重试或下次交互', err);
-          failOnce();
-          bgmRetryOnGesture(a);
-        }
-      });
+      // 同一首（续播/重试）：复用已缓冲音频，直接播
+      doPlay();
     };
     tryCand();
   }
@@ -1356,6 +1369,8 @@
 
   function startGame(){
     resumeAudio();
+    // 重开一局：把上局残留的播放进度归零，让 BGM 从头开始
+    if(bgmAudio){ try{ bgmAudio.currentTime = 0; }catch(e){} }
     score=0; combo=0; comboTimer=0; bestCombo=0;
     bombStreak=0; lastBombAt=0; godArmed=false; armedAt=0;   // 新游戏重置炸弹连发状态
     setCycle(1);
