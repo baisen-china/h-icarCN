@@ -12,7 +12,7 @@
 
   var LINKS = [
     { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
-    { icon: '🚗', title: '全国车牌号查询表', sub: '31 省 · 420 条代号', href: '/plates/' },
+    { icon: '🚗', title: '全国车牌号查询表', sub: '31 省 · 422 条代号', href: '/plates/' },
     { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
     { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' },
     { icon: '🌾', title: '二十四节气', sub: '节气图鉴 · 按季划分', href: '/solar/' },
