@@ -27,7 +27,7 @@ export const USE_WEBVIEW = false
 
 export const TOOLS = [
   { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都' },
-  { key: 'plates',   path: '/plates/',   icon: '🚗', title: '车牌号查询',       sub: '31 省 · 420 条代号' },
+  { key: 'plates',   path: '/plates/',   icon: '🚗', title: '车牌号查询',       sub: '31 省 · 422 条代号' },
   { key: 'game',     path: '/game/',     icon: '🎮', title: '码头枪战',         sub: '网页小游戏' },
   { key: 'calendar', path: '/calendar/', icon: '📅', title: '中华万年历',       sub: '农历节气 · 黄历' },
   { key: 'solar',    path: '/solar/',    icon: '🌾', title: '二十四节气',       sub: '节气图鉴 · 按季划分' },
