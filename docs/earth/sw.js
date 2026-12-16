@@ -3,7 +3,7 @@
  * 首次访问后台预缓存；以后打开静态资源全部走本地 Cache Storage。
  * 维护提示：若修改了 app.js / 图片 / data 数据，请把 CACHE 版本号 +1 以强制更新缓存。
  */
-var CACHE = 'earth-v1';
+var CACHE = 'earth-v2';
 var ASSETS = [
   './',
   './index.html',
