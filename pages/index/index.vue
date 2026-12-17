@@ -47,11 +47,18 @@
 
     <view class="friend-section">
       <view class="friend-heading">🔗 工具拾遗</view>
-      <view class="friend-grid">
-        <view class="friend-link" v-for="tool in tools" :key="tool.key" @click="goFriend(tool.path)">
-          <text class="friend-icon">{{ tool.icon }}</text>
-          <text class="friend-title">{{ tool.title }}</text>
-          <text class="friend-sub">{{ tool.sub }}</text>
+      <view class="friend-group" v-for="grp in toolGroups" :key="grp.key">
+        <view class="friend-group-title">
+          <text class="friend-group-ico">{{ grp.icon }}</text>
+          <text class="friend-group-name">{{ grp.title }}</text>
+          <text class="friend-group-count">{{ grp.tools.length }} 个</text>
+        </view>
+        <view class="friend-grid">
+          <view class="friend-link" v-for="tool in grp.tools" :key="tool.key" @click="goFriend(tool.path)">
+            <text class="friend-icon">{{ tool.icon }}</text>
+            <text class="friend-title">{{ tool.title }}</text>
+            <text class="friend-sub">{{ tool.sub }}</text>
+          </view>
         </view>
       </view>
     </view>
@@ -84,7 +91,7 @@ import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
 import { computeMedals } from '@/utils/medal.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
 import rewardQrCode from '@/utils/reward-qr.js'
-import { findToolByPath, USE_WEBVIEW, TOOLS } from '@/utils/tools.js'
+import { findToolByPath, USE_WEBVIEW, TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
 
 // 环境判定：桌面保持内嵌二维码原样；移动端改用真实图片（微信长按识别只认“真实 img + http(s) 图片地址”，
 // base64 内嵌图在很多机型上无法被识别）
@@ -118,6 +125,14 @@ export default {
       rewardVisible: false,
       rewardQrCode: rewardQrCode,
       tools: TOOLS,
+      toolGroups: TOOL_GROUPS.map(function (g) {
+        return {
+          key: g.key,
+          icon: g.icon,
+          title: g.title,
+          tools: TOOLS.filter(function (t) { return t.group === g.key })
+        }
+      }).filter(function (g) { return g.tools.length > 0 }),
       isMobile: IS_MOBILE,
       isWeixin: IS_WEIXIN,
       qrImgHtml: QR_IMG_HTML
@@ -325,6 +340,11 @@ export default {
 /* 工具拾遗入口（仅 H5 显示）：每行三个，竖排卡片 */
 .friend-section { margin-top: 12px; }
 .friend-heading { font-size: 12px; color: #94a3b8; margin: 0 2px 8px; }
+.friend-group { margin: 0 0 16px; }
+.friend-group:last-child { margin-bottom: 0; }
+.friend-group-title { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #94a3b8; margin: 0 2px 8px; line-height: 1.3; }
+.friend-group-ico { font-size: 13px; line-height: 1; flex: none; }
+.friend-group-count { margin-left: auto; font-size: 10px; font-weight: 400; color: #cbd5e1; }
 .friend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .friend-link {
   display: flex;
@@ -345,6 +365,9 @@ export default {
 /* 桌面端卡片被拉宽后文字显小，单独放大；移动端保持上面的原始字号 */
 @media (min-width: 768px) {
   .friend-heading { font-size: 14px; }
+  .friend-group-title { font-size: 14px; }
+  .friend-group-ico { font-size: 15px; }
+  .friend-group-count { font-size: 11px; }
   .friend-icon { font-size: 30px; }
   .friend-title { font-size: 15px; }
   .friend-sub { font-size: 12px; }
