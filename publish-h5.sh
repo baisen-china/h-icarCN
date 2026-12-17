@@ -22,7 +22,7 @@ fi
 mkdir -p "$DST"
 
 # 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、books、download、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'areas' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
@@ -43,6 +43,11 @@ echo "正在复制车牌查询页 deploy/plates → $DST/plates ..."
 mkdir -p "$DST/plates"
 rm -rf "$DST/plates"/*
 cp -r deploy/plates/. "$DST/plates"/
+
+echo "正在复制县级行政区查询页 deploy/areas → $DST/areas ..."
+mkdir -p "$DST/areas"
+rm -rf "$DST/areas"/*
+cp -r deploy/areas/. "$DST/areas"/
 
 echo "正在复制码头枪战游戏 deploy/game → $DST/game ..."
 mkdir -p "$DST/game"
