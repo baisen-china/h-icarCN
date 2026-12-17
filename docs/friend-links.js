@@ -1,45 +1,87 @@
 /* 工具拾遗增强脚本
- * 作用：在 H5 首页底部工具拾遗区补齐入口（每行三个）：
- *   3D 世界地球仪 / 车牌号查询 / 码头枪战 / 中华万年历 / 二十四节气 / 进销存系统
- *   雷霆空战 / 少儿学诗词 / 幼儿加减法练习 / 读书角 / 3D 太阳系 / 汉字笔顺学习
- * 兼容两种产物：
- *   1) 新版产物自带 .friend-section/.friend-grid（原生若干入口）→ 只补缺失的卡片，
- *      复用原生 class 与 window.open 行为，不整块替换，避免丢失原生入口。
- *   2) 旧版产物只有单个 .friend-link → 整块替换为完整的九宫格。
+ * 作用：在 H5 首页底部工具拾遗区按「少儿学习 / 信息查询 / 工具 / 游戏」四类
+ *       分组展示全部 13 个入口（每行三个）：
+ *   少儿学习：少儿学诗词 / 幼儿加减法练习 / 读书角 / 汉字笔顺学习
+ *   信息查询：全国车牌号查询表 / 全国县级行政区查询 / 3D 世界地球仪 / 中华万年历 / 二十四节气
+ *   工具：3D 太阳系 / 进销存系统
+ *   游戏：码头枪战 / 雷霆空战
+ *
+ * 实现方式：
+ *   uni-app 编译产物里的 .friend-grid 是静态节点（Vue 用 vnode.el 引用定位），
+ *   直接删改它的子节点会在下次 patch 时错位。因此这里**保留原生节点不动**，
+ *   只把它整体隐藏，再追加自己渲染的分组区块 —— Vue 完全不会碰我们的节点。
+ *   卡片模板则 clone 自原生 .friend-link，以保留 scoped 样式（data-v-xxx）。
  */
 (function () {
   'use strict';
 
-  var LINKS = [
-    { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
-    { icon: '🚗', title: '全国车牌号查询表', sub: '31 省 · 422 条代号', href: '/plates/' },
-    { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
-    { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' },
-    { icon: '🌾', title: '二十四节气', sub: '节气图鉴 · 按季划分', href: '/solar/' },
-    { icon: '📦', title: '进销存系统', sub: '本地部署 · 免费下载', href: '/jxc/' },
-    { icon: '⚡', title: '雷霆空战', sub: '雷电3 · 网页小游戏', href: '/leidian/' },
-    { icon: '📖', title: '少儿学诗词', sub: '少儿读诗词 · 离线可用', href: '/tangshi/' },
-    { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' },
-    { icon: '📚', title: '读书角', sub: '44 本中英文经典 · 在线阅读', href: '/books/' },
-    { icon: '☀️', title: '3D 太阳系', sub: '太阳系模拟 · 行星轨道', href: '/sun/' },
-    { icon: '✍️', title: '汉字笔顺学习', sub: '任意汉字 · 笔画动画', href: '/bishun/' }
-  ];
-  // 用于识别原生入口标题的关键词（原生标题可能是「车牌号查询」而非全称）
-  var MATCH_KEY = [
-    '地球', '车牌', '枪战', '万年历', '节气', '进销存',
-    '雷霆', '诗词', '加减法', '读书角', '太阳系', '笔顺'
+  // 分类顺序即用户要求的顺序：少儿学习 → 信息查询 → 工具 → 游戏
+  var GROUPS = [
+    {
+      key: 'kids',
+      icon: '🧒',
+      title: '少儿学习',
+      tools: [
+        { icon: '📖', title: '少儿学诗词', sub: '少儿读诗词 · 离线可用', href: '/tangshi/' },
+        { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' },
+        { icon: '📚', title: '读书角', sub: '44 本中英文经典 · 在线阅读', href: '/books/' },
+        { icon: '✍️', title: '汉字笔顺学习', sub: '任意汉字 · 笔画动画', href: '/bishun/' }
+      ]
+    },
+    {
+      key: 'query',
+      icon: '🔎',
+      title: '信息查询',
+      tools: [
+        { icon: '🚗', title: '全国车牌号查询表', sub: '31 省 · 422 条代号', href: '/plates/' },
+        { icon: '🏘️', title: '全国县级行政区查询', sub: '县级 + 乡镇级名录', href: '/areas/' },
+        { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
+        { icon: '📅', title: '中华万年历', sub: '农历节气 · 黄历宜忌', href: '/calendar/' },
+        { icon: '🌾', title: '二十四节气', sub: '节气图鉴 · 按季划分', href: '/solar/' }
+      ]
+    },
+    {
+      key: 'tool',
+      icon: '🧰',
+      title: '工具',
+      tools: [
+        { icon: '☀️', title: '3D 太阳系', sub: '太阳系模拟 · 行星轨道', href: '/sun/' },
+        { icon: '📦', title: '进销存系统', sub: '本地部署 · 免费下载', href: '/jxc/' }
+      ]
+    },
+    {
+      key: 'game',
+      icon: '🎮',
+      title: '游戏',
+      tools: [
+        { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
+        { icon: '⚡', title: '雷霆空战', sub: '雷电3 · 网页小游戏', href: '/leidian/' }
+      ]
+    }
   ];
 
   var STYLE_ID = 'friend-links-style';
   var css = [
-    '.fl-section{margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}',
-    '.fl-heading{font-size:12px;color:#94a3b8;margin:0 2px 8px}',
+    '.fl-groups{margin:2px 0 0}',
+    '.fl-group{margin:0 0 16px}',
+    '.fl-group:last-child{margin-bottom:0}',
+    '.fl-group-title{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#94a3b8;margin:0 2px 8px;line-height:1.3}',
+    '.fl-group-title .fl-group-ico{font-size:13px;flex:none;line-height:1}',
+    '.fl-group-title .fl-group-count{margin-left:auto;font-size:10px;font-weight:400;color:#cbd5e1}',
     '.fl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
     '.fl-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 5px;background:#fff;border-radius:12px;cursor:pointer;text-align:center;min-width:0}',
     '.fl-card:active{background:#f1f5f9}',
     '.fl-icon{font-size:24px;flex:none;line-height:1}',
     '.fl-title{font-size:12px;font-weight:700;color:#333;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.fl-sub{font-size:10px;color:#999;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    '.fl-sub{font-size:10px;color:#999;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '@media (min-width:768px){',
+    '  .fl-group-title{font-size:14px}',
+    '  .fl-group-title .fl-group-ico{font-size:15px}',
+    '  .fl-group-title .fl-group-count{font-size:11px}',
+    '  .fl-icon{font-size:30px}',
+    '  .fl-title{font-size:15px}',
+    '  .fl-sub{font-size:12px}',
+    '}'
   ].join('');
 
   function addStyle() {
@@ -53,82 +95,94 @@
   // 克隆一个原生卡片作为模板再改文字：uni-app 编译后的 CSS 带 scoped 属性
   // （.friend-link[data-v-xxx]），直接 createElement 的卡片没有该属性会掉样式，
   // cloneNode 能完整保留 scoped 属性、结构与样式，仅替换文本并绑定点击。
-  function makeNativeCard(l, template) {
+  function makeCard(tool, template) {
     var card = template.cloneNode(true);
     var icon = card.querySelector('.friend-icon');
     var t = card.querySelector('.friend-title');
     var sub = card.querySelector('.friend-sub');
-    if (icon) icon.textContent = l.icon;
-    if (t) t.textContent = l.title;
-    if (sub) sub.textContent = l.sub;
+    if (icon) icon.textContent = tool.icon;
+    if (t) t.textContent = tool.title;
+    if (sub) sub.textContent = tool.sub;
     card.addEventListener('click', function () {
-      window.open(l.href, '_blank');
+      window.open(tool.href, '_blank');
     });
     return card;
   }
 
-  // 新版产物：往原生 .friend-grid 补缺失入口
-  function patchNative(grid) {
-    var existing = grid.querySelectorAll('.friend-link');
-    if (!existing.length) return false;
-    var template = existing[0]; // 克隆第一个原生卡片作模板
-    var text = '';
-    for (var i = 0; i < existing.length; i++) text += (existing[i].textContent || '') + '|';
-    var added = 0;
-    LINKS.forEach(function (l, idx) {
-      var key = MATCH_KEY[idx];
-      if (!key || text.indexOf(key) >= 0) return; // 原生已有该入口
-      grid.appendChild(makeNativeCard(l, template));
-      text += key + '|';
-      added++;
-    });
-    return added > 0;
+  // 无原生模板时（极老产物）自己造一张卡片
+  function buildPlainCard(tool) {
+    var a = document.createElement('a');
+    a.className = 'fl-card';
+    a.href = tool.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.style.textDecoration = 'none';
+    var icon = document.createElement('span');
+    icon.className = 'fl-icon';
+    icon.textContent = tool.icon;
+    var t = document.createElement('span');
+    t.className = 'fl-title';
+    t.textContent = tool.title;
+    var sub = document.createElement('span');
+    sub.className = 'fl-sub';
+    sub.textContent = tool.sub;
+    a.appendChild(icon); a.appendChild(t); a.appendChild(sub);
+    return a;
   }
 
-  // 旧版产物：整块替换为完整九宫格
-  function buildFull() {
-    var sec = document.createElement('div');
-    sec.className = 'fl-section';
-    var h = document.createElement('div');
-    h.className = 'fl-heading';
-    h.textContent = '🔗 工具拾遗';
-    sec.appendChild(h);
-    var grid = document.createElement('div');
-    grid.className = 'fl-grid';
-    LINKS.forEach(function (l) {
-      var a = document.createElement('a');
-      a.className = 'fl-card';
-      a.href = l.href;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.style.textDecoration = 'none';
-      var icon = document.createElement('span');
-      icon.className = 'fl-icon';
-      icon.textContent = l.icon;
-      var t = document.createElement('span');
-      t.className = 'fl-title';
-      t.textContent = l.title;
-      var sub = document.createElement('span');
-      sub.className = 'fl-sub';
-      sub.textContent = l.sub;
-      a.appendChild(icon); a.appendChild(t); a.appendChild(sub);
-      grid.appendChild(a);
+  function buildGroups(template) {
+    var wrap = document.createElement('div');
+    wrap.className = 'fl-groups';
+    GROUPS.forEach(function (g) {
+      var group = document.createElement('div');
+      group.className = 'fl-group';
+
+      var head = document.createElement('div');
+      head.className = 'fl-group-title';
+      var ico = document.createElement('span');
+      ico.className = 'fl-group-ico';
+      ico.textContent = g.icon;
+      var name = document.createElement('span');
+      name.textContent = g.title;
+      var cnt = document.createElement('span');
+      cnt.className = 'fl-group-count';
+      cnt.textContent = g.tools.length + ' 个';
+      head.appendChild(ico); head.appendChild(name); head.appendChild(cnt);
+
+      var grid = document.createElement('div');
+      grid.className = 'fl-grid';
+      g.tools.forEach(function (tool) {
+        grid.appendChild(template ? makeCard(tool, template) : buildPlainCard(tool));
+      });
+
+      group.appendChild(head);
+      group.appendChild(grid);
+      wrap.appendChild(group);
     });
-    sec.appendChild(grid);
-    return sec;
+    return wrap;
   }
 
   var patched = false;
   function tryInject() {
     if (patched) return true;
-    // 已经有我们补过的卡片，视为完成
-    if (document.querySelector('.fl-section')) return true;
+    // 已经注入过（无论是本脚本还是上一次注入的产物）
+    if (document.querySelector('.fl-groups')) return true;
 
-    // 路径 1：新版产物有原生网格，补齐缺失入口
-    var grid = document.querySelector('.friend-grid');
-    if (grid) {
+    // 路径 1：新版产物有原生 .friend-section / .friend-grid
+    var nativeGrid = document.querySelector('.friend-grid');
+    if (nativeGrid) {
       addStyle();
-      patchNative(grid);
+      var template = nativeGrid.querySelector('.friend-link');
+      var groups = buildGroups(template);
+      var host = nativeGrid.closest ? nativeGrid.closest('.friend-section') : null;
+      if (host) {
+        // 隐藏原生网格（保留节点，避免 Vue patch 错位），在区块末尾追加分组
+        nativeGrid.style.display = 'none';
+        host.appendChild(groups);
+      } else {
+        nativeGrid.parentNode.insertBefore(groups, nativeGrid);
+        nativeGrid.style.display = 'none';
+      }
       patched = true;
       return true;
     }
@@ -137,7 +191,7 @@
     var old = document.querySelector('.friend-link');
     if (old && old.parentNode) {
       addStyle();
-      old.parentNode.replaceChild(buildFull(), old);
+      old.parentNode.replaceChild(buildGroups(null), old);
       patched = true;
       return true;
     }
