@@ -32,14 +32,14 @@ export const TOOLS = [
   { key: 'math',     path: '/math/',     icon: '🧮', title: '幼儿加减法练习',   sub: '口算启蒙 · 小朋友专用',   group: 'kids' },
   { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读', group: 'kids' },
   { key: 'bishun',   path: '/bishun/',   icon: '✍️', title: '汉字笔顺学习',     sub: '任意汉字 · 笔画动画',     group: 'kids' },
+  { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都',     group: 'kids' },
+  { key: 'sun',      path: '/sun/',      icon: '☀️', title: '3D 太阳系',        sub: '太阳系模拟 · 行星轨道',   group: 'kids' },
   // ── 信息查询 ──
   { key: 'plates',   path: '/plates/',   icon: '🚗', title: '车牌号查询',       sub: '31 省 · 422 条代号',     group: 'query' },
   { key: 'areas',    path: '/areas/',    icon: '🏘️', title: '县级行政区查询',   sub: '县级 + 乡镇级名录',      group: 'query' },
-  { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都',     group: 'query' },
   { key: 'calendar', path: '/calendar/', icon: '📅', title: '中华万年历',       sub: '农历节气 · 黄历宜忌',     group: 'query' },
   { key: 'solar',    path: '/solar/',    icon: '🌾', title: '二十四节气',       sub: '节气图鉴 · 按季划分',     group: 'query' },
   // ── 工具 ──
-  { key: 'sun',      path: '/sun/',      icon: '☀️', title: '3D 太阳系',        sub: '太阳系模拟 · 行星轨道',   group: 'tool' },
   { key: 'jxc',      path: '/jxc/',      icon: '📦', title: '进销存系统',       sub: '本地部署 · 免费下载',     group: 'tool' },
   // ── 游戏 ──
   { key: 'game',     path: '/game/',     icon: '🎮', title: '码头枪战',         sub: '网页小游戏',             group: 'game' },
