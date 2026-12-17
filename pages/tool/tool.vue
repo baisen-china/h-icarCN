@@ -17,7 +17,7 @@
     <view class="qr-card">
       <image class="qr-img" :src="qrUrl" mode="aspectFit" show-menu-by-longpress @error="onQrError" />
       <text class="qr-tip">{{ qrError ? '二维码加载失败，请使用下方链接' : '长按二维码 · 识别后在微信中打开' }}</text>
-      <text class="qr-sub">进入后下滑到首页底部「工具拾遗」，10 个工具都在那里</text>
+      <text class="qr-sub">进入后下滑到首页底部「工具拾遗」，13 个工具都在那里</text>
     </view>
 
     <!-- 链接 + 操作 -->
