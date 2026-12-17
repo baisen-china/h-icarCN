@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fa">
+<title>全国县级行政区查询</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1e293b; --muted:#64748b;
+  --accent:#2563eb; --accent-soft:#eff6ff; --line:#e2e8f0;
+  --shadow:0 2px 12px rgba(30,64,175,.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px;}
+
+/* 顶部 */
+header{padding:26px 4px 18px;}
+header h1{margin:0;font-size:24px;letter-spacing:.5px;color:#143a63;}
+header .sub{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6;}
+
+/* 搜索框 */
+.search{position:relative;margin:4px 0 16px;}
+.search input{
+  width:100%;height:44px;padding:0 14px 0 40px;font-size:14px;color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;background:var(--card) no-repeat 13px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");
+  outline:none;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s;
+}
+.search input:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.search .clear{
+  position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;border-radius:50%;
+  background:#eef2f7;color:#64748b;font-size:16px;line-height:28px;cursor:pointer;display:none;
+}
+.search .clear.show{display:block;}
+
+/* 省份标签 */
+.provinces{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.provinces button{
+  padding:6px 12px;font-size:12.5px;color:#475569;background:var(--card);
+  border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:all .16s;
+}
+.provinces button:hover{border-color:#bfdbfe;color:var(--accent);}
+.provinces button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+
+/* 结果区 */
+.result-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 10px;}
+.result-head h2{margin:0;font-size:16px;color:#143a63;}
+.result-head span{font-size:11.5px;color:var(--muted);}
+.counties{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;}
+.counties>h3{
+  margin:0;padding:13px 16px;font-size:14.5px;color:#143a63;
+  background:linear-gradient(90deg,#eff6ff,#f8fbff);border-bottom:1px solid var(--line);
+}
+.counties>h3 small{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px;}
+.city-name{
+  padding:9px 16px 5px;font-size:11.5px;color:#94a3b8;background:#fcfdff;
+  border-bottom:1px solid #f1f5f9;
+}
+.county{border-bottom:1px solid #f1f5f9;}
+.county:last-child{border-bottom:0;}
+.county-head{
+  display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none;
+}
+.county-head:hover{background:#fbfcfe;}
+.county-head .caret{
+  width:16px;height:16px;flex:none;color:#94a3b8;font-size:11px;
+  transition:transform .18s;transform:rotate(-90deg);
+}
+.county.open .county-head .caret{transform:rotate(0deg);}
+.county-head .cname{font-size:13.5px;font-weight:700;color:#1e293b;flex:none;}
+.county-head .calias{
+  font-size:10.5px;font-weight:400;color:#94a3b8;margin-left:6px;
+  border:1px solid #e2e8f0;border-radius:999px;padding:1px 6px;white-space:nowrap;
+}
+.county-head .cpath{font-size:11.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.county-head .ctown{font-size:11px;color:#94a3b8;flex:none;}
+.towns{display:none;padding:2px 16px 14px 40px;background:#fcfdff;}
+.county.open .towns{display:block;}
+.towns .t{display:flex;gap:8px;padding:5px 0;font-size:12.5px;color:#475569;line-height:1.6;border-bottom:1px dashed #f1f5f9;}
+.towns .t:last-child{border-bottom:0;}
+.towns .t .dot{color:#cbd5e1;flex:none;}
+.towns .t .tn{color:#334155;}
+.towns .t .tm{color:#94a3b8;font-size:11px;margin-left:auto;flex:none;text-align:right;}
+.towns .t .tc{color:#cbd5e1;font-size:10.5px;font-variant-numeric:tabular-nums;flex:none;}
+.loading{padding:12px 16px;font-size:12px;color:#94a3b8;}
+
+/* 空状态与底部 */
+.empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px;}
+.empty b{display:block;font-size:30px;margin-bottom:10px;}
+footer{text-align:center;font-size:11px;color:#94a3b8;padding:14px 0 0;line-height:1.8;}
+footer a{color:var(--accent);text-decoration:none;}
+@media(max-width:560px){
+  header{padding-top:18px;}
+  header h1{font-size:21px;}
+  .county-head{padding:11px 12px;}
+  .towns{padding:2px 12px 12px 28px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏘️ 全国县级行政区查询</h1>
+    <p class="sub">查县级单位与其下辖乡镇（街道）· 支持输入县名、乡镇名或地区快速查询</p>
+  </header>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="搜索县、乡镇或地区，例如：朝阳区、望京街道、乌鲁木齐" autocomplete="off">
+    <button class="clear" id="clear" aria-label="清除">×</button>
+  </div>
+
+  <div class="provinces" id="provinces"></div>
+  <div class="result-head"><h2 id="resultTitle">全部省份</h2><span id="resultCount"></span></div>
+  <div id="results"></div>
+
+  <footer>数据来源：全国乡镇级行政区名单 · 仅供查询参考<br><a href="/">← 返回井盖龙虎榜</a></footer>
+</div>
+
+<script src="./areas-index.js"></script>
+<script>
+(function () {
+  var INDEX = window.AREAS_INDEX || [];
+  var $q = document.getElementById('q');
+  var $clear = document.getElementById('clear');
+  var $provinces = document.getElementById('provinces');
+  var $results = document.getElementById('results');
+  var $title = document.getElementById('resultTitle');
+  var $count = document.getElementById('resultCount');
+  var active = '';
+
+  // 省级乡镇明细缓存：省码 → { 县级码: [town,...] }
+  var PROV_CACHE = {};
+  var LOADING = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function hl(text, kw) {
+    var s = esc(text);
+    if (!kw) return s;
+    var i = s.toLowerCase().indexOf(kw.toLowerCase());
+    if (i < 0) return s;
+    return s.slice(0, i) + '<mark>' + s.slice(i, i + kw.length) + '</mark>' + s.slice(i + kw.length);
+  }
+  function shortName(p) {
+    var m = p.match(/[（(](.+?)[)）]/);
+    return m ? m[1] : p.replace(/(省|市|自治区|特别行政区)/g, '').slice(0, 3);
+  }
+  function provNameOf(code) {
+    for (var i = 0; i < INDEX.length; i++) if (INDEX[i].code === code) return INDEX[i].name;
+    return '';
+  }
+  // 县码 → 所属省码（索引里建一次，避免每次点击都遍历）
+  var COUNTY_PROV = {};
+  INDEX.forEach(function (p) {
+    p.cities.forEach(function (c) {
+      c.counties.forEach(function (cty) { COUNTY_PROV[cty.code] = p.code; });
+    });
+  });
+
+  // 按需载入某省乡镇明细
+  function loadProv(code) {
+    if (PROV_CACHE[code]) return Promise.resolve(PROV_CACHE[code]);
+    if (LOADING[code]) return LOADING[code];
+    LOADING[code] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = './prov/' + code + '.js';
+      s.onload = function () {
+        var raw = window.AREAS_PROV || [];
+        var map = {};
+        raw.forEach(function (row) { map[row.c] = row.t; });
+        PROV_CACHE[code] = map;
+        try { delete window.AREAS_PROV; } catch (e) { window.AREAS_PROV = null; }
+        resolve(map);
+      };
+      s.onerror = function () { delete LOADING[code]; reject(new Error('load fail ' + code)); };
+      document.head.appendChild(s);
+    });
+    return LOADING[code];
+  }
+
+  function renderProvinces() {
+    $provinces.innerHTML = '<button data-p="" class="' + (active ? '' : 'active') + '">全部</button>' +
+      INDEX.map(function (g) {
+        return '<button data-p="' + esc(g.code) + '" class="' + (active === g.code ? 'active' : '') + '">' +
+          esc(shortName(g.name)) + '</button>';
+      }).join('');
+  }
+
+  function townsHtml(towns, kw) {
+    if (!towns || !towns.length) {
+      return '<div class="t"><span class="dot">·</span><span class="tn">（暂无下辖乡镇记录）</span></div>';
+    }
+    return towns.map(function (t) {
+      return '<div class="t"><span class="dot">·</span><span class="tn">' + hl(t.n, kw) + '</span>' +
+        '<span class="tm">' + esc(t.t) + '</span><span class="tc">' + esc(t.c) + '</span></div>';
+    }).join('');
+  }
+
+  function countyBlock(cty, cityName, kw, open, towns) {
+    // 功能区等在源表里带后缀，另给一个规范名作副标题（如 杭州市（功能区）→ 临平区）
+    var alias = cty.alias ? '<span class="calias">' + esc(cty.alias) + '</span>' : '';
+    return '<div class="county' + (open ? ' open' : '') + '">' +
+      '<div class="county-head"><span class="caret">▼</span>' +
+        '<span class="cname">' + hl(cty.name, kw) + alias + '</span>' +
+        '<span class="cpath">' + esc(cityName) + '</span>' +
+        '<span class="ctown">' + cty.n + ' 乡镇</span>' +
+      '</div><div class="towns" data-code="' + esc(cty.code) + '">' +
+        (towns ? townsHtml(towns, kw) : '<div class="loading">加载中…</div>') +
+      '</div></div>';
+  }
+
+  // 关键词直接命中县名 / 市名 / 省名 / 别名
+  function directHit(cty, city, prov, k) {
+    if (cty.name.toLowerCase().indexOf(k) >= 0) return true;
+    if (cty.alias && cty.alias.toLowerCase().indexOf(k) >= 0) return true;
+    if (city.name.toLowerCase().indexOf(k) >= 0) return true;
+    if (prov.name.toLowerCase().indexOf(k) >= 0) return true;
+    return false;
+  }
+
+  // ── 主渲染 ──
+  function render() {
+    var kw = $q.value.trim();
+    $clear.className = 'clear' + (kw ? ' show' : '');
+    $title.textContent = active ? (provNameOf(active) || '筛选') : '全部省份';
+
+    var html = [];
+    var countyCount = 0, townCount = 0;
+
+    INDEX.forEach(function (prov) {
+      if (active && prov.code !== active) return;
+      var cityBlocks = [];
+
+      prov.cities.forEach(function (city) {
+        var counties = [];
+        city.counties.forEach(function (cty) {
+          if (!kw || directHit(cty, city, prov, kw.toLowerCase())) counties.push(cty);
+        });
+        if (counties.length) cityBlocks.push({ city: city, counties: counties });
+      });
+
+      if (!cityBlocks.length) return;
+      var cc = 0, tc = 0;
+      cityBlocks.forEach(function (b) {
+        cc += b.counties.length;
+        b.counties.forEach(function (c) { tc += c.n; });
+      });
+      countyCount += cc; townCount += tc;
+
+      html.push('<section class="counties"><h3>' + esc(prov.name) +
+        '<small>' + cc + ' 个县级单位</small></h3>' +
+        cityBlocks.map(function (b) {
+          return '<div class="city-name">' + esc(b.city.name) + '</div>' +
+            b.counties.map(function (cty) {
+              // 该省已缓存 → 直接带出乡镇；否则标记待加载
+              var cached = PROV_CACHE[prov.code] ? PROV_CACHE[prov.code][cty.code] : null;
+              // 有关键词时直接展开（结果少，方便直接看），否则收起由点击触发加载
+              return countyBlock(cty, b.city.name, kw, !!kw, cached);
+            }).join('');
+        }).join('') + '</section>');
+    });
+
+    $count.textContent = countyCount ? ('共 ' + countyCount + ' 个县级单位 · ' + townCount + ' 个乡镇') : '';
+    $count.setAttribute('data-base', $count.textContent);
+    $results.innerHTML = html.length ? html.join('') :
+      '<div class="empty"><b>🔍</b>没有找到匹配的县或乡镇<br>换个关键词试试</div>';
+
+    if (kw) deepSearch(kw);
+  }
+
+  // ── 深度搜索：查乡镇名 ──
+  var deepToken = 0;
+  function deepSearch(kw) {
+    var token = ++deepToken;
+    var k = kw.toLowerCase();
+    var targets = INDEX.filter(function (p) { return !active || p.code === active; });
+    var extraByProv = {};
+    var extraCount = 0;
+
+    function flushExtras() {
+      var olds = document.querySelectorAll('.town-match-sec');
+      for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
+
+      Object.keys(extraByProv).forEach(function (code) {
+        var list = extraByProv[code];
+        var sec = document.createElement('section');
+        sec.className = 'counties town-match-sec';
+        sec.innerHTML = '<h3>' + esc(provNameOf(code)) + '<small>乡镇名匹配 ' +
+          list.reduce(function (a, b) { return a + b.towns.length; }, 0) + ' 条</small></h3>' +
+          list.map(function (e) {
+            return '<div class="city-name">' + esc(e.city.name) + '</div>' +
+              '<div class="county open"><div class="county-head"><span class="caret">▼</span>' +
+                '<span class="cname">' + hl(e.cty.name, kw) + '</span>' +
+                '<span class="cpath">' + esc(e.city.name) + '</span>' +
+                '<span class="ctown">' + e.towns.length + ' 匹配</span>' +
+              '</div><div class="towns">' + townsHtml(e.towns, kw) + '</div></div>';
+          }).join('');
+        $results.appendChild(sec);
+      });
+      var base = $count.getAttribute('data-base') || '';
+      $count.textContent = (base ? base + ' · ' : '') + '乡镇名命中 ' + extraCount + ' 条';
+    }
+
+    // 串行推进：某省加载完立刻出结果，不等全部省份
+    var chain = Promise.resolve();
+    targets.forEach(function (p) {
+      chain = chain.then(function () {
+        if (token !== deepToken) return;
+        return loadProv(p.code).then(function (map) {
+          if (token !== deepToken) return;
+          p.cities.forEach(function (city) {
+            city.counties.forEach(function (cty) {
+              var towns = map[cty.code] || [];
+              if (directHit(cty, city, p, k)) return; // 已在主列表
+              var hits = towns.filter(function (t) { return t.n.toLowerCase().indexOf(k) >= 0; });
+              if (!hits.length) return;
+              extraCount += hits.length;
+              (extraByProv[p.code] = extraByProv[p.code] || []).push({
+                city: city, cty: cty, towns: hits
+              });
+            });
+          });
+          // 回填已渲染块的乡镇明细
+          var nodes = document.querySelectorAll('.towns[data-code]');
+          for (var i = 0; i < nodes.length; i++) {
+            var code = nodes[i].getAttribute('data-code');
+            var provCode = COUNTY_PROV[code];
+            if (provCode && PROV_CACHE[provCode] && PROV_CACHE[provCode][code]) {
+              nodes[i].innerHTML = townsHtml(PROV_CACHE[provCode][code], kw);
+            }
+          }
+          flushExtras();
+        }).catch(function () {});
+      });
+    });
+  }
+
+  // ── 展开县：按需加载所属省乡镇明细 ──
+  $results.addEventListener('click', function (e) {
+    var head = e.target.closest('.county-head');
+    if (!head) return;
+    var county = head.parentNode;
+    var wasOpen = county.classList.contains('open');
+    county.classList.toggle('open');
+    if (wasOpen) return;
+
+    var box = county.querySelector('.towns');
+    if (!box || box.getAttribute('data-loaded')) return;
+    var countyCode = box.getAttribute('data-code');
+    var provCode = COUNTY_PROV[countyCode];
+    if (!provCode) return;
+    loadProv(provCode).then(function (map) {
+      box.setAttribute('data-loaded', '1');
+      box.innerHTML = townsHtml(map[countyCode], $q.value.trim());
+    }).catch(function () {
+      box.innerHTML = '<div class="loading">加载失败，请重试</div>';
+    });
+  });
+
+  $provinces.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    active = b.getAttribute('data-p');
+    renderProvinces();
+    render();
+  });
+  $q.addEventListener('input', render);
+  $clear.addEventListener('click', function () {
+    $q.value = ''; render(); $q.focus();
+  });
+  renderProvinces();
+  render();
+})();
+</script>
+
+<!-- 返回首页按钮 -->
+<style>
+.back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.95);color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 12px rgba(15,23,42,.14);border:1px solid rgba(15,23,42,.07);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);line-height:1;transition:transform .15s,box-shadow .15s;}
+.back-home:hover{box-shadow:0 4px 16px rgba(15,23,42,.2);}
+.back-home:active{transform:scale(.95);}
+@media(max-width:600px){.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px;}}
+</style>
+<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
+</body>
+</html>
