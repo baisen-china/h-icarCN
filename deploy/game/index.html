@@ -6601,3 +6601,115 @@ errors ${window.__errors.length}${window.__errors.length?`
 
 </script>
 
+<!-- touch-move fallback: drive native WASD input from an on-screen stick -->
+<script>
+(function () {
+  'use strict';
+  if (window.__touchMovePatchInstalled) return;
+  window.__touchMovePatchInstalled = true;
+  // 只在触屏设备启用，桌面端保持原生鼠标/键盘操作不变
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  if (!isTouch) return;
+
+  var app = document.getElementById('app') || document.body;
+  var KEY = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
+  var CH = { up: 'w', down: 's', left: 'a', right: 'd' };
+  var pressed = { up: false, down: false, left: false, right: false };
+  var DEAD = 0.22; // 死区，避免轻微抖动误触
+
+  function fire(code, key, down) {
+    try {
+      window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
+        code: code, key: key, bubbles: true, cancelable: true
+      }));
+    } catch (e) {}
+  }
+  function setDir(dir, on) {
+    if (on === pressed[dir]) return;
+    pressed[dir] = on;
+    fire(KEY[dir], CH[dir], on);
+  }
+  function releaseAll() {
+    for (var d in pressed) if (pressed[d]) setDir(d, false);
+  }
+
+  // 覆盖左半屏的透明摇杆热区
+  var zone = document.createElement('div');
+  zone.style.cssText = 'position:absolute;left:0;top:0;width:50%;height:100%;' +
+    'z-index:80;touch-action:none;-webkit-tap-highlight-color:transparent;background:transparent;';
+  // 可见摇杆反馈（底座 + 摇杆头），默认隐藏
+  var base = document.createElement('div');
+  base.style.cssText = 'position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;' +
+    'border:2px solid rgba(232,228,218,.55);border-radius:50%;' +
+    'background:rgba(11,13,15,.28);opacity:0;transition:opacity .12s;pointer-events:none;';
+  var nub = document.createElement('div');
+  nub.style.cssText = 'position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;' +
+    'border:2px solid rgba(232,228,218,.8);border-radius:50%;' +
+    'background:rgba(232,228,218,.32);pointer-events:none;';
+  base.appendChild(nub);
+  zone.appendChild(base);
+  app.appendChild(zone);
+
+  var RADIUS = 46;
+  var touchId = null, ox = 0, oy = 0;
+
+  function onStart(e) {
+    // 只接管左半屏、且未被其它按钮消费的触点
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.clientX > window.innerWidth * 0.5) continue;
+      if (touchId !== null) continue;
+      e.preventDefault();
+      touchId = t.identifier;
+      ox = t.clientX; oy = t.clientY;
+      base.style.left = ox + 'px';
+      base.style.top = oy + 'px';
+      base.style.opacity = '1';
+      nub.style.left = '0px'; nub.style.top = '0px';
+    }
+  }
+  function onMove(e) {
+    if (touchId === null) return;
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.identifier !== touchId) continue;
+      e.preventDefault();
+      var dx = t.clientX - ox, dy = t.clientY - oy;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      var kx = 0, ky = 0;
+      if (d > 0) {
+        var scale = d > RADIUS ? RADIUS / d : 1;
+        kx = (dx * scale) / RADIUS;
+        ky = (dy * scale) / RADIUS;
+      }
+      setDir('right', kx > DEAD);
+      setDir('left', kx < -DEAD);
+      setDir('down', ky > DEAD);
+      setDir('up', ky < -DEAD);
+      nub.style.left = (dx * (d > RADIUS ? RADIUS / d : 1)) + 'px';
+      nub.style.top = (dy * (d > RADIUS ? RADIUS / d : 1)) + 'px';
+    }
+  }
+  function onEnd(e) {
+    if (touchId === null) return;
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchId) {
+        touchId = null;
+        releaseAll();
+        base.style.opacity = '0';
+        break;
+      }
+    }
+  }
+
+  zone.addEventListener('touchstart', onStart, { passive: false });
+  zone.addEventListener('touchmove', onMove, { passive: false });
+  zone.addEventListener('touchend', onEnd, { passive: false });
+  zone.addEventListener('touchcancel', onEnd, { passive: false });
+  // 页面失焦/切后台时释放所有方向，避免卡住一直走
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { releaseAll(); touchId = null; base.style.opacity = '0'; }
+  });
+})();
+</script>
