@@ -9,7 +9,9 @@
       <text class="row inscription" v-if="item.inscription">铭文 / 铸造厂：{{ item.inscription }}</text>
       <text class="row age" v-if="item.install_year">年龄：{{ currentYear - item.install_year }} 年</text>
       <text class="row">上传时间：{{ item.created_at ? fmtTime(item.created_at) : '' }}</text>
+      <!-- #ifdef H5 -->
       <text class="row">上传者：{{ item.display_name || '匿名用户' }}</text>
+      <!-- #endif -->
 
       <view class="like-row">
         <text class="like-count">👍 {{ likeCount }}</text>
@@ -25,18 +27,21 @@
       <view class="geo-addr">{{ item.province || '' }} {{ item.city || '' }} {{ item.district || '' }} {{ item.address || '' }}</view>
       <view class="geo-coord" v-if="hasCoord">坐标：{{ item.latitude }}, {{ item.longitude }}</view>
       <view class="geo-coord muted" v-else>（未采集精确坐标，仅显示地址）</view>
+      <!-- #ifdef H5 -->
       <view class="detail-map-wrap" v-if="hasCoord && isH5">
         <view id="detailMap" class="detail-map"></view>
         <view class="detail-locate" @click="locateMe" title="定位我的位置">
           <view class="aim"><view class="aim-ring"></view><view class="aim-h"></view><view class="aim-v"></view></view>
         </view>
       </view>
+      <!-- #endif -->
       <view class="geo-actions">
         <button class="geo-btn" @click="goBigMap">在地图查看 ›</button>
       </view>
     </view>
 
     <!-- 留言区 -->
+    <!-- #ifdef H5 -->
     <view class="comment-section">
       <view class="section-head">
         <text class="section-title">留言（{{ topLevelCount }}）</text>
@@ -55,21 +60,26 @@
 
       <button class="comment-btn" @click="goComment">我要留言</button>
     </view>
+    <!-- #endif -->
   </view>
 </template>
 
 <script>
 import { supabase } from '@/utils/supabase.js'
-import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
-import CommentItem from '@/components/CommentItem/CommentItem.vue'
 import { computeMedals } from '@/utils/medal.js'
 import { loadBMap } from '@/utils/mapConfig.js'
 import { locateBaiduPoint } from '@/utils/geo.js'
 import { formatBeijing } from '@/utils/time.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
+// #ifdef H5
+import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
+import CommentItem from '@/components/CommentItem/CommentItem.vue'
+// #endif
 
 export default {
+  // #ifdef H5
   components: { IdentityBar, CommentItem },
+  // #endif
   data() {
     return {
       id: null,
@@ -105,6 +115,8 @@ export default {
       const medals = computeMedals(all || [], this.currentYear)
       this.medalIcon = medals[this.id] ? medals[this.id].icon : ''
 
+      // 留言仅 H5 加载（小程序为纯浏览版，无留言系统）
+      // #ifdef H5
       const { data: cmts } = await supabase
         .from('comments')
         .select('*')
@@ -113,6 +125,7 @@ export default {
         .order('created_at', { ascending: true })
       this.comments = this.buildTree(cmts || [])
       this.topLevelCount = this.comments.length
+      // #endif
 
       // 加载点赞数与本机今日是否已赞
       const cntMap = await fetchLikeCounts([this.id])
@@ -174,6 +187,7 @@ export default {
     goBigMap() {
       uni.navigateTo({ url: '/pages/map/map?id=' + this.id })
     },
+    // #ifdef H5
     buildTree(flat) {
       const map = {}
       flat.forEach(c => { c.replies = []; map[c.id] = c })
@@ -202,6 +216,7 @@ export default {
         url: `/pages/comment/comment?manhole_id=${this.id}&parent_id=${c.id}&parent_name=${name}`
       })
     },
+    // #endif
     onImgError() {
       this.item.image_url = ''
     },
