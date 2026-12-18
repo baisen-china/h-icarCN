@@ -63,25 +63,6 @@
       </view>
     </view>
 
-    <view class="sale-row">
-      <view class="reward-mini" @click="openReward">
-        <text class="reward-mini-icon">☕</text>
-        <text class="reward-mini-text">打赏</text>
-      </view>
-    </view>
-
-    <!-- 打赏弹窗 -->
-    <view class="reward-mask" v-if="rewardVisible" @click="closeReward">
-      <view class="reward-sheet" @click.stop>
-        <text class="reward-title">请作者喝杯咖啡 ☕</text>
-        <!-- 桌面：保持原样，二维码内嵌在构建包里 -->
-        <image v-if="!isMobile" class="reward-qr" :src="rewardQrCode" mode="aspectFit" />
-        <!-- 移动端：直接加载真实图片并用原生 img，微信内可长按识别直达付款页 -->
-        <view v-else class="reward-qr-mobile" v-html="qrImgHtml"></view>
-        <text class="reward-tip">{{ rewardTip }}</text>
-        <view class="reward-close" @click="closeReward">关闭</view>
-      </view>
-    </view>
   </view>
 </template>
 
@@ -90,20 +71,7 @@ import { supabase } from '@/utils/supabase.js'
 import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
 import { computeMedals } from '@/utils/medal.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
-import rewardQrCode from '@/utils/reward-qr.js'
-import { findToolByPath, USE_WEBVIEW, TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
-
-// 环境判定：桌面保持内嵌二维码原样；移动端改用真实图片（微信长按识别只认“真实 img + http(s) 图片地址”，
-// base64 内嵌图在很多机型上无法被识别）
-const UA = (typeof navigator !== 'undefined' && navigator.userAgent) || ''
-const IS_WEIXIN = /MicroMessenger/i.test(UA)
-const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA) ||
-  (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /Macintosh/i.test(UA))
-
-// 用 v-html 输出原生 <img>，避免 uni-app 模板编译器改写标签；样式内联以穿透 scoped CSS
-const QR_IMG_HTML = '<img src="/static/reward-code.jpg" alt="微信收款码" ' +
-  'style="display:block;width:220px;height:220px;max-width:100%;border:0;' +
-  '-webkit-touch-callout:default;user-select:auto;pointer-events:auto" />'
+import { findToolByPath, TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
 
 export default {
   components: { IdentityBar },
@@ -122,8 +90,6 @@ export default {
       visitCount: 0,
       likeCounts: {},
       commentCounts: {},
-      rewardVisible: false,
-      rewardQrCode: rewardQrCode,
       tools: TOOLS,
       toolGroups: TOOL_GROUPS.map(function (g) {
         return {
@@ -132,19 +98,7 @@ export default {
           title: g.title,
           tools: TOOLS.filter(function (t) { return t.group === g.key })
         }
-      }).filter(function (g) { return g.tools.length > 0 }),
-      isMobile: IS_MOBILE,
-      isWeixin: IS_WEIXIN,
-      qrImgHtml: QR_IMG_HTML
-    }
-  },
-  computed: {
-    rewardTip() {
-      // 桌面维持原文案不变
-      if (!this.isMobile) return '长按或截图识别二维码打赏'
-      return this.isWeixin
-        ? '长按二维码 → 识别图中二维码 → 即可付款'
-        : '截图保存二维码，用微信「扫一扫 → 相册」识别'
+      }).filter(function (g) { return g.tools.length > 0 })
     }
   },
   onShow() {
@@ -238,21 +192,14 @@ export default {
       window.open(path, '_blank')
       // #endif
       // #ifdef MP-WEIXIN
-      // 个人主体小程序无法配置「业务域名」，web-view 加载 h-icar.cn 在真机上会被拦截。
-      // 因此小程序端改走「工具引导页」：展示二维码（长按识别后在微信中打开）+ 复制链接。
-      // 若日后升级为企业/个体工商户主体并在后台配好业务域名，
-      // 把 utils/tools.js 里的 USE_WEBVIEW 改为 true，即可无缝切回内嵌打开。
+      // 个人主体小程序无法配置「业务域名」，web-view 加载 h-icar.cn 在真机上会被拦截，
+      // 因此统一走「工具引导页」：二维码（长按识别）+ 复制链接。
+      // 已从 pages.json 移除 pages/webview/webview，避免审核时被构造路径打开白屏页。
       const tool = findToolByPath(path)
-      if (USE_WEBVIEW) {
-        uni.navigateTo({
-          url: '/pages/webview/webview?path=' + encodeURIComponent(path)
-        })
-      } else {
-        uni.navigateTo({
-          url: '/pages/tool/tool?key=' + encodeURIComponent(tool ? tool.key : '') +
-                '&path=' + encodeURIComponent(path)
-        })
-      }
+      uni.navigateTo({
+        url: '/pages/tool/tool?key=' + encodeURIComponent(tool ? tool.key : '') +
+              '&path=' + encodeURIComponent(path)
+      })
       // #endif
     },
     goUpload() {
@@ -260,12 +207,6 @@ export default {
     },
     onImgError(item) {
       item.image_url = ''
-    },
-    openReward() {
-      this.rewardVisible = true
-    },
-    closeReward() {
-      this.rewardVisible = false
     },
     likedToday(id) {
       return isLikedToday(id)
@@ -373,59 +314,4 @@ export default {
   .friend-sub { font-size: 12px; }
 }
 
-.sale-row { display: flex; align-items: center; margin-top: 6px; padding-left: 4px; }
-.sale { flex: 1; color: #bbb; font-size: 11px; }
-
-/* 打赏入口（与域名文案并排，靠右，低调样式） */
-.reward-mini {
-  flex-shrink: 0;
-  margin-left: 10px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 9px;
-  border-radius: 11px;
-  border: 1px solid #ffc59b;
-  background: #fff7f0;
-}
-.reward-mini-icon { font-size: 13px; }
-.reward-mini-text { color: #ff8a3d; font-size: 12px; }
-
-/* 打赏弹窗 */
-.reward-mask {
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 200;
-}
-.reward-sheet {
-  background: #fff;
-  border-radius: 16px;
-  padding: 24px;
-  width: 78%;
-  max-width: 320px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-.reward-title { font-size: 16px; font-weight: bold; color: #333; }
-.reward-qr { width: 200px; height: 200px; }
-/* 移动端原生 img 容器：不加滤镜/遮罩，保证微信能识别到二维码 */
-.reward-qr-mobile { line-height: 0; -webkit-touch-callout: default; }
-.reward-tip { font-size: 12px; color: #999; }
-.reward-close {
-  margin-top: 8px;
-  background: #1989fa;
-  color: #fff;
-  font-size: 14px;
-  border-radius: 16px;
-  padding: 8px 28px;
-}
 </style>
