@@ -12,13 +12,7 @@
         "setting" : {
             "urlCheck" : false
         },
-        "usingComponents" : true,
-        "requiredPrivateInfos" : [ "getLocation", "chooseLocation" ],
-        "permission" : {
-            "scope.userLocation" : {
-                "desc" : "用于在井盖地图上定位当前位置、为上传的井盖选择准确坐标"
-            }
-        }
+        "usingComponents" : true
     },
     "mp-alipay" : {
         "usingComponents" : true
