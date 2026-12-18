@@ -15,16 +15,17 @@
         :longitude="center.lng"
         :scale="zoom"
         :markers="mpMarkers"
-        show-location
         @markertap="onMarkerTap"
       ></map>
       <view class="tip" v-if="err">{{ err }}</view>
       <!-- #endif -->
 
-      <!-- 定位按钮（两类端都显示）：定位到我的当前位置 -->
+      <!-- 定位按钮仅 H5 显示；小程序为纯浏览版，不获取用户位置 -->
+      <!-- #ifdef H5 -->
       <view class="locate-fab" @click="locateMe" title="定位我的位置">
         <view class="aim"><view class="aim-ring"></view><view class="aim-h"></view><view class="aim-v"></view></view>
       </view>
+      <!-- #endif -->
 
       <!-- 非 H5 缩放按钮（原生地图无内置缩放控件，提供 +/- 收放尺） -->
       <!-- #ifndef H5 -->
@@ -131,7 +132,7 @@ export default {
       }
       if (markers.length) this.center = { lat: markers[0].latitude, lng: markers[0].longitude }
       this.mpMarkers = markers
-      if (!markers.length) this.err = '暂无可定位的井盖（请先在「上传」时选择位置）'
+      if (!markers.length) this.err = '暂无带位置的井盖'
       if (this.focusId) {
         const fm = this.all.find(x => String(x.id) === String(this.focusId))
         if (fm && fm.latitude != null && fm.longitude != null) {
@@ -147,9 +148,9 @@ export default {
     },
     // #endif
 
-    // —— 定位按钮：两类端通用 ——
+    // —— 定位按钮：仅 H5（百度地图），小程序纯浏览版不获取用户位置 ——
+    // #ifdef H5
     locateMe() {
-      // #ifdef H5
       if (!this._map || !this._BMap) {
         return uni.showToast({ title: '地图尚未就绪', icon: 'none' })
       }
@@ -168,18 +169,8 @@ export default {
         uni.hideLoading()
         uni.showToast({ title: '定位失败：' + (e && e.message ? e.message : e), icon: 'none' })
       })
-      // #endif
-      // #ifndef H5
-      uni.getLocation({
-        type: 'gcj02',
-        success: (res) => {
-          this.center = { lat: res.latitude, lng: res.longitude }
-          this.zoom = Math.max(this.zoom, 14)
-        },
-        fail: () => uni.showToast({ title: '定位失败', icon: 'none' })
-      })
-      // #endif
     },
+    // #endif
 
     // —— H5：百度地图 JS API ——
     // #ifdef H5
