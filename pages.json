@@ -4,26 +4,32 @@
       "path": "pages/index/index",
       "style": { "navigationBarTitleText": "沉默的井盖" }
     },
+    // #ifdef H5
     {
       "path": "pages/upload/upload",
       "style": { "navigationBarTitleText": "上传井盖" }
     },
+    // #endif
     {
       "path": "pages/detail/detail",
       "style": { "navigationBarTitleText": "井盖详情" }
     },
+    // #ifdef H5
     {
       "path": "pages/comment/comment",
       "style": { "navigationBarTitleText": "留言" }
     },
+    // #endif
     {
       "path": "pages/map/map",
       "style": { "navigationBarTitleText": "井盖地图" }
     },
+    // #ifdef H5
     {
       "path": "pages/pickLocation/pickLocation",
       "style": { "navigationBarTitleText": "选择位置" }
     },
+    // #endif
     {
       "path": "pages/blocked/blocked",
       "style": { "navigationBarTitleText": "个人中心" }
@@ -48,13 +54,25 @@
         "text": "排名",
         "iconPath": "static/tab-rank.png",
         "selectedIconPath": "static/tab-rank-active.png"
-      },
+      }
+      // #ifdef H5
+      ,
       {
         "pagePath": "pages/upload/upload",
         "text": "上传",
         "iconPath": "static/tab-upload.png",
         "selectedIconPath": "static/tab-upload-active.png"
       }
+      // #endif
+      // #ifdef MP-WEIXIN
+      ,
+      {
+        "pagePath": "pages/map/map",
+        "text": "地图",
+        "iconPath": "static/tab-rank.png",
+        "selectedIconPath": "static/tab-rank-active.png"
+      }
+      // #endif
     ]
   }
 }
