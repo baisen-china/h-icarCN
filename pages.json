@@ -29,10 +29,6 @@
       "style": { "navigationBarTitleText": "个人中心" }
     },
     {
-      "path": "pages/webview/webview",
-      "style": { "navigationBarTitleText": "工具", "navigationStyle": "default" }
-    },
-    {
       "path": "pages/tool/tool",
       "style": { "navigationBarTitleText": "工具", "navigationStyle": "default" }
     }
