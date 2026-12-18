@@ -1,9 +1,11 @@
 <template>
   <view class="page">
-    <!-- 身份条 + 地图入口 -->
+    <!-- 身份条 + 地图入口（昵称条仅 H5，小程序为纯浏览版） -->
     <view class="topbar">
       <button class="mapbtn" @click="goMap">🗺️ 地图</button>
+      <!-- #ifdef H5 -->
       <IdentityBar @change="onNameChange" />
+      <!-- #endif -->
     </view>
 
     <!-- 筛选 -->
@@ -28,20 +30,24 @@
           <text class="title"><text v-if="medals[item.id] && medals[item.id].icon">{{ medals[item.id].icon }} </text>📍 {{ item.province || '未知' }} {{ item.city || '' }} {{ item.district || '' }}</text>
           <text class="meta">年份：{{ item.install_year || '未知' }} ｜ 材质：{{ item.material || '未知' }}</text>
           <text class="meta inscription" v-if="item.inscription">铭文：{{ item.inscription }}</text>
+          <!-- #ifdef H5 -->
           <text class="meta">上传者：{{ item.display_name || '匿名' }}</text>
+          <!-- #endif -->
           <text class="age" v-if="item.install_year">年龄：{{ currentYear - item.install_year }} 年</text>
           <view class="like-mini" @click.stop="doLike(item)">
             <text :class="{ on: likedToday(item.id) }">👍 {{ likeCounts[item.id] || 0 }}</text>
             <text class="like-tip">{{ likedToday(item.id) ? '今日已赞' : '点赞' }}</text>
           </view>
           <view class="he-bar">
+            <!-- #ifdef H5 -->
             <text class="he-comments">💬 跟帖 {{ commentCounts[item.id] || 0 }}</text>
+            <!-- #endif -->
             <text class="he-detail" @click.stop="goDetail(item)">查看详情 →</text>
           </view>
         </view>
       </view>
     </view>
-    <view class="empty" v-else>暂无数据，去上传第一个井盖吧～</view>
+    <view class="empty" v-else>暂无数据</view>
 
     <view class="visit">🌐 累计访问 {{ visitCount }} 次</view>
 
@@ -68,13 +74,17 @@
 
 <script>
 import { supabase } from '@/utils/supabase.js'
+// #ifdef H5
 import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
+// #endif
 import { computeMedals } from '@/utils/medal.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
 import { findToolByPath, TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
 
 export default {
+  // #ifdef H5
   components: { IdentityBar },
+  // #endif
   data() {
     return {
       list: [],
@@ -108,7 +118,6 @@ export default {
     this.loadVisit()
   },
   methods: {
-    onNameChange() {},
     async loadProvinces() {
       const { data } = await supabase
         .from('manholes')
@@ -140,8 +149,10 @@ export default {
       this.medals = computeMedals(this.list, this.currentYear)
       // 批量拉取点赞数
       this.likeCounts = await fetchLikeCounts(this.list.map(i => i.id))
-      // 批量拉取跟帖数
+      // 批量拉取跟帖数（仅 H5，小程序纯浏览版不显示跟帖）
+      // #ifdef H5
       this.loadCommentCounts()
+      // #endif
     },
     async loadCommentCounts() {
       try {
@@ -201,9 +212,6 @@ export default {
               '&path=' + encodeURIComponent(path)
       })
       // #endif
-    },
-    goUpload() {
-      uni.switchTab({ url: '/pages/upload/upload' })
     },
     onImgError(item) {
       item.image_url = ''
