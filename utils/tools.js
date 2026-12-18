@@ -17,12 +17,12 @@ export const SITE_ORIGIN = 'https://h-icar.cn'
  * 小程序端是否用 web-view 直接内嵌 H5。
  *
  * false（当前）：个人主体小程序无法配置「业务域名」，web-view 在真机会被拦截，
- *   改走「引导页 + 二维码 + 复制链接」。
- * true：日后升级为企业/个体工商户主体、并在后台「服务器域名 → 业务域名」配好
- *   h-icar.cn 之后，把这里改成 true 并**重新编译**（uni build -p mp-weixin），
- *   即可无缝切回内嵌打开，无需改动其他代码。
+ *   统一走「引导页 + 二维码 + 复制链接」。
  *
- * 注意：编译器会折叠常量分支，改完必须重新编译才会生效。
+ * 注意：为降低审核风险，pages/webview/webview 已从 pages.json 移除，
+ *   pages/index/index.vue 的 goFriend() 也已去掉 webview 分支。
+ *   若日后升级为企业/个体工商户主体并配好业务域名，需要三处同时恢复：
+ *   ① 这里改 true；② pages.json 加回 webview 页面；③ goFriend() 加回 navigateTo 分支。
  */
 export const USE_WEBVIEW = false
 
