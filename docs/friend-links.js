@@ -1,4 +1,7 @@
 /* 工具拾遗增强脚本
+ * 打赏入口与弹窗已下线：本脚本用 CSS 强制隐藏 .sale-row / .reward-mini / .reward-mask，
+ * 源码 pages/index/index.vue 里的打赏代码也已删除，下次 HBuilderX 正式发行 H5 后会彻底消失。
+ *
  * 作用：在 H5 首页底部工具拾遗区按「少儿学习 / 信息查询 / 工具 / 游戏」四类
  *       分组展示全部 13 个入口（每行三个）：
  *   少儿学习：少儿学诗词 / 幼儿加减法练习 / 读书角 / 汉字笔顺学习 / 3D 世界地球仪 / 3D 太阳系
@@ -62,6 +65,8 @@
 
   var STYLE_ID = 'friend-links-style';
   var css = [
+    // 打赏功能已下线：无论编译产物里是否残留，都强制隐藏入口与弹窗
+    '.sale-row,.reward-mini,.reward-mask{display:none!important}',
     '.fl-groups{margin:2px 0 0}',
     '.fl-group{margin:0 0 16px}',
     '.fl-group:last-child{margin-bottom:0}',
