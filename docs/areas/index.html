@@ -150,9 +150,17 @@ footer a{color:var(--accent);text-decoration:none;}
     if (i < 0) return s;
     return s.slice(0, i) + '<mark>' + s.slice(i, i + kw.length) + '</mark>' + s.slice(i + kw.length);
   }
-  function shortName(p) {
-    var m = p.match(/[（(](.+?)[)）]/);
-    return m ? m[1] : p.replace(/(省|市|自治区|特别行政区)/g, '').slice(0, 3);
+  // 省份规范简称：不能对全称硬截前三个字（会截出「宁夏回」「新疆维」「广西壮」）
+  var PROV_SHORT = {
+    '内蒙古自治区': '内蒙古',
+    '广西壮族自治区': '广西',
+    '西藏自治区': '西藏',
+    '宁夏回族自治区': '宁夏',
+    '新疆维吾尔自治区': '新疆'
+  };
+  function provShort(name) {
+    if (!name) return '';
+    return PROV_SHORT[name] || name.replace(/(省|市)$/, '');
   }
   function provNameOf(code) {
     for (var i = 0; i < INDEX.length; i++) if (INDEX[i].code === code) return INDEX[i].name;
@@ -191,7 +199,7 @@ footer a{color:var(--accent);text-decoration:none;}
     $provinces.innerHTML = '<button data-p="" class="' + (active ? '' : 'active') + '">全部</button>' +
       INDEX.map(function (g) {
         return '<button data-p="' + esc(g.code) + '" class="' + (active === g.code ? 'active' : '') + '">' +
-          esc(shortName(g.name)) + '</button>';
+          esc(provShort(g.name)) + '</button>';
       }).join('');
   }
 
@@ -231,7 +239,7 @@ footer a{color:var(--accent);text-decoration:none;}
   function render() {
     var kw = $q.value.trim();
     $clear.className = 'clear' + (kw ? ' show' : '');
-    $title.textContent = active ? (provNameOf(active) || '筛选') : '全部省份';
+    $title.textContent = active ? (provShort(provNameOf(active)) || '筛选') : '全部省份';
 
     var html = [];
     var countyCount = 0, townCount = 0;
@@ -256,7 +264,7 @@ footer a{color:var(--accent);text-decoration:none;}
       });
       countyCount += cc; townCount += tc;
 
-      html.push('<section class="counties"><h3>' + esc(prov.name) +
+      html.push('<section class="counties"><h3>' + esc(provShort(prov.name)) +
         '<small>' + cc + ' 个县级单位</small></h3>' +
         cityBlocks.map(function (b) {
           return '<div class="city-name">' + esc(b.city.name) + '</div>' +
@@ -294,7 +302,7 @@ footer a{color:var(--accent);text-decoration:none;}
         var list = extraByProv[code];
         var sec = document.createElement('section');
         sec.className = 'counties town-match-sec';
-        sec.innerHTML = '<h3>' + esc(provNameOf(code)) + '<small>乡镇名匹配 ' +
+        sec.innerHTML = '<h3>' + esc(provShort(provNameOf(code))) + '<small>乡镇名匹配 ' +
           list.reduce(function (a, b) { return a + b.towns.length; }, 0) + ' 条</small></h3>' +
           list.map(function (e) {
             return '<div class="city-name">' + esc(e.city.name) + '</div>' +
