@@ -166,6 +166,12 @@ footer a{color:var(--accent);text-decoration:none;}
     for (var i = 0; i < INDEX.length; i++) if (INDEX[i].code === code) return INDEX[i].name;
     return '';
   }
+  // 省直辖县级行政区划：源表市名带冗余省名前缀（如「新疆维吾尔自治区-自治区直辖县级行政区划」），
+  // 且湖北/海南误写为「自治区直辖」。显示时统一简化，搜索仍用原始全称。
+  function cityShort(cityName, provName) {
+    if (cityName.indexOf('直辖县级行政区划') < 0) return cityName;
+    return (provName.indexOf('自治区') >= 0 ? '自治区' : '省') + '直辖县级行政区划';
+  }
   // 县码 → 所属省码（索引里建一次，避免每次点击都遍历）
   var COUNTY_PROV = {};
   INDEX.forEach(function (p) {
@@ -267,12 +273,13 @@ footer a{color:var(--accent);text-decoration:none;}
       html.push('<section class="counties"><h3>' + esc(provShort(prov.name)) +
         '<small>' + cc + ' 个县级单位</small></h3>' +
         cityBlocks.map(function (b) {
-          return '<div class="city-name">' + esc(b.city.name) + '</div>' +
+          var cityLabel = cityShort(b.city.name, prov.name);
+          return '<div class="city-name">' + esc(cityLabel) + '</div>' +
             b.counties.map(function (cty) {
               // 该省已缓存 → 直接带出乡镇；否则标记待加载
               var cached = PROV_CACHE[prov.code] ? PROV_CACHE[prov.code][cty.code] : null;
               // 有关键词时直接展开（结果少，方便直接看），否则收起由点击触发加载
-              return countyBlock(cty, b.city.name, kw, !!kw, cached);
+              return countyBlock(cty, cityLabel, kw, !!kw, cached);
             }).join('');
         }).join('') + '</section>');
     });
@@ -305,10 +312,11 @@ footer a{color:var(--accent);text-decoration:none;}
         sec.innerHTML = '<h3>' + esc(provShort(provNameOf(code))) + '<small>乡镇名匹配 ' +
           list.reduce(function (a, b) { return a + b.towns.length; }, 0) + ' 条</small></h3>' +
           list.map(function (e) {
-            return '<div class="city-name">' + esc(e.city.name) + '</div>' +
+            var cityLabel = cityShort(e.city.name, provNameOf(code));
+            return '<div class="city-name">' + esc(cityLabel) + '</div>' +
               '<div class="county open"><div class="county-head"><span class="caret">▼</span>' +
                 '<span class="cname">' + hl(e.cty.name, kw) + '</span>' +
-                '<span class="cpath">' + esc(e.city.name) + '</span>' +
+                '<span class="cpath">' + esc(cityLabel) + '</span>' +
                 '<span class="ctown">' + e.towns.length + ' 匹配</span>' +
               '</div><div class="towns">' + townsHtml(e.towns, kw) + '</div></div>';
           }).join('');
