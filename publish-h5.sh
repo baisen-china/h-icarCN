@@ -22,7 +22,7 @@ fi
 mkdir -p "$DST"
 
 # 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、books、download、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'areas' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'areas' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'sanzijing' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
@@ -37,7 +37,7 @@ mkdir -p "$DST/earth"
 rm -rf "$DST/earth"/*
 cp -r deploy/. "$DST/earth"/
 # 这几个页面单独发布到根路径，不重复放进 earth 子目录
-rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/leidian" "$DST/earth/tangshi" "$DST/earth/math" "$DST/earth/download"
+rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/leidian" "$DST/earth/tangshi" "$DST/earth/sanzijing" "$DST/earth/math" "$DST/earth/download"
 
 echo "正在复制车牌查询页 deploy/plates → $DST/plates ..."
 mkdir -p "$DST/plates"
@@ -78,6 +78,11 @@ echo "正在复制诗词学习 → $DST/tangshi ..."
 mkdir -p "$DST/tangshi"
 rm -rf "$DST/tangshi"/*
 cp -r deploy/tangshi/. "$DST/tangshi"/
+
+echo "正在复制三字经全篇 → $DST/sanzijing ..."
+mkdir -p "$DST/sanzijing"
+rm -rf "$DST/sanzijing"/*
+cp -r deploy/sanzijing/. "$DST/sanzijing"/
 
 echo "正在复制幼儿加减法练习 → $DST/math ..."
 mkdir -p "$DST/math"
