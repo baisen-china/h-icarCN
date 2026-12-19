@@ -6633,10 +6633,12 @@ errors ${window.__errors.length}${window.__errors.length?`
     for (var d in pressed) if (pressed[d]) setDir(d, false);
   }
 
-  // 覆盖左半屏的透明摇杆热区
+  // 覆盖左半屏的透明摇杆热区。
+  // 关键：默认 pointer-events:none，避免菜单打开时吞掉「难度选择 / 开始游戏」等按钮的点击；
+  // 只有在真正进入游戏（菜单关闭）后才由 syncZone() 打开热区。
   var zone = document.createElement('div');
   zone.style.cssText = 'position:absolute;left:0;top:0;width:50%;height:100%;' +
-    'z-index:80;touch-action:none;-webkit-tap-highlight-color:transparent;background:transparent;';
+    'z-index:80;touch-action:none;-webkit-tap-highlight-color:transparent;background:transparent;pointer-events:none;';
   // 可见摇杆反馈（底座 + 摇杆头），默认隐藏
   var base = document.createElement('div');
   base.style.cssText = 'position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;' +
@@ -6654,6 +6656,8 @@ errors ${window.__errors.length}${window.__errors.length?`
   var touchId = null, ox = 0, oy = 0;
 
   function onStart(e) {
+    // 菜单打开时绝不接管（难度选择 / 开始游戏按钮在左半屏，必须让点击穿透）
+    if (menuIsOpen()) return;
     // 只接管左半屏、且未被其它按钮消费的触点
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i];
@@ -6706,6 +6710,46 @@ errors ${window.__errors.length}${window.__errors.length?`
   zone.addEventListener('touchmove', onMove, { passive: false });
   zone.addEventListener('touchend', onEnd, { passive: false });
   zone.addEventListener('touchcancel', onEnd, { passive: false });
+
+  // —— 菜单联动：摇杆热区只在游戏中生效 ——
+  // 游戏菜单用 .menu 元素 + open 类 / data-screen 控制（进入游戏时为 data-screen="none" 且无 open 类）。
+  function menuIsOpen() {
+    var m = document.querySelector('.menu');
+    if (!m) return true; // 菜单尚未就绪时保守处理：不接管
+    return m.classList.contains('open') || m.getAttribute('data-screen') !== 'none';
+  }
+  function syncZone() {
+    var open = menuIsOpen();
+    zone.style.pointerEvents = open ? 'none' : 'auto';
+    if (open && touchId !== null) {
+      touchId = null;
+      releaseAll();
+      base.style.opacity = '0';
+    }
+  }
+  // 监听菜单状态变化（open 类 / data-screen 属性），实时开关热区
+  var menuEl = document.querySelector('.menu');
+  if (menuEl && window.MutationObserver) {
+    var mo = new MutationObserver(syncZone);
+    mo.observe(menuEl, { attributes: true, attributeFilter: ['class', 'data-screen'] });
+  }
+  // 菜单是动态创建的，若首次没抓到，延迟再挂一次 observer
+  if (!menuEl) {
+    var retry = setInterval(function () {
+      menuEl = document.querySelector('.menu');
+      if (menuEl) {
+        clearInterval(retry);
+        if (window.MutationObserver) {
+          var mo2 = new MutationObserver(syncZone);
+          mo2.observe(menuEl, { attributes: true, attributeFilter: ['class', 'data-screen'] });
+        }
+        syncZone();
+      }
+    }, 100);
+    setTimeout(function () { clearInterval(retry); }, 10000);
+  }
+  syncZone();
+
   // 页面失焦/切后台时释放所有方向，避免卡住一直走
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', function () {
