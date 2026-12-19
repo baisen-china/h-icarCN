@@ -13,6 +13,7 @@
       --accent: #a9762f;
       --line: #e8dcc4;
       --shadow: 0 2px 14px rgba(90, 66, 30, .08);
+      --hl: rgba(169, 118, 47, .16);
     }
     body.dark {
       --bg: #171613;
@@ -22,6 +23,7 @@
       --accent: #d8a75c;
       --line: #3a362e;
       --shadow: 0 2px 14px rgba(0, 0, 0, .35);
+      --hl: rgba(216, 167, 92, .22);
     }
     * { box-sizing: border-box; }
     body {
@@ -54,6 +56,13 @@
       box-shadow: var(--shadow);
     }
     .toolbar button:active { transform: scale(.96); }
+    .toolbar button#playBtn {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toolbar button#playBtn:disabled { background: var(--line); }
+    .toolbar button:disabled { opacity: .45; cursor: not-allowed; }
     .font-label {
       min-width: 48px;
       text-align: center;
@@ -82,6 +91,14 @@
       margin: 0 0 6px;
     }
     .line:last-child { margin-bottom: 0; }
+    .line.speaking {
+      background: var(--hl);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 0 8px;
+      margin-left: -8px;
+      margin-right: -8px;
+    }
     .back-home {
       position: fixed;
       top: 14px;
@@ -135,6 +152,9 @@
     </header>
 
     <div class="toolbar">
+      <button id="playBtn" aria-label="播放朗读">▶️ 播放</button>
+      <button id="stopBtn" aria-label="停止朗读">⏹ 停止</button>
+      <button id="rateBtn" aria-label="切换朗读速度">速度 中</button>
       <button id="fontDown" aria-label="缩小字号">A−</button>
       <span class="font-label" id="fontLabel">20px</span>
       <button id="fontUp" aria-label="放大字号">A+</button>
@@ -319,8 +339,11 @@
       toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
     }
 
+    var lineEls = [];   // 与 SPEECH_LINES 一一对应的 DOM 节点
+
     function render() {
       content.innerHTML = '';
+      lineEls = [];
       SECTIONS.forEach(function (sec) {
         var box = document.createElement('section');
         box.className = 'section';
@@ -331,6 +354,8 @@
           var p = document.createElement('p');
           p.className = 'line';
           p.textContent = line;
+          p.setAttribute('data-idx', String(lineEls.length));
+          lineEls.push(p);
           box.appendChild(p);
         });
         content.appendChild(box);
@@ -344,6 +369,163 @@
       document.documentElement.style.setProperty('--fs', fontSize + 'px');
       fontLabel.textContent = fontSize + 'px';
     }
+
+    // ── 自动朗读（Web Speech API）────────────────────────────
+    var SPEECH_LINES = [];
+    SECTIONS.forEach(function (sec) {
+      sec.lines.forEach(function (line) { SPEECH_LINES.push(line); });
+    });
+
+    var synth = window.speechSynthesis;
+    var supported = !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
+    var rates = [0.8, 1, 1.25];
+    var rateLabels = ['慢', '中', '快'];
+    var rateIdx = 1;
+    var playing = false;
+    var paused = false;
+    var curIdx = 0;
+    var keepAlive = null;
+
+    var playBtn = document.getElementById('playBtn');
+    var stopBtn = document.getElementById('stopBtn');
+    var rateBtn = document.getElementById('rateBtn');
+
+    if (!supported) {
+      playBtn.disabled = true;
+      stopBtn.disabled = true;
+      rateBtn.disabled = true;
+      playBtn.textContent = '当前浏览器不支持朗读';
+    }
+
+    function pickVoice() {
+      var voices = synth.getVoices() || [];
+      var i;
+      // 优先中文语音（zh-CN / zh_CN / 含 Chinese）
+      for (i = 0; i < voices.length; i++) {
+        if (/zh[-_]?CN/i.test(voices[i].lang)) return voices[i];
+      }
+      for (i = 0; i < voices.length; i++) {
+        if (/^zh/i.test(voices[i].lang)) return voices[i];
+      }
+      for (i = 0; i < voices.length; i++) {
+        if (/chinese/i.test(voices[i].name)) return voices[i];
+      }
+      return null;
+    }
+
+    function setBtn(state) {
+      // state: 'play' | 'pause' | 'play'
+      if (state === 'playing') {
+        playBtn.textContent = '⏸ 暂停';
+      } else if (state === 'paused') {
+        playBtn.textContent = '▶️ 继续';
+      } else {
+        playBtn.textContent = '▶️ 播放';
+      }
+    }
+
+    function clearHighlight() {
+      for (var i = 0; i < lineEls.length; i++) lineEls[i].classList.remove('speaking');
+    }
+
+    function highlight(idx) {
+      clearHighlight();
+      var el = lineEls[idx];
+      if (!el) return;
+      el.classList.add('speaking');
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+
+    function speakLine(idx) {
+      if (!playing || paused) return;
+      if (idx >= SPEECH_LINES.length) {
+        stopSpeak(true);
+        showToast('朗读完毕');
+        return;
+      }
+      curIdx = idx;
+      highlight(idx);
+      var u = new SpeechSynthesisUtterance(SPEECH_LINES[idx]);
+      u.lang = 'zh-CN';
+      u.rate = rates[rateIdx];
+      u.pitch = 1;
+      u.volume = 1;
+      var v = pickVoice();
+      if (v) u.voice = v;
+      u.onend = function () {
+        if (playing && !paused) speakLine(curIdx + 1);
+      };
+      u.onerror = function () {
+        if (playing && !paused) speakLine(curIdx + 1);
+      };
+      synth.speak(u);
+    }
+
+    function startKeepAlive() {
+      stopKeepAlive();
+      // Chrome 长时间朗读会卡住，定时 resume 保活
+      keepAlive = setInterval(function () {
+        if (playing && !paused && synth.speaking) {
+          synth.pause();
+          synth.resume();
+        }
+      }, 8000);
+    }
+    function stopKeepAlive() {
+      if (keepAlive) { clearInterval(keepAlive); keepAlive = null; }
+    }
+
+    function startSpeak(fromIdx) {
+      if (!supported) return;
+      synth.cancel();
+      playing = true;
+      paused = false;
+      startKeepAlive();
+      setBtn('playing');
+      speakLine(fromIdx || 0);
+    }
+
+    function stopSpeak(finished) {
+      playing = false;
+      paused = false;
+      stopKeepAlive();
+      synth.cancel();
+      clearHighlight();
+      setBtn('idle');
+      if (!finished) curIdx = 0;
+    }
+
+    playBtn.addEventListener('click', function () {
+      if (!supported) return;
+      if (!playing) {
+        startSpeak(0);
+      } else if (paused) {
+        paused = false;
+        setBtn('playing');
+        synth.resume();
+        startKeepAlive();
+      } else {
+        paused = true;
+        setBtn('paused');
+        stopKeepAlive();
+        synth.pause();
+      }
+    });
+
+    stopBtn.addEventListener('click', function () {
+      if (!supported) return;
+      stopSpeak(false);
+    });
+
+    rateBtn.addEventListener('click', function () {
+      rateIdx = (rateIdx + 1) % rates.length;
+      rateBtn.textContent = '速度 ' + rateLabels[rateIdx];
+      showToast('朗读速度：' + rateLabels[rateIdx] + '（下一段生效）');
+    });
+
+    window.addEventListener('beforeunload', function () {
+      if (supported) synth.cancel();
+    });
 
     document.getElementById('fontDown').addEventListener('click', function () { setFont(fontSize - 2); });
     document.getElementById('fontUp').addEventListener('click', function () { setFont(fontSize + 2); });
