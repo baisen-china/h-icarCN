@@ -6727,26 +6727,14 @@ errors ${window.__errors.length}${window.__errors.length?`
       base.style.opacity = '0';
     }
   }
-  // 监听菜单状态变化（open 类 / data-screen 属性），实时开关热区
-  var menuEl = document.querySelector('.menu');
-  if (menuEl && window.MutationObserver) {
+  // 监听菜单状态变化（open 类 / data-screen 属性），实时开关热区。
+  // 菜单是游戏 JS 动态创建的（可能几秒后才出现），所以监听 document 子树而非某个固定元素，
+  // 这样无论菜单何时创建、被替换多少次，都能捕获到它的 class/data-screen 变化。
+  if (window.MutationObserver) {
     var mo = new MutationObserver(syncZone);
-    mo.observe(menuEl, { attributes: true, attributeFilter: ['class', 'data-screen'] });
-  }
-  // 菜单是动态创建的，若首次没抓到，延迟再挂一次 observer
-  if (!menuEl) {
-    var retry = setInterval(function () {
-      menuEl = document.querySelector('.menu');
-      if (menuEl) {
-        clearInterval(retry);
-        if (window.MutationObserver) {
-          var mo2 = new MutationObserver(syncZone);
-          mo2.observe(menuEl, { attributes: true, attributeFilter: ['class', 'data-screen'] });
-        }
-        syncZone();
-      }
-    }, 100);
-    setTimeout(function () { clearInterval(retry); }, 10000);
+    mo.observe(document.documentElement || document.body, {
+      attributes: true, subtree: true, attributeFilter: ['class', 'data-screen']
+    });
   }
   syncZone();
 
