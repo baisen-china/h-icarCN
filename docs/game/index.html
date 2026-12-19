@@ -6733,9 +6733,11 @@ errors ${window.__errors.length}${window.__errors.length?`
   if (window.MutationObserver) {
     var mo = new MutationObserver(syncZone);
     mo.observe(document.documentElement || document.body, {
-      attributes: true, subtree: true, attributeFilter: ['class', 'data-screen']
+      childList: true, attributes: true, subtree: true, attributeFilter: ['class', 'data-screen']
     });
   }
+  // 兜底：菜单是异步创建的，低频轮询确保任何时序下热区状态都正确
+  setInterval(syncZone, 250);
   syncZone();
 
   // 页面失焦/切后台时释放所有方向，避免卡住一直走
