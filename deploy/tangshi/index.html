@@ -264,6 +264,8 @@
         bottom: 14px;
         z-index: 200;
         width: 278px;
+        max-height: calc(100vh - 28px);       /* 新增搜索/主题后仍可在小屏内滚动 */
+        overflow-y: auto;
         padding: 12px 13px;
         background: rgba(12, 12, 12, .82);
         border: 1px solid rgba(197, 168, 128, .38);
@@ -271,6 +273,36 @@
         color: #c5a880;
         font: 13px/1.6 sans-serif;
       }
+      #poem-panel::-webkit-scrollbar { width: 6px; }
+      #poem-panel::-webkit-scrollbar-thumb { background: rgba(197, 168, 128, .35); border-radius: 3px; }
+      /* 搜索框 */
+      #poem-panel .search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+      #poem-panel .search-row input {
+        flex: 1; min-width: 0; padding: 6px 8px;
+        font: inherit; font-size: 12px;
+        color: #f0dfbe; background: rgba(30, 30, 30, .9);
+        border: 1px solid rgba(197, 168, 128, .5); border-radius: 6px;
+        outline: none;
+      }
+      #poem-panel .search-row input::placeholder { color: #9a825f; }
+      #poem-panel .search-row button { flex: 0 0 auto; padding: 6px 9px; }
+      /* 主题分类按钮组 */
+      #poem-panel .theme-label { font-size: 11px; color: #b89a6e; margin: 2px 0 5px; }
+      #poem-panel .theme-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+      #poem-panel .theme-chip {
+        flex: 0 0 auto; padding: 3px 8px;
+        font: inherit; font-size: 11px; line-height: 1.5;
+        color: #d8bf95; background: rgba(30, 30, 30, .9);
+        border: 1px solid rgba(197, 168, 128, .42); border-radius: 20px;
+        cursor: pointer;
+      }
+      #poem-panel .theme-chip:hover { background: rgba(70, 58, 42, .9); }
+      #poem-panel .theme-chip.on {
+        color: #1a140c; font-weight: bold;
+        background: #e2c48f; border-color: #e2c48f;
+      }
+      #poem-filter-info { font-size: 11px; color: #c5a880; margin: 0 0 7px; min-height: 1.2em; }
+      #poem-panel .filter-sep { border: none; border-top: 1px solid rgba(197, 168, 128, .25); margin: 4px 0 9px; }
       #poem-panel .row { display: flex; gap: 6px; margin-bottom: 8px; }
       #poem-panel button {
         flex: 1;
@@ -2430,6 +2462,15 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         <button id="poem-prev" type="button" title="上一首">⏮</button>
         <button id="poem-next" type="button" title="下一首">⏭</button>
       </div>
+      <!-- 搜索与主题分类：在当前「播放内容」分类内筛选，符合逐首轮播逻辑 -->
+      <div class="search-row">
+        <input id="poem-search" type="search" placeholder="搜索诗名 / 作者 / 诗句" title="输入关键词筛选当前分类的诗词" autocomplete="off" />
+        <button id="poem-search-clear" type="button" title="清除搜索">✕</button>
+      </div>
+      <div class="theme-label">主题分类</div>
+      <div class="theme-chips" id="poem-theme-chips"></div>
+      <div id="poem-filter-info"></div>
+      <hr class="filter-sep" />
       <label class="sel">播放内容
         <select id="poem-book" title="切换要播放的诗词分类（五类均已离线内置）">
           <option value="tang">唐诗</option>
@@ -7941,7 +7982,49 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         synth: window.speechSynthesis || null,
         chars: [],                 // 当前诗所有逐字 span，按阅读顺序
         prog: { timer: null, start: 0, duration: 1, idx: -1, boundary: 0 },
+        theme: "",                 // 当前主题分类（"" = 全部）
+        keyword: "",               // 当前搜索关键词
       };
+
+      /* ===== 主题分类规则 =====
+         标题命中任一关键词即归类；正文需命中 min 个不同关键词才归类，
+         避免「春思」这类只出现单个意象的诗被误分到田园等主题。
+         一首诗可归入多个主题，故筛选结果按主题标签匹配。 */
+      const THEME_DEFS = [
+        { key: "spring", name: "春天", title: ["春"], body: ["东风","春风","柳","莺","燕","桃花","杏花","落花","飞花","芳草","繁花","蝶","蜂","细雨","花开"], min: 2 },
+        { key: "summer", name: "夏天", title: ["夏","暑","纳凉"], body: ["荷","莲","蝉","蛙","纳凉","绿荫","石榴","薰风","炎天","清凉"], min: 1 },
+        { key: "autumn", name: "秋天", title: ["秋"], body: ["霜","雁","菊","枫","落叶","西风","桂","重阳","茱萸","砧","萧萧","瑟瑟","秋"], min: 2 },
+        { key: "winter", name: "冬天", title: ["冬","雪"], body: ["朔风","北风","炉","炭","岁暮","腊","寒江","孤舟","冻","严冬","梅","雪"], min: 2 },
+        { key: "farewell", name: "送别", title: ["送","别","赠","饯"], body: ["阳关","长亭","折柳","歧路","故人","此去","一杯酒","天涯","离别","送君"], min: 2 },
+        { key: "pastoral", name: "田园", title: ["田","园","村","居","农","牧"], body: ["桑","麻","耕","柴门","鸡豚","稼","垄","墟","场圃","篱落","田园","村"], min: 2 },
+        { key: "frontier", name: "塞外", title: ["塞","边","征","从军","出塞","关山"], body: ["大漠","烽","狼烟","阴山","玉门","楼兰","单于","铁马","羌","戍","瀚海","边塞"], min: 2 },
+        { key: "homesick", name: "思乡", title: ["乡","归","思","忆","客"], body: ["故园","故乡","望乡","家书","异乡","客愁","乡愁","羁旅","明月","思乡"], min: 2 },
+        { key: "landscape", name: "山水", title: ["山","水","江","湖","溪","望","登","三峡","洞庭","庐山"], body: ["青山","绿水","江流","远山","峰峦","瀑布","飞瀑","山水"], min: 2 },
+        { key: "festival", name: "节日", title: ["元日","清明","中秋","重阳","除夕","寒食","七夕","上元","端午","九月九"], body: ["爆竹","桃符","佳节","茱萸","灯月","中秋"], min: 1 },
+        { key: "history", name: "怀古", title: ["怀古","古迹","金陵","赤壁","废"], body: ["六朝","兴亡","遗迹","废池","乔木","古今","英雄"], min: 2 },
+      ];
+
+      function classifyPoem(p) {
+        const title = p.title || "";
+        const body = (p.lines || []).join("");
+        const tags = [];
+        for (let i = 0; i < THEME_DEFS.length; i++) {
+          const d = THEME_DEFS[i];
+          let hit = false;
+          for (let j = 0; j < d.title.length; j++) {
+            if (title.indexOf(d.title[j]) !== -1) { hit = true; break; }
+          }
+          if (!hit) {
+            let n = 0;
+            for (let k = 0; k < d.body.length; k++) {
+              if (body.indexOf(d.body[k]) !== -1) n++;
+            }
+            hit = n >= d.min;
+          }
+          if (hit) tags.push(d.key);
+        }
+        return tags;
+      }
 
       /* 浏览器在 synth.cancel() 后会异步触发被中断 utterance 的 onend/onerror，
          若不甄别，旧回调会被当作「本首读完」再推进一首，造成朗读与显示错开一首。
@@ -8420,6 +8503,96 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         updateStatus();
       }
 
+      /* 当前分类的完整诗库（未筛选）；poems 始终是筛选后用于轮播的列表。
+         主题标签在首次载入分类时计算一次并缓存到每首诗的 _themes 上。 */
+      let allPoems = [];
+
+      function ensureThemes(list) {
+        for (let i = 0; i < list.length; i++) {
+          if (!list[i]._themes) list[i]._themes = classifyPoem(list[i]);
+        }
+      }
+
+      /* 按「主题 + 搜索关键词」筛选。两者同时存在时取交集。
+         筛选后回到第 1 首；播放中则停掉当前诵读并从筛选结果首首开始。 */
+      function applyFilter(extra) {
+        let list = allPoems;
+        if (rec.theme) {
+          list = list.filter(function (p) { return p._themes.indexOf(rec.theme) !== -1; });
+        }
+        const kw = rec.keyword.trim().toLowerCase();
+        if (kw) {
+          list = list.filter(function (p) {
+            const hay = ((p.title || "") + " " + (p.dynasty || "") + " " +
+                         (p.author || "") + " " + (p.lines || []).join("")).toLowerCase();
+            return hay.indexOf(kw) !== -1;
+          });
+        }
+        bumpGen();
+        stopSpeech();
+        clearTimers();
+        poems = list;
+        rec.current = 0;
+        rec.round = 0;
+        if (poems.length) {
+          renderPoem(poems[0]);
+          document.getElementById("poem-card").classList.remove("reading");
+        } else {
+          renderPoem({ title: "没有找到相关诗词", dynasty: "", author: "", lines: ["换个关键词或主题试试"] });
+        }
+        if (rec.playing) setPlaying(false);
+        updateFilterInfo();
+        updateStatus(extra || ("筛选到 " + poems.length + " 首"));
+        return poems.length;
+      }
+
+      function updateFilterInfo() {
+        const el = document.getElementById("poem-filter-info");
+        if (!el) return;
+        const parts = [];
+        if (rec.theme) {
+          const d = THEME_DEFS.find(function (x) { return x.key === rec.theme; });
+          parts.push("主题：" + (d ? d.name : rec.theme));
+        }
+        if (rec.keyword.trim()) parts.push("搜索：" + rec.keyword.trim());
+        el.textContent = parts.length
+          ? parts.join(" · ") + " → " + poems.length + " 首"
+          : "全部 " + allPoems.length + " 首 · 未筛选";
+      }
+
+      function renderThemeChips() {
+        const box = document.getElementById("poem-theme-chips");
+        if (!box) return;
+        box.textContent = "";
+        // 「全部」按钮
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "theme-chip" + (rec.theme ? "" : " on");
+        allBtn.textContent = "全部";
+        allBtn.addEventListener("click", function () {
+          if (!rec.theme) return;
+          rec.theme = "";
+          renderThemeChips();
+          applyFilter("已清除主题筛选");
+        });
+        box.appendChild(allBtn);
+        // 各主题按钮
+        THEME_DEFS.forEach(function (d) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "theme-chip" + (rec.theme === d.key ? " on" : "");
+          b.textContent = d.name;
+          b.title = "只看「" + d.name + "」主题的诗";
+          b.addEventListener("click", function () {
+            if (rec.theme === d.key) return;
+            rec.theme = d.key;
+            renderThemeChips();
+            applyFilter("已切换到 " + d.name + " 主题 · " + poems.length + " 首");
+          });
+          box.appendChild(b);
+        });
+      }
+
       function loadBookById(id) {
         const def = BOOK_DEFS.find(function (b) { return b.id === id; }) || BOOK_DEFS[0];
         const list = bundles[def.id] || [];
@@ -8429,12 +8602,21 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         clearTimers();
         rec.bookId = def.id;
         rec.bookName = def.name;
-        poems = list;
+        allPoems = list;
+        ensureThemes(allPoems);
+        // 切换分类时清空筛选，避免跨分类残留导致空结果
+        rec.theme = "";
+        rec.keyword = "";
+        const searchEl = document.getElementById("poem-search");
+        if (searchEl) searchEl.value = "";
+        renderThemeChips();
+        poems = allPoems.slice();
         rec.current = startIndexFor(def.id);
         renderPoem(poems[rec.current] || { title: "诗库为空", dynasty: "", author: "", lines: [] });
         rec.round = 0;
         storeSet(POEM_BOOK_KEY, def.id);
         storeSet(indexKey(def.id), rec.current);
+        updateFilterInfo();
         updateStatus("已切换到 " + def.name + " · " + poems.length + " 首");
         if (rec.playing) startRounds();
         return true;
@@ -8594,6 +8776,28 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         bookSel.addEventListener("change", function () {
           if (!loadBookById(bookSel.value)) return;
           updateStatus("已切换到 " + rec.bookName + " · " + poems.length + " 首");
+        });
+
+        // 搜索：输入防抖 220ms，逐字输入不会卡顿；与主题筛选叠加取交集
+        const searchEl = document.getElementById("poem-search");
+        let searchTimer = null;
+        searchEl.addEventListener("input", function () {
+          const v = searchEl.value;
+          if (searchTimer) clearTimeout(searchTimer);
+          searchTimer = setTimeout(function () {
+            rec.keyword = v;
+            applyFilter(v.trim() ? ("搜索「" + v.trim() + "」→ " + poems.length + " 首") : undefined);
+          }, 220);
+        });
+        searchEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); searchEl.blur(); }
+        });
+        const clearBtn = document.getElementById("poem-search-clear");
+        clearBtn.addEventListener("click", function () {
+          searchEl.value = "";
+          if (searchTimer) clearTimeout(searchTimer);
+          rec.keyword = "";
+          applyFilter("已清除搜索");
         });
 
         // 中文语音列表常为异步加载
