@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三字经全篇 · 工具拾遗</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --ink: #3b3024;
+      --sub: #8b7a63;
+      --accent: #a9762f;
+      --line: #e8dcc4;
+      --shadow: 0 2px 14px rgba(90, 66, 30, .08);
+    }
+    body.dark {
+      --bg: #171613;
+      --card: #24221d;
+      --ink: #e8dcc4;
+      --sub: #a99a80;
+      --accent: #d8a75c;
+      --line: #3a362e;
+      --shadow: 0 2px 14px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', serif;
+      padding: 24px 16px 60px;
+      transition: background .2s, color .2s;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; margin: 16px 0 24px; }
+    h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: .06em; }
+    .subtitle { color: var(--sub); font-size: 13px; margin: 0; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .toolbar button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .toolbar button:active { transform: scale(.96); }
+    .font-label {
+      min-width: 48px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 34px;
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .section h2 {
+      font-size: 14px;
+      color: var(--accent);
+      margin: 0 0 12px;
+      letter-spacing: .08em;
+    }
+    .line {
+      font-size: var(--fs, 20px);
+      line-height: 1.9;
+      letter-spacing: .08em;
+      margin: 0 0 6px;
+    }
+    .line:last-child { margin-bottom: 0; }
+    .back-home {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 99999;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      line-height: 1;
+    }
+    .back-home:active { transform: scale(.95); }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, .78);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 100000;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 600px) {
+      body { padding: 18px 12px 50px; }
+      h1 { font-size: 22px; }
+      .section { padding: 16px 14px; }
+      .back-home { top: 10px; right: 10px; padding: 7px 11px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
+  <div class="wrap">
+    <header>
+      <h1>📜 三字经全篇</h1>
+      <p class="subtitle">传统蒙学经典 · 全文分段 · 可调整字号与夜间模式</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="fontDown" aria-label="缩小字号">A−</button>
+      <span class="font-label" id="fontLabel">20px</span>
+      <button id="fontUp" aria-label="放大字号">A+</button>
+      <button id="themeBtn">🌙 夜间</button>
+      <button id="copyBtn">复制全文</button>
+    </div>
+
+    <main id="content"></main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var SECTIONS = [
+      { title: '人之初 · 性本善', lines: [
+        '人之初，性本善。性相近，习相远。',
+        '苟不教，性乃迁。教之道，贵以专。'
+      ]},
+      { title: '昔孟母 · 择邻处', lines: [
+        '昔孟母，择邻处。子不学，断机杼。',
+        '窦燕山，有义方。教五子，名俱扬。'
+      ]},
+      { title: '养不教 · 父之过', lines: [
+        '养不教，父之过。教不严，师之惰。',
+        '子不学，非所宜。幼不学，老何为。',
+        '玉不琢，不成器。人不学，不知义。',
+        '为人子，方少时。亲师友，习礼仪。'
+      ]},
+      { title: '香九龄 · 融四岁', lines: [
+        '香九龄，能温席。孝于亲，所当执。',
+        '融四岁，能让梨。弟于长，宜先知。',
+        '首孝悌，次见闻。知某数，识某文。',
+        '一而十，十而百。百而千，千而万。'
+      ]},
+      { title: '三才 · 三光 · 三纲', lines: [
+        '三才者，天地人。三光者，日月星。',
+        '三纲者，君臣义。父子亲，夫妇顺。'
+      ]},
+      { title: '四时 · 四方 · 五行', lines: [
+        '曰春夏，曰秋冬。此四时，运不穷。',
+        '曰南北，曰西东。此四方，应乎中。',
+        '曰水火，木金土。此五行，本乎数。'
+      ]},
+      { title: '干支 · 地理', lines: [
+        '十干者，甲至癸。十二支，子至亥。',
+        '曰黄道，日所躔。曰赤道，当中权。',
+        '赤道下，温暖极。我中华，在东北。',
+        '寒燠均，霜露改。右高原，左大海。',
+        '曰江河，曰淮济。此四渎，水之纪。',
+        '曰岱华，嵩恒衡。此五岳，山之名。',
+        '古九州，今改制。称行省，三十五。'
+      ]},
+      { title: '四民 · 五常', lines: [
+        '曰士农，曰工商。此四民，国之良。',
+        '曰仁义，礼智信。此五常，不容紊。'
+      ]},
+      { title: '草木 · 六谷 · 六畜', lines: [
+        '地所生，有草木。此植物，遍水陆。',
+        '有虫鱼，有鸟兽。此动物，能飞走。',
+        '稻粱菽，麦黍稷。此六谷，人所食。',
+        '马牛羊，鸡犬豕。此六畜，人所饲。'
+      ]},
+      { title: '七情 · 五色 · 八音', lines: [
+        '曰喜怒，曰哀惧。爱恶欲，七情具。',
+        '青赤黄，及黑白。此五色，目所识。',
+        '酸苦甘，及辛咸。此五味，口所含。',
+        '膻焦香，及腥朽。此五臭，鼻所嗅。',
+        '匏土革，木石金。丝与竹，乃八音。',
+        '曰平上，曰去入。此四声，宜调协。'
+      ]},
+      { title: '九族 · 十义 · 五服', lines: [
+        '高曾祖，父而身。身而子，子而孙。',
+        '自子孙，至玄曾。乃九族，人之伦。',
+        '父子恩，夫妇从。兄则友，弟则恭。',
+        '长幼序，友与朋。君则敬，臣则忠。',
+        '此十义，人所同。当师叙，勿违背。',
+        '斩齐衰，大小功。至缌麻，五服终。'
+      ]},
+      { title: '六艺 · 文字', lines: [
+        '礼乐射，御书数。古六艺，今不具。',
+        '惟书学，人共遵。既识字，讲说文。',
+        '有古文，大小篆。隶草继，不可乱。',
+        '若广学，惧其繁。但略说，能知原。'
+      ]},
+      { title: '训蒙 · 四书', lines: [
+        '凡训蒙，须讲究。详训诂，明句读。',
+        '为学者，必有初。小学终，至四书。',
+        '论语者，二十篇。群弟子，记善言。',
+        '孟子者，七篇止。讲道德，说仁义。',
+        '作中庸，子思笔。中不偏，庸不易。',
+        '作大学，乃曾子。自修齐，至平治。'
+      ]},
+      { title: '六经 · 诸子', lines: [
+        '孝经通，四书熟。如六经，始可读。',
+        '诗书易，礼春秋。号六经，当讲求。',
+        '有连山，有归藏。有周易，三易详。',
+        '有典谟，有训诰。有誓命，书之奥。',
+        '我周公，作周礼。著六官，存治体。',
+        '大小戴，注礼记。述圣言，礼乐备。',
+        '曰国风，曰雅颂。号四诗，当讽咏。',
+        '诗既亡，春秋作。寓褒贬，别善恶。',
+        '三传者，有公羊。有左氏，有谷梁。',
+        '经既明，方读子。撮其要，记其事。',
+        '五子者，有荀扬。文中子，及老庄。',
+        '经子通，读诸史。考世系，知终始。'
+      ]},
+      { title: '上古 · 三代', lines: [
+        '自羲农，至黄帝。号三皇，居上世。',
+        '唐有虞，号二帝。相揖逊，称盛世。',
+        '夏有禹，商有汤。周文武，称三王。',
+        '夏传子，家天下。四百载，迁夏社。',
+        '汤伐夏，国号商。六百载，至纣亡。',
+        '周武王，始诛纣。八百载，最长久。'
+      ]},
+      { title: '春秋 · 战国 · 秦', lines: [
+        '周辙东，王纲坠。逞干戈，尚游说。',
+        '始春秋，终战国。五霸强，七雄出。',
+        '嬴秦氏，始兼并。传二世，楚汉争。',
+        '高祖兴，汉业建。至孝平，王莽篡。'
+      ]},
+      { title: '汉 · 三国 · 南北朝', lines: [
+        '光武兴，为东汉。四百年，终于献。',
+        '魏蜀吴，争汉鼎。号三国，迄两晋。',
+        '宋齐继，梁陈承。为南朝，都金陵。',
+        '北元魏，分东西。宇文周，与高齐。'
+      ]},
+      { title: '隋唐 · 五代 · 宋元', lines: [
+        '迨至隋，一土宇。不再传，失统绪。',
+        '唐高祖，起义师。除隋乱，创国基。',
+        '二十传，三百载。梁灭之，国乃改。',
+        '梁唐晋，及汉周。称五代，皆有由。',
+        '炎宋兴，受周禅。十八传，南北混。',
+        '辽与金，帝号纷。迨灭辽，宋犹存。',
+        '至元兴，金绪歇。有宋世，一同灭。',
+        '并中国，兼戎狄。九十年，国祚废。'
+      ]},
+      { title: '明清 · 读史', lines: [
+        '明太祖，久亲师。传建文，方四祀。',
+        '迁北京，永乐嗣。迨崇祯，煤山逝。',
+        '清太祖，膺景命。靖四方，克大定。',
+        '至世祖，乃大同。十二世，清祚终。',
+        '读史者，考实录。通古今，若亲目。',
+        '口而诵，心而惟。朝于斯，夕于斯。'
+      ]},
+      { title: '勤学榜样', lines: [
+        '昔仲尼，师项橐。古圣贤，尚勤学。',
+        '赵中令，读鲁论。彼既仕，学且勤。',
+        '披蒲编，削竹简。彼无书，且知勉。',
+        '头悬梁，锥刺股。彼不教，自勤苦。',
+        '如囊萤，如映雪。家虽贫，学不辍。',
+        '如负薪，如挂角。身虽劳，犹苦卓。',
+        '苏老泉，二十七。始发愤，读书籍。',
+        '彼既老，犹悔迟。尔小生，宜早思。',
+        '若梁灏，八十二。对大廷，魁多士。',
+        '彼既成，众称异。尔小生，宜立志。',
+        '莹八岁，能咏诗。泌七岁，能赋棋。',
+        '彼颖悟，人称奇。尔幼学，当效之。',
+        '蔡文姬，能辨琴。谢道韫，能咏吟。',
+        '彼女子，且聪敏。尔男子，当自警。',
+        '唐刘晏，方七岁。举神童，作正字。',
+        '彼虽幼，身已仕。有为者，亦若是。'
+      ]},
+      { title: '劝学 · 结尾', lines: [
+        '犬守夜，鸡司晨。苟不学，曷为人。',
+        '蚕吐丝，蜂酿蜜。人不学，不如物。',
+        '幼而学，壮而行。上致君，下泽民。',
+        '扬名声，显父母。光于前，裕于后。',
+        '人遗子，金满籯。我教子，惟一经。',
+        '勤有功，戏无益。戒之哉，宜勉力。'
+      ]}
+    ];
+
+    var fontSize = 20;
+    var content = document.getElementById('content');
+    var fontLabel = document.getElementById('fontLabel');
+    var toast = document.getElementById('toast');
+    var toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
+    }
+
+    function render() {
+      content.innerHTML = '';
+      SECTIONS.forEach(function (sec) {
+        var box = document.createElement('section');
+        box.className = 'section';
+        var h = document.createElement('h2');
+        h.textContent = sec.title;
+        box.appendChild(h);
+        sec.lines.forEach(function (line) {
+          var p = document.createElement('p');
+          p.className = 'line';
+          p.textContent = line;
+          box.appendChild(p);
+        });
+        content.appendChild(box);
+      });
+      document.documentElement.style.setProperty('--fs', fontSize + 'px');
+      fontLabel.textContent = fontSize + 'px';
+    }
+
+    function setFont(n) {
+      fontSize = Math.max(16, Math.min(32, n));
+      document.documentElement.style.setProperty('--fs', fontSize + 'px');
+      fontLabel.textContent = fontSize + 'px';
+    }
+
+    document.getElementById('fontDown').addEventListener('click', function () { setFont(fontSize - 2); });
+    document.getElementById('fontUp').addEventListener('click', function () { setFont(fontSize + 2); });
+
+    document.getElementById('themeBtn').addEventListener('click', function () {
+      var dark = document.body.classList.toggle('dark');
+      this.textContent = dark ? '☀️ 日间' : '🌙 夜间';
+      try { localStorage.setItem('sanzijing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      var text = SECTIONS.map(function (s) {
+        return s.title + '\n' + s.lines.join('\n');
+      }).join('\n\n');
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('已复制全文'); }
+        catch (e) { showToast('复制失败，请长按选择文字'); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast('已复制全文'); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+
+    try {
+      if (localStorage.getItem('sanzijing-theme') === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '☀️ 日间';
+      }
+    } catch (e) {}
+
+    render();
+  </script>
+</body>
+</html>
