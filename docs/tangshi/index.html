@@ -8679,7 +8679,9 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
           s.className = "py";
           s.textContent = c;
           const p = py && py[i];
-          if (py && HAN_RE.test(c) && typeof p === "string" && /[a-zA-Zü]/.test(p)) {
+          // 拼音可能以带声调的零声母元音开头（é/è/ā/ō 等，U+00C0–U+024F），
+          // 不能只用 [a-zA-Zü] 判断，否则这些字会被漏掉不注音。
+          if (py && HAN_RE.test(c) && typeof p === "string" && /[a-zA-Z\u00C0-\u024F]/.test(p)) {
             s.setAttribute("data-py", p);
           }
           el.appendChild(s);
