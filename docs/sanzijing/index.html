@@ -91,6 +91,14 @@
       margin: 0 0 6px;
     }
     .line:last-child { margin-bottom: 0; }
+    .line ruby { margin: 0 .02em; }
+    .line rt {
+      font-size: .52em;
+      color: var(--sub);
+      letter-spacing: 0;
+      line-height: 1;
+      user-select: none;
+    }
     .line.speaking {
       background: var(--hl);
       color: var(--accent);
@@ -155,6 +163,7 @@
       <button id="playBtn" aria-label="播放朗读">▶️ 播放</button>
       <button id="stopBtn" aria-label="停止朗读">⏹ 停止</button>
       <button id="rateBtn" aria-label="切换朗读速度">速度 中</button>
+      <button id="pinyinBtn" aria-label="显示或隐藏拼音">🔤 拼音</button>
       <button id="fontDown" aria-label="缩小字号">A−</button>
       <span class="font-label" id="fontLabel">20px</span>
       <button id="fontUp" aria-label="放大字号">A+</button>
@@ -326,7 +335,127 @@
       ]}
     ];
 
+    // 逐字拼音（与 SECTIONS 展开的正文行一一对应，标点为空串）
+var PINYIN_LINES = [
+    ["rén","zhī","chū","","xìng","běn","shàn","","xìng","xiāng","jìn","","xí","xiāng","yuǎn",""],
+    ["gǒu","bù","jiào","","xìng","nǎi","qiān","","jiào","zhī","dào","","guì","yǐ","zhuān",""],
+    ["xī","mèng","mǔ","","zé","lín","chù","","zǐ","bù","xué","","duàn","jī","zhù",""],
+    ["dòu","yān","shān","","yǒu","yì","fāng","","jiào","wǔ","zǐ","","míng","jù","yáng",""],
+    ["yǎng","bù","jiào","","fù","zhī","guò","","jiào","bù","yán","","shī","zhī","duò",""],
+    ["zǐ","bù","xué","","fēi","suǒ","yí","","yòu","bù","xué","","lǎo","hé","wéi",""],
+    ["yù","bù","zhuó","","bù","chéng","qì","","rén","bù","xué","","bù","zhī","yì",""],
+    ["wéi","rén","zǐ","","fāng","shào","shí","","qīn","shī","yǒu","","xí","lǐ","yí",""],
+    ["xiāng","jiǔ","líng","","néng","wēn","xí","","xiào","yú","qīn","","suǒ","dāng","zhí",""],
+    ["róng","sì","suì","","néng","ràng","lí","","dì","yú","zhǎng","","yí","xiān","zhī",""],
+    ["shǒu","xiào","tì","","cì","jiàn","wén","","zhī","mǒu","shù","","shí","mǒu","wén",""],
+    ["yī","ér","shí","","shí","ér","bǎi","","bǎi","ér","qiān","","qiān","ér","wàn",""],
+    ["sān","cái","zhě","","tiān","dì","rén","","sān","guāng","zhě","","rì","yuè","xīng",""],
+    ["sān","gāng","zhě","","jūn","chén","yì","","fù","zǐ","qīn","","fū","fù","shùn",""],
+    ["yuē","chūn","xià","","yuē","qiū","dōng","","cǐ","sì","shí","","yùn","bù","qióng",""],
+    ["yuē","nán","běi","","yuē","xī","dōng","","cǐ","sì","fāng","","yīng","hū","zhōng",""],
+    ["yuē","shuǐ","huǒ","","mù","jīn","tǔ","","cǐ","wǔ","xíng","","běn","hū","shù",""],
+    ["shí","gàn","zhě","","jiǎ","zhì","guǐ","","shí","èr","zhī","","zǐ","zhì","hài",""],
+    ["yuē","huáng","dào","","rì","suǒ","chán","","yuē","chì","dào","","dāng","zhōng","quán",""],
+    ["chì","dào","xià","","wēn","nuǎn","jí","","wǒ","zhōng","huá","","zài","dōng","běi",""],
+    ["hán","yù","jūn","","shuāng","lù","gǎi","","yòu","gāo","yuán","","zuǒ","dà","hǎi",""],
+    ["yuē","jiāng","hé","","yuē","huái","jì","","cǐ","sì","dú","","shuǐ","zhī","jì",""],
+    ["yuē","dài","huà","","sōng","héng","héng","","cǐ","wǔ","yuè","","shān","zhī","míng",""],
+    ["gǔ","jiǔ","zhōu","","jīn","gǎi","zhì","","chēng","háng","shěng","","sān","shí","wǔ",""],
+    ["yuē","shì","nóng","","yuē","gōng","shāng","","cǐ","sì","mín","","guó","zhī","liáng",""],
+    ["yuē","rén","yì","","lǐ","zhì","xìn","","cǐ","wǔ","cháng","","bù","róng","wěn",""],
+    ["dì","suǒ","shēng","","yǒu","cǎo","mù","","cǐ","zhí","wù","","biàn","shuǐ","lù",""],
+    ["yǒu","chóng","yú","","yǒu","niǎo","shòu","","cǐ","dòng","wù","","néng","fēi","zǒu",""],
+    ["dào","liáng","shū","","mài","shǔ","jì","","cǐ","liù","gǔ","","rén","suǒ","shí",""],
+    ["mǎ","niú","yáng","","jī","quǎn","shǐ","","cǐ","liù","chù","","rén","suǒ","sì",""],
+    ["yuē","xǐ","nù","","yuē","āi","jù","","ài","wù","yù","","qī","qíng","jù",""],
+    ["qīng","chì","huáng","","jí","hēi","bái","","cǐ","wǔ","sè","","mù","suǒ","shí",""],
+    ["suān","kǔ","gān","","jí","xīn","xián","","cǐ","wǔ","wèi","","kǒu","suǒ","hán",""],
+    ["shān","jiāo","xiāng","","jí","xīng","xiǔ","","cǐ","wǔ","chòu","","bí","suǒ","xiù",""],
+    ["páo","tǔ","gé","","mù","shí","jīn","","sī","yǔ","zhú","","nǎi","bā","yīn",""],
+    ["yuē","píng","shàng","","yuē","qù","rù","","cǐ","sì","shēng","","yí","tiáo","xié",""],
+    ["gāo","zēng","zǔ","","fù","ér","shēn","","shēn","ér","zǐ","","zǐ","ér","sūn",""],
+    ["zì","zǐ","sūn","","zhì","xuán","zēng","","nǎi","jiǔ","zú","","rén","zhī","lún",""],
+    ["fù","zǐ","ēn","","fū","fù","cóng","","xiōng","zé","yǒu","","dì","zé","gōng",""],
+    ["zhǎng","yòu","xù","","yǒu","yǔ","péng","","jūn","zé","jìng","","chén","zé","zhōng",""],
+    ["cǐ","shí","yì","","rén","suǒ","tóng","","dāng","shī","xù","","wù","wéi","bèi",""],
+    ["zhǎn","qí","shuāi","","dà","xiǎo","gōng","","zhì","sī","má","","wǔ","fú","zhōng",""],
+    ["lǐ","yuè","shè","","yù","shū","shù","","gǔ","liù","yì","","jīn","bù","jù",""],
+    ["wéi","shū","xué","","rén","gòng","zūn","","jì","shí","zì","","jiǎng","shuō","wén",""],
+    ["yǒu","gǔ","wén","","dà","xiǎo","zhuàn","","lì","cǎo","jì","","bù","kě","luàn",""],
+    ["ruò","guǎng","xué","","jù","qí","fán","","dàn","lüè","shuō","","néng","zhī","yuán",""],
+    ["fán","xùn","méng","","xū","jiǎng","jiū","","xiáng","xùn","gǔ","","míng","jù","dòu",""],
+    ["wèi","xué","zhě","","bì","yǒu","chū","","xiǎo","xué","zhōng","","zhì","sì","shū",""],
+    ["lún","yǔ","zhě","","èr","shí","piān","","qún","dì","zǐ","","jì","shàn","yán",""],
+    ["mèng","zǐ","zhě","","qī","piān","zhǐ","","jiǎng","dào","dé","","shuō","rén","yì",""],
+    ["zuò","zhōng","yōng","","zǐ","sī","bǐ","","zhōng","bù","piān","","yōng","bù","yì",""],
+    ["zuò","dà","xué","","nǎi","céng","zǐ","","zì","xiū","qí","","zhì","píng","zhì",""],
+    ["xiào","jīng","tōng","","sì","shū","shú","","rú","liù","jīng","","shǐ","kě","dú",""],
+    ["shī","shū","yì","","lǐ","chūn","qiū","","hào","liù","jīng","","dāng","jiǎng","qiú",""],
+    ["yǒu","lián","shān","","yǒu","guī","cáng","","yǒu","zhōu","yì","","sān","yì","xiáng",""],
+    ["yǒu","diǎn","mó","","yǒu","xùn","gào","","yǒu","shì","mìng","","shū","zhī","ào",""],
+    ["wǒ","zhōu","gōng","","zuò","zhōu","lǐ","","zhù","liù","guān","","cún","zhì","tǐ",""],
+    ["dà","xiǎo","dài","","zhù","lǐ","jì","","shù","shèng","yán","","lǐ","yuè","bèi",""],
+    ["yuē","guó","fēng","","yuē","yǎ","sòng","","hào","sì","shī","","dāng","fěng","yǒng",""],
+    ["shī","jì","wáng","","chūn","qiū","zuò","","yù","bāo","biǎn","","bié","shàn","è",""],
+    ["sān","zhuàn","zhě","","yǒu","gōng","yáng","","yǒu","zuǒ","shì","","yǒu","gǔ","liáng",""],
+    ["jīng","jì","míng","","fāng","dú","zǐ","","cuō","qí","yào","","jì","qí","shì",""],
+    ["wǔ","zǐ","zhě","","yǒu","xún","yáng","","wén","zhōng","zǐ","","jí","lǎo","zhuāng",""],
+    ["jīng","zǐ","tōng","","dú","zhū","shǐ","","kǎo","shì","xì","","zhī","zhōng","shǐ",""],
+    ["zì","xī","nóng","","zhì","huáng","dì","","hào","sān","huáng","","jū","shàng","shì",""],
+    ["táng","yǒu","yú","","hào","èr","dì","","xiāng","yī","xùn","","chēng","shèng","shì",""],
+    ["xià","yǒu","yǔ","","shāng","yǒu","tāng","","zhōu","wén","wǔ","","chēng","sān","wáng",""],
+    ["xià","chuán","zǐ","","jiā","tiān","xià","","sì","bǎi","zài","","qiān","xià","shè",""],
+    ["tāng","fá","xià","","guó","hào","shāng","","liù","bǎi","zài","","zhì","zhòu","wáng",""],
+    ["zhōu","wǔ","wáng","","shǐ","zhū","zhòu","","bā","bǎi","zài","","zuì","cháng","jiǔ",""],
+    ["zhōu","zhé","dōng","","wáng","gāng","zhuì","","chěng","gān","gē","","shàng","yóu","shuì",""],
+    ["shǐ","chūn","qiū","","zhōng","zhàn","guó","","wǔ","bà","qiáng","","qī","xióng","chū",""],
+    ["yíng","qín","shì","","shǐ","jiān","bìng","","chuán","èr","shì","","chǔ","hàn","zhēng",""],
+    ["gāo","zǔ","xīng","","hàn","yè","jiàn","","zhì","xiào","píng","","wáng","mǎng","cuàn",""],
+    ["guāng","wǔ","xīng","","wéi","dōng","hàn","","sì","bǎi","nián","","zhōng","yú","xiàn",""],
+    ["wèi","shǔ","wú","","zhēng","hàn","dǐng","","hào","sān","guó","","qì","liǎng","jìn",""],
+    ["sòng","qí","jì","","liáng","chén","chéng","","wéi","nán","cháo","","dōu","jīn","líng",""],
+    ["běi","yuán","wèi","","fēn","dōng","xī","","yǔ","wén","zhōu","","yǔ","gāo","qí",""],
+    ["dài","zhì","suí","","yī","tǔ","yǔ","","bù","zài","chuán","","shī","tǒng","xù",""],
+    ["táng","gāo","zǔ","","qǐ","yì","shī","","chú","suí","luàn","","chuàng","guó","jī",""],
+    ["èr","shí","chuán","","sān","bǎi","zài","","liáng","miè","zhī","","guó","nǎi","gǎi",""],
+    ["liáng","táng","jìn","","jí","hàn","zhōu","","chēng","wǔ","dài","","jiē","yǒu","yóu",""],
+    ["yán","sòng","xīng","","shòu","zhōu","chán","","shí","bā","chuán","","nán","běi","hùn",""],
+    ["liáo","yǔ","jīn","","dì","hào","fēn","","dài","miè","liáo","","sòng","yóu","cún",""],
+    ["zhì","yuán","xīng","","jīn","xù","xiē","","yǒu","sòng","shì","","yī","tóng","miè",""],
+    ["bìng","zhōng","guó","","jiān","róng","dí","","jiǔ","shí","nián","","guó","zuò","fèi",""],
+    ["míng","tài","zǔ","","jiǔ","qīn","shī","","chuán","jiàn","wén","","fāng","sì","sì",""],
+    ["qiān","běi","jīng","","yǒng","lè","sì","","dài","chóng","zhēn","","méi","shān","shì",""],
+    ["qīng","tài","zǔ","","yīng","jǐng","mìng","","jìng","sì","fāng","","kè","dà","dìng",""],
+    ["zhì","shì","zǔ","","nǎi","dà","tóng","","shí","èr","shì","","qīng","zuò","zhōng",""],
+    ["dú","shǐ","zhě","","kǎo","shí","lù","","tōng","gǔ","jīn","","ruò","qīn","mù",""],
+    ["kǒu","ér","sòng","","xīn","ér","wéi","","zhāo","yú","sī","","xī","yú","sī",""],
+    ["xī","zhòng","ní","","shī","xiàng","tuó","","gǔ","shèng","xián","","shàng","qín","xué",""],
+    ["zhào","zhōng","lìng","","dú","lǔ","lún","","bǐ","jì","shì","","xué","qiě","qín",""],
+    ["pī","pú","biān","","xuē","zhú","jiǎn","","bǐ","wú","shū","","qiě","zhī","miǎn",""],
+    ["tóu","xuán","liáng","","zhuī","cì","gǔ","","bǐ","bù","jiào","","zì","qín","kǔ",""],
+    ["rú","náng","yíng","","rú","yìng","xuě","","jiā","suī","pín","","xué","bù","chuò",""],
+    ["rú","fù","xīn","","rú","guà","jiǎo","","shēn","suī","láo","","yóu","kǔ","zhuó",""],
+    ["sū","lǎo","quán","","èr","shí","qī","","shǐ","fā","fèn","","dú","shū","jí",""],
+    ["bǐ","jì","lǎo","","yóu","huǐ","chí","","ěr","xiǎo","shēng","","yí","zǎo","sī",""],
+    ["ruò","liáng","hào","","bā","shí","èr","","duì","dà","tíng","","kuí","duō","shì",""],
+    ["bǐ","jì","chéng","","zhòng","chēng","yì","","ěr","xiǎo","shēng","","yí","lì","zhì",""],
+    ["yíng","bā","suì","","néng","yǒng","shī","","mì","qī","suì","","néng","fù","qí",""],
+    ["bǐ","yǐng","wù","","rén","chēng","qí","","ěr","yòu","xué","","dāng","xiào","zhī",""],
+    ["cài","wén","jī","","néng","biàn","qín","","xiè","dào","yùn","","néng","yǒng","yín",""],
+    ["bǐ","nǚ","zǐ","","qiě","cōng","mǐn","","ěr","nán","zǐ","","dāng","zì","jǐng",""],
+    ["táng","liú","yàn","","fāng","qī","suì","","jǔ","shén","tóng","","zuò","zhèng","zì",""],
+    ["bǐ","suī","yòu","","shēn","yǐ","shì","","yǒu","wéi","zhě","","yì","ruò","shì",""],
+    ["quǎn","shǒu","yè","","jī","sī","chén","","gǒu","bù","xué","","hé","wéi","rén",""],
+    ["cán","tǔ","sī","","fēng","niàng","mì","","rén","bù","xué","","bù","rú","wù",""],
+    ["yòu","ér","xué","","zhuàng","ér","xíng","","shàng","zhì","jūn","","xià","zé","mín",""],
+    ["yáng","míng","shēng","","xiǎn","fù","mǔ","","guāng","yú","qián","","yù","yú","hòu",""],
+    ["rén","yí","zǐ","","jīn","mǎn","yíng","","wǒ","jiào","zǐ","","wéi","yī","jīng",""],
+    ["qín","yǒu","gōng","","xì","wú","yì","","jiè","zhī","zāi","","yí","miǎn","lì",""]
+  ];
+
     var fontSize = 20;
+    var showPinyin = true;
+    try { showPinyin = localStorage.getItem('sanzijing-pinyin') !== 'off'; } catch (e) {}
     var content = document.getElementById('content');
     var fontLabel = document.getElementById('fontLabel');
     var toast = document.getElementById('toast');
@@ -353,8 +482,21 @@
         sec.lines.forEach(function (line) {
           var p = document.createElement('p');
           p.className = 'line';
-          p.textContent = line;
           p.setAttribute('data-idx', String(lineEls.length));
+          var py = PINYIN_LINES[lineEls.length] || [];
+          for (var ci = 0; ci < line.length; ci++) {
+            var ch = line.charAt(ci);
+            if (showPinyin && py[ci]) {
+              var ruby = document.createElement('ruby');
+              ruby.appendChild(document.createTextNode(ch));
+              var rt = document.createElement('rt');
+              rt.textContent = py[ci];
+              ruby.appendChild(rt);
+              p.appendChild(ruby);
+            } else {
+              p.appendChild(document.createTextNode(ch));
+            }
+          }
           lineEls.push(p);
           box.appendChild(p);
         });
@@ -521,6 +663,20 @@
       rateIdx = (rateIdx + 1) % rates.length;
       rateBtn.textContent = '速度 ' + rateLabels[rateIdx];
       showToast('朗读速度：' + rateLabels[rateIdx] + '（下一段生效）');
+    });
+
+    var pinyinBtn = document.getElementById('pinyinBtn');
+    function refreshPinyinBtn() {
+      pinyinBtn.textContent = showPinyin ? '🔤 拼音' : '🔡 拼音';
+      pinyinBtn.setAttribute('aria-pressed', showPinyin ? 'true' : 'false');
+    }
+    refreshPinyinBtn();
+    pinyinBtn.addEventListener('click', function () {
+      showPinyin = !showPinyin;
+      try { localStorage.setItem('sanzijing-pinyin', showPinyin ? 'on' : 'off'); } catch (e) {}
+      refreshPinyinBtn();
+      render();
+      showToast(showPinyin ? '已显示拼音' : '已隐藏拼音');
     });
 
     window.addEventListener('beforeunload', function () {
