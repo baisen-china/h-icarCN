@@ -3,8 +3,8 @@
  * 源码 pages/index/index.vue 里的打赏代码也已删除，下次 HBuilderX 正式发行 H5 后会彻底消失。
  *
  * 作用：在 H5 首页底部工具拾遗区按「少儿学习 / 信息查询 / 工具 / 游戏」四类
- *       分组展示全部 13 个入口（每行三个）：
- *   少儿学习：少儿学诗词 / 幼儿加减法练习 / 读书角 / 汉字笔顺学习 / 3D 世界地球仪 / 3D 太阳系 / 三字经全篇
+ *       分组展示全部 15 个入口（每行三个）：
+ *   少儿学习：少儿学诗词 / 幼儿加减法练习 / 读书角 / 汉字笔顺学习 / 3D 世界地球仪 / 3D 太阳系 / 三字经全篇 / 百家姓 / 天干地支甲子
  *   信息查询：全国车牌号查询表 / 全国县级行政区查询 / 中华万年历 / 二十四节气
  *   工具：进销存系统
  *   游戏：码头枪战 / 雷霆空战
@@ -31,7 +31,9 @@
         { icon: '✍️', title: '汉字笔顺学习', sub: '任意汉字 · 笔画动画', href: '/bishun/' },
         { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
         { icon: '☀️', title: '3D 太阳系', sub: '太阳系模拟 · 行星轨道', href: '/sun/' },
-        { icon: '📜', title: '三字经全篇', sub: '传统蒙学 · 全文分段', href: '/sanzijing/' }
+        { icon: '📜', title: '三字经全篇', sub: '传统蒙学 · 全文分段', href: '/sanzijing/' },
+        { icon: '👨‍👩‍👧‍👦', title: '百家姓', sub: '504 姓 · 拼音 · 朗读 · 搜索', href: '/baijiaxing/' },
+        { icon: '🗓️', title: '天干地支甲子', sub: '干支 · 六十甲子 · 十二生肖', href: '/ganzhi/' }
       ]
     },
     {
@@ -57,6 +59,7 @@
       key: 'game',
       icon: '🎮',
       title: '游戏',
+      note: '作者游戏很菜，所以下列游戏都有不死模式。',
       tools: [
         { icon: '🎮', title: '码头枪战', sub: '网页小游戏', href: '/game/' },
         { icon: '⚡', title: '雷霆空战', sub: '雷电3 · 网页小游戏', href: '/leidian/' }
@@ -71,9 +74,10 @@
     '.fl-groups{margin:2px 0 0}',
     '.fl-group{margin:0 0 16px}',
     '.fl-group:last-child{margin-bottom:0}',
-    '.fl-group-title{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#94a3b8;margin:0 2px 8px;line-height:1.3}',
+    '.fl-group-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;font-weight:600;color:#94a3b8;margin:0 2px 8px;line-height:1.3}',
     '.fl-group-title .fl-group-ico{font-size:13px;flex:none;line-height:1}',
-    '.fl-group-title .fl-group-count{margin-left:auto;font-size:10px;font-weight:400;color:#cbd5e1}',
+    '.fl-group-title .fl-group-note{font-size:10px;font-weight:400;color:#94a3b8;line-height:1.35}',
+    '.fl-group-title .fl-group-count{margin-left:auto;font-size:10px;font-weight:400;color:#cbd5e1;white-space:nowrap}',
     '.fl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
     '.fl-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 5px;background:#fff;border-radius:12px;cursor:pointer;text-align:center;min-width:0}',
     '.fl-card:active{background:#f1f5f9}',
@@ -84,6 +88,7 @@
     '  .fl-group-title{font-size:14px}',
     '  .fl-group-title .fl-group-ico{font-size:15px}',
     '  .fl-group-title .fl-group-count{font-size:11px}',
+    '  .fl-group-title .fl-group-note{font-size:11px}',
     '  .fl-icon{font-size:30px}',
     '  .fl-title{font-size:15px}',
     '  .fl-sub{font-size:12px}',
@@ -150,6 +155,12 @@
       ico.textContent = g.icon;
       var name = document.createElement('span');
       name.textContent = g.title;
+      if (g.note) {
+        var note = document.createElement('span');
+        note.className = 'fl-group-note';
+        note.textContent = g.note;
+        head.appendChild(note);
+      }
       var cnt = document.createElement('span');
       cnt.className = 'fl-group-count';
       cnt.textContent = g.tools.length + ' 个';
