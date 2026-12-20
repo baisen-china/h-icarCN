@@ -155,16 +155,17 @@
       ico.textContent = g.icon;
       var name = document.createElement('span');
       name.textContent = g.title;
+      var cnt = document.createElement('span');
+      cnt.className = 'fl-group-count';
+      cnt.textContent = g.tools.length + ' 个';
+      head.appendChild(ico); head.appendChild(name);
       if (g.note) {
         var note = document.createElement('span');
         note.className = 'fl-group-note';
         note.textContent = g.note;
         head.appendChild(note);
       }
-      var cnt = document.createElement('span');
-      cnt.className = 'fl-group-count';
-      cnt.textContent = g.tools.length + ' 个';
-      head.appendChild(ico); head.appendChild(name); head.appendChild(cnt);
+      head.appendChild(cnt);
 
       var grid = document.createElement('div');
       grid.className = 'fl-grid';
