@@ -81,9 +81,8 @@
         /* 操作提示：底部居中，不拦截触摸，不遮挡拖拽准星 */
         #view-tip {
             position: fixed;
-            left: 50%;
+            left: 14px;
             bottom: 14px;
-            transform: translateX(-50%);
             z-index: 999;
             max-width: calc(100vw - 24px);
             padding: 6px 12px;
@@ -105,7 +104,7 @@
             #view-tip .tip-touch { display: inline; }
         }
         @media (max-width: 480px) {
-            #view-tip { bottom: 10px; padding: 5px 10px; font-size: 11px; }
+            #view-tip { left: 10px; bottom: 10px; padding: 5px 10px; font-size: 11px; }
         }
     </style>
 </head>
