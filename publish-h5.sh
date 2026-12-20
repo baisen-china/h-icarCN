@@ -22,7 +22,7 @@ fi
 mkdir -p "$DST"
 
 # 清理旧的 H5 资源（保留 admin、earth、plates、game、calendar、solar、jxc、leidian、tangshi、math、books、download、CNAME、.nojekyll），避免残留过期哈希文件
-find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'areas' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'sanzijing' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
+find "$DST" -mindepth 1 -maxdepth 1 ! -name 'admin' ! -name 'earth' ! -name 'plates' ! -name 'areas' ! -name 'game' ! -name 'calendar' ! -name 'solar' ! -name 'jxc' ! -name 'leidian' ! -name 'tangshi' ! -name 'sanzijing' ! -name 'bishun' ! -name 'math' ! -name 'books' ! -name 'download' ! -name 'CNAME' ! -name '.nojekyll' -exec rm -rf {} + 2>/dev/null || true
 
 echo "正在复制 $SRC → $DST ..."
 cp -r "$SRC"/. "$DST"/
@@ -83,6 +83,12 @@ echo "正在复制三字经全篇 → $DST/sanzijing ..."
 mkdir -p "$DST/sanzijing"
 rm -rf "$DST/sanzijing"/*
 cp -r deploy/sanzijing/. "$DST/sanzijing"/
+
+echo "正在复制汉字笔顺 → $DST/bishun ..."
+mkdir -p "$DST/bishun"
+# 只覆盖页面脚本，保留 docs/bishun/data（30MB 字库）与 node_modules
+cp -f deploy/bishun/index.html "$DST/bishun/index.html"
+cp -f deploy/bishun/hanzi-pinyin.js "$DST/bishun/hanzi-pinyin.js"
 
 echo "正在复制幼儿加减法练习 → $DST/math ..."
 mkdir -p "$DST/math"
