@@ -62,6 +62,15 @@
       width: 200px;
       height: 200px;
     }
+    .char-pinyin {
+      min-height: 30px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 600;
+      color: #4a90d9;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
     .controls {
       display: flex;
       gap: 10px;
@@ -130,6 +139,7 @@
     </div>
 
     <div class="character-area">
+      <div class="char-pinyin" id="charPinyin"></div>
       <div id="writer" class="writer-container"></div>
       <div class="controls">
         <button class="primary" onclick="showAnimation()">▶ 播放动画</button>
@@ -144,6 +154,7 @@
   </div>
 
   <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
+  <script src="./hanzi-pinyin.js"></script>
   <!-- 本地字库缓存：IndexedDB 逐字持久化。首次后台下载，以后本地直读、零网络 -->
   <script>
   (function () {
@@ -314,7 +325,19 @@
       });
 
       currentChar = char;
+      // 显示当前汉字拼音（多字输入取第一个汉字）
+      updatePinyin(char);
       updateInfo();
+    }
+
+    function updatePinyin(char) {
+      var box = document.getElementById('charPinyin');
+      if (!box) return;
+      var first = Array.from(char || '').find(function (c) {
+        return /[\u3400-\u9fff\uF900-\uFAFF]/.test(c);
+      });
+      if (!first) { box.textContent = ''; return; }
+      box.textContent = (window.HANZI_PINYIN && window.HANZI_PINYIN[first]) || '';
     }
 
     function renderCharacter() {
