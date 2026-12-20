@@ -58,19 +58,46 @@
       align-items: center;
       gap: 16px;
     }
-    .writer-container {
-      width: 200px;
-      height: 200px;
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 14px;
+      width: 100%;
+      justify-items: center;
     }
-    .char-pinyin {
-      min-height: 30px;
-      text-align: center;
-      font-size: 26px;
+    .char-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 12px 8px;
+      width: 120px;
+    }
+    .char-cell .pinyin {
+      font-size: 22px;
       font-weight: 600;
       color: #4a90d9;
-      letter-spacing: 2px;
       line-height: 1.2;
+      min-height: 26px;
     }
+    .char-cell .writer-container {
+      width: 100px;
+      height: 100px;
+    }
+    .char-cell .cell-ctrl {
+      display: flex;
+      gap: 6px;
+    }
+    .char-cell .cell-ctrl button {
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #eef4fb;
+      color: #4a90d9;
+    }
+    .char-cell .cell-ctrl button:hover { background: #dce9f7; }
     .controls {
       display: flex;
       gap: 10px;
@@ -120,35 +147,34 @@
 </head>
 <body>
   <h1>🀄 汉字笔画顺序演示</h1>
-  <p class="subtitle">基于 hanzi-writer · 输入任意汉字查看笔画动画</p>
+  <p class="subtitle">基于 hanzi-writer · 输入汉字实时显示拼音与笔画动画，可一次输入多个字</p>
 
   <div class="card">
     <div class="input-row">
-      <input type="text" id="charInput" placeholder="输入汉字，如：中、爱、笔" maxlength="4" />
-      <button onclick="renderCharacter()">显示</button>
+      <input type="text" id="charInput" placeholder="输入汉字，如：中华 人民 共和国（边输入边显示）" maxlength="30" />
+      <button onclick="clearInput()">清空</button>
     </div>
 
     <div class="preset-row">
-      <button class="preset-btn" onclick="renderChar('中')">中</button>
-      <button class="preset-btn" onclick="renderChar('华')">华</button>
-      <button class="preset-btn" onclick="renderChar('人')">人</button>
-      <button class="preset-btn" onclick="renderChar('民')">民</button>
-      <button class="preset-btn" onclick="renderChar('共')">共</button>
-      <button class="preset-btn" onclick="renderChar('和')">和</button>
-      <button class="preset-btn" onclick="renderChar('国')">国</button>
+      <button class="preset-btn" onclick="appendChar('中')">中</button>
+      <button class="preset-btn" onclick="appendChar('华')">华</button>
+      <button class="preset-btn" onclick="appendChar('人')">人</button>
+      <button class="preset-btn" onclick="appendChar('民')">民</button>
+      <button class="preset-btn" onclick="appendChar('共')">共</button>
+      <button class="preset-btn" onclick="appendChar('和')">和</button>
+      <button class="preset-btn" onclick="appendChar('国')">国</button>
+    </div>
+
+    <div class="controls" style="margin-bottom: 16px;">
+      <button class="primary" onclick="playAll()">▶ 播放全部</button>
+      <button onclick="speakAll()">🔊 朗读全部</button>
+      <button onclick="hideAll()">隐藏笔画</button>
+      <button onclick="showAll()">显示全部</button>
+      <button onclick="resetAll()">重置</button>
     </div>
 
     <div class="character-area">
-      <div class="char-pinyin" id="charPinyin"></div>
-      <div id="writer" class="writer-container"></div>
-      <div class="controls">
-        <button class="primary" onclick="showAnimation()">▶ 播放动画</button>
-        <button onclick="startQuiz()">✍ 开始练习</button>
-        <button onclick="speakChar(currentChar)">🔊 发音</button>
-        <button onclick="hideAll()">隐藏笔画</button>
-        <button onclick="showAll()">显示全部</button>
-        <button onclick="resetWriter()">重置</button>
-      </div>
+      <div class="char-grid" id="charGrid"></div>
       <div class="stroke-info" id="strokeInfo"></div>
     </div>
   </div>
@@ -274,133 +300,170 @@
   })();
   </script>
   <script>
-    let writer = null;
-    let currentChar = '';
+    var writers = [];        // 每个字一个 HanziWriter 实例
+    var currentChars = [];   // 当前显示的字序列
+    var inputTimer = null;
+    var MAX_CHARS = 12;      // 最多同屏 12 字，避免性能问题
 
     // 🔊 发音功能 - 使用 Web Speech API
     function speakChar(char) {
       if (!char) return;
-      window.speechSynthesis.cancel(); // 取消之前的发音
+      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(char);
       utterance.lang = 'zh-CN';
-      utterance.rate = 0.8; // 稍慢，便于听清
+      utterance.rate = 0.8;
       utterance.pitch = 1;
       window.speechSynthesis.speak(utterance);
     }
 
-    function renderChar(char) {
-      const el = document.getElementById('writer');
-      // 字库尚未就绪：首次下载时给出明确进度提示，就绪后自动重渲染
+    // 提取输入中的汉字（去重、限长）
+    function extractChars(text) {
+      var seen = {}, out = [];
+      Array.from(text || '').forEach(function (c) {
+        if (/[\u3400-\u9fff\uF900-\uFAFF]/.test(c) && !seen[c]) {
+          seen[c] = 1;
+          if (out.length < MAX_CHARS) out.push(c);
+        }
+      });
+      return out;
+    }
+
+    function pinyinOf(ch) {
+      return (window.HANZI_PINYIN && window.HANZI_PINYIN[ch]) || '';
+    }
+
+    // 渲染多个字：每个字生成一张卡片（拼音 + 田字格 + 单字控制）
+    function renderChars(text) {
+      var grid = document.getElementById('charGrid');
+      var chars = extractChars(text);
+      writers = [];
+      currentChars = chars;
+
+      if (!chars.length) {
+        grid.innerHTML = '<div class="stroke-info">请输入汉字</div>';
+        return;
+      }
+
+      // 字库尚未就绪：提示并等待，就绪后自动重渲染
       if (!window.HANZI_READY) {
-        el.textContent = (window.HANZI_CACHE === 'downloading')
-          ? '字库首次准备中，后台下载字库…（完成后自动显示，以后免下载）'
-          : '字库加载中…';
+        grid.innerHTML = '<div class="stroke-info">' +
+          (window.HANZI_CACHE === 'downloading'
+            ? '字库首次准备中，后台下载字库…（完成后自动显示，以后免下载）'
+            : '字库加载中…') + '</div>';
         var wait = setInterval(function () {
-          if (window.HANZI_READY) { clearInterval(wait); renderChar(char); }
+          if (window.HANZI_READY) { clearInterval(wait); renderChars(text); }
         }, 150);
         return;
       }
-      el.innerHTML = '';
 
-      writer = HanziWriter.create(el, char, {
-        width: 200,
-        height: 200,
-        showOutline: true,
-        padding: 10,
-        strokeAnimationSpeed: 1,
-        delayBetweenStrokes: 200,
-        radicalColor: '#e74c3c',
-        strokeColor: '#333',
-        outlineColor: '#ddd',
-        quizStartStrokeNum: 0,
-        // 离线优先：按字从 IndexedDB 本地缓存读取，零网络
-        charDataLoader: function (ch, onComplete) {
-          window.hanziLocalGet(ch).then(function (data) {
-            if (data) { onComplete(data); return; }
-            // 内存兜底（IndexedDB 不可用时的退化模式）
-            if (window.HANZI_DATA && window.HANZI_DATA[ch]) { onComplete(window.HANZI_DATA[ch]); return; }
-            onComplete(null);   // 该字未收录
-          });
-        }
+      grid.innerHTML = '';
+      chars.forEach(function (ch, idx) {
+        var cell = document.createElement('div');
+        cell.className = 'char-cell';
+
+        var py = document.createElement('div');
+        py.className = 'pinyin';
+        py.textContent = pinyinOf(ch);
+        cell.appendChild(py);
+
+        var el = document.createElement('div');
+        el.className = 'writer-container';
+        cell.appendChild(el);
+
+        var ctrl = document.createElement('div');
+        ctrl.className = 'cell-ctrl';
+        var bPlay = document.createElement('button');
+        bPlay.textContent = '▶';
+        bPlay.title = '播放这个字的笔顺';
+        bPlay.onclick = (function (i) { return function () { playOne(i); }; })(idx);
+        var bSpeak = document.createElement('button');
+        bSpeak.textContent = '🔊';
+        bSpeak.title = '朗读这个字';
+        bSpeak.onclick = (function (c) { return function () { speakChar(c); }; })(ch);
+        ctrl.appendChild(bPlay);
+        ctrl.appendChild(bSpeak);
+        cell.appendChild(ctrl);
+
+        grid.appendChild(cell);
+
+        var w = HanziWriter.create(el, ch, {
+          width: 100,
+          height: 100,
+          showOutline: true,
+          padding: 8,
+          strokeAnimationSpeed: 1,
+          delayBetweenStrokes: 180,
+          radicalColor: '#e74c3c',
+          strokeColor: '#333',
+          outlineColor: '#ddd',
+          quizStartStrokeNum: 0,
+          charDataLoader: function (c, onComplete) {
+            window.hanziLocalGet(c).then(function (data) {
+              if (data) { onComplete(data); return; }
+              if (window.HANZI_DATA && window.HANZI_DATA[c]) { onComplete(window.HANZI_DATA[c]); return; }
+              onComplete(null);   // 该字未收录
+            });
+          }
+        });
+        writers.push({ writer: w, char: ch, cell: cell });
       });
-
-      currentChar = char;
-      // 显示当前汉字拼音（多字输入取第一个汉字）
-      updatePinyin(char);
       updateInfo();
     }
 
-    function updatePinyin(char) {
-      var box = document.getElementById('charPinyin');
-      if (!box) return;
-      var first = Array.from(char || '').find(function (c) {
-        return /[\u3400-\u9fff\uF900-\uFAFF]/.test(c);
-      });
-      if (!first) { box.textContent = ''; return; }
-      box.textContent = (window.HANZI_PINYIN && window.HANZI_PINYIN[first]) || '';
+    function playOne(idx) {
+      var it = writers[idx];
+      if (it && it.writer) it.writer.animateCharacter();
     }
 
-    function renderCharacter() {
-      const val = document.getElementById('charInput').value.trim();
-      if (val) renderChar(val);
-    }
-
-    function showAnimation() {
-      if (!writer) return;
-      writer.animateCharacter();
-      updateInfo();
-    }
-
-    function startQuiz() {
-      if (!writer) return;
-      writer.quiz({
-        showHintAfterTaps: 3,
-        highlightColor: '#2ecc71',
-        onCorrectStroke: function(info) {
-          document.getElementById('strokeInfo').textContent =
-            `✓ 第 ${info.strokeNum + 1} 画正确！`;
-        },
-        onIncorrectStroke: function(info) {
-          document.getElementById('strokeInfo').textContent =
-            `✗ 第 ${info.strokeNum + 1} 画有误，请重试`;
-        },
-        onComplete: function(summary) {
-          document.getElementById('strokeInfo').textContent =
-            `🎉 完成！错误 ${summary.totalMistakes} 次`;
-        }
+    function playAll() {
+      if (!writers.length) return;
+      writers.forEach(function (it, i) {
+        if (!it.writer) return;
+        setTimeout(function () { it.writer.animateCharacter(); }, i * 900);
       });
     }
 
-    function hideAll() {
-      if (!writer) return;
-      writer.hideCharacter();
+    function speakAll() {
+      if (!currentChars.length) return;
+      var txt = currentChars.join('');
+      speakChar(txt);
     }
 
-    function showAll() {
-      if (!writer) return;
-      writer.showCharacter();
-    }
-
-    function resetWriter() {
-      if (!writer) return;
-      writer.reset();
+    function hideAll() { writers.forEach(function (it) { if (it.writer) it.writer.hideCharacter(); }); }
+    function showAll() { writers.forEach(function (it) { if (it.writer) it.writer.showCharacter(); }); }
+    function resetAll() {
+      writers.forEach(function (it) { if (it.writer) it.writer.reset(); });
       document.getElementById('strokeInfo').textContent = '';
     }
 
     function updateInfo() {
-      if (!writer) return;
-      const strokes = writer._character.strokes;
       document.getElementById('strokeInfo').textContent =
-        `「${document.getElementById('charInput').value || document.querySelector('.preset-btn:hover')?.textContent || '中'}」共 ${strokes.length} 画`;
+        currentChars.length ? '共 ' + currentChars.length + ' 个字' : '';
     }
 
-    // 回车触发
-    document.getElementById('charInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') renderCharacter();
+    // 输入即渲染（防抖 250ms），无需点按钮或回车
+    document.getElementById('charInput').addEventListener('input', function (e) {
+      clearTimeout(inputTimer);
+      var val = e.target.value;
+      inputTimer = setTimeout(function () { renderChars(val); }, 250);
     });
 
+    function clearInput() {
+      clearTimeout(inputTimer);
+      document.getElementById('charInput').value = '';
+      renderChars('');
+    }
+
+    function appendChar(ch) {
+      var input = document.getElementById('charInput');
+      input.value = (input.value + ch).slice(0, MAX_CHARS * 2);
+      clearTimeout(inputTimer);
+      renderChars(input.value);
+    }
+
     // 默认展示"中"字
-    renderChar('中');
+    document.getElementById('charInput').value = '中';
+    renderChars('中');
   </script>
 </body>
 </html>
