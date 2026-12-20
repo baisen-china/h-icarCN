@@ -120,7 +120,9 @@
     if (prev) prev.classList.remove('speaking');
     el.classList.add('speaking');
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    var u = new SpeechSynthesisUtterance(el.textContent.replace(/\s+/g, ''));
+    var idx = parseInt(el.getAttribute('data-idx'), 10);
+    var text = (LINES[idx] || '').replace(/\s+/g, '');
+    var u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN';
     u.rate = rate;
     u.onend = function(){ speakIdx++; setTimeout(speakLine, 120); };
