@@ -452,8 +452,19 @@
     function hideAll() { writers.forEach(function (it) { if (it.writer) it.writer.hideCharacter(); }); }
     function showAll() { writers.forEach(function (it) { if (it.writer) it.writer.showCharacter(); }); }
     function resetAll() {
-      writers.forEach(function (it) { if (it.writer) it.writer.reset(); });
-      document.getElementById('strokeInfo').textContent = '';
+      // 本地 hanzi-writer 版本没有 reset()，直接调用会抛错导致按钮失效。
+      // 用 hideCharacter() 把笔画恢复到初始的轮廓状态；新版本若提供 reset() 则优先使用。
+      writers.forEach(function (it) {
+        if (!it.writer) return;
+        try {
+          if (typeof it.writer.reset === 'function') it.writer.reset();
+          else if (typeof it.writer.hideCharacter === 'function') it.writer.hideCharacter();
+        } catch (e) {}
+      });
+      var info = document.getElementById('strokeInfo');
+      info.textContent = '已重置笔顺';
+      clearTimeout(resetAll.timer);
+      resetAll.timer = setTimeout(updateInfo, 1200);
     }
 
     function updateInfo() {
