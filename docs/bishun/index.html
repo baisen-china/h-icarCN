@@ -98,6 +98,11 @@
       color: #4a90d9;
     }
     .char-cell .cell-ctrl button:hover { background: #dce9f7; }
+    .char-cell .stroke-count {
+      font-size: 13px;
+      color: #888;
+      min-height: 18px;
+    }
     .controls {
       display: flex;
       gap: 10px;
@@ -385,8 +390,21 @@
         ctrl.appendChild(bSpeak);
         cell.appendChild(ctrl);
 
+        var countEl = document.createElement('div');
+        countEl.className = 'stroke-count';
+        countEl.textContent = '…画';
+        cell.appendChild(countEl);
+
         grid.appendChild(cell);
 
+        // 从字库数据读取真实笔画数并填入卡片
+        function setStrokeCount(data) {
+          if (data && Array.isArray(data.strokes)) {
+            countEl.textContent = data.strokes.length + ' 画';
+          } else {
+            countEl.textContent = '未收录';
+          }
+        }
         var w = HanziWriter.create(el, ch, {
           width: 100,
           height: 100,
@@ -399,10 +417,11 @@
           outlineColor: '#ddd',
           quizStartStrokeNum: 0,
           charDataLoader: function (c, onComplete) {
+            function deliver(data) { setStrokeCount(data); onComplete(data); }
             window.hanziLocalGet(c).then(function (data) {
-              if (data) { onComplete(data); return; }
-              if (window.HANZI_DATA && window.HANZI_DATA[c]) { onComplete(window.HANZI_DATA[c]); return; }
-              onComplete(null);   // 该字未收录
+              if (data) { deliver(data); return; }
+              if (window.HANZI_DATA && window.HANZI_DATA[c]) { deliver(window.HANZI_DATA[c]); return; }
+              deliver(null);   // 该字未收录
             });
           }
         });
