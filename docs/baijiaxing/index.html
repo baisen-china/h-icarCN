@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百家姓 · 工具拾遗</title>
+<style>
+  :root{--bg:#f6f1e7;--card:#fffdf8;--ink:#3b3024;--sub:#8b7a63;--accent:#a9762f;--line:#e8dcc4;--shadow:0 2px 14px rgba(90,66,30,.08);--hl:rgba(169,118,47,.16);--fs:20px}
+  body.dark{--bg:#171613;--card:#24221d;--ink:#e8dcc4;--sub:#a99a80;--accent:#d8a75c;--line:#3a362e;--shadow:0 2px 14px rgba(0,0,0,.35);--hl:rgba(216,167,92,.22)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',serif;padding:24px 16px 60px;transition:background .2s,color .2s}
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin:16px 0 20px}
+  h1{font-size:26px;margin:0 0 8px;letter-spacing:.06em}
+  .subtitle{color:var(--sub);font-size:13px;margin:0;line-height:1.6}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+  .toolbar button,.toolbar select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+  .toolbar button:active{transform:scale(.96)}
+  .toolbar button#playBtn{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .toolbar button:disabled{opacity:.45;cursor:not-allowed}
+  .search-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+  .search-row input{flex:1;max-width:420px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;outline:none;box-shadow:var(--shadow)}
+  .search-row input:focus{border-color:var(--accent)}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .section h2{font-size:14px;color:var(--accent);margin:0 0 12px;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .line{font-size:var(--fs);line-height:1.9;letter-spacing:.08em;margin:0 0 6px;transition:background .2s}
+  .line:last-child{margin-bottom:0}
+  .line ruby{margin:0 .02em;white-space:nowrap}
+  .line rt{font-size:.52em;color:var(--sub);letter-spacing:0;line-height:1;user-select:none}
+  body.no-pinyin .line rt{display:none}
+  .line.speaking{background:var(--hl);color:var(--accent);border-radius:8px;padding:0 8px;margin-left:-8px;margin-right:-8px}
+  .line.found{background:var(--hl);border-radius:8px;padding:0 8px;margin-left:-8px;margin-right:-8px}
+  .back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;box-shadow:var(--shadow);border:1px solid var(--line);line-height:1}
+  .back-home:active{transform:scale(.95)}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100000}
+  .toast.show{opacity:1}
+  @media(max-width:600px){body{padding:18px 12px 50px}h1{font-size:22px}.section{padding:16px 14px}.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px}.toolbar button,.toolbar select{padding:7px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
+<div class="wrap">
+  <header>
+    <h1>👨‍👩‍👧‍👦 百家姓</h1>
+    <p class="subtitle">北宋蒙学经典 · 全文 568 字 · 单姓 444 个、复姓 60 个 · 可朗读、可拼音、可搜索姓氏</p>
+  </header>
+  <div class="toolbar">
+    <button id="playBtn">▶️ 播放</button>
+    <button id="stopBtn">⏹ 停止</button>
+    <button id="rateBtn">速度 中</button>
+    <button id="pinyinBtn">🔤 拼音</button>
+    <button id="fontDown">A−</button>
+    <button id="fontUp">A+</button>
+    <button id="themeBtn">🌙 夜间</button>
+    <button id="copyBtn">复制全文</button>
+  </div>
+  <div class="search-row">
+    <input id="searchInput" type="search" placeholder="输入姓氏定位，如：赵、司马、欧阳" autocomplete="off">
+  </div>
+  <main id="content"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="./data.js"></script>
+<script>
+(function(){
+  'use strict';
+  var LINES = window.BAIJIA_LINES || [];
+  var PY = window.BAIJIA_PY || [];
+  var content = document.getElementById('content');
+  var toast = document.getElementById('toast');
+  var playing = false, rate = 0.9, rateIdx = 1, speakIdx = 0;
+  var rates = [0.6, 0.9, 1.2];
+  var rateNames = ['慢', '中', '快'];
+  var sections = [
+    { title: '单姓 · 赵钱孙李', from: 0, to: 50 },
+    { title: '复姓 · 万俟司马', from: 51, to: 69 },
+    { title: '结尾 · 百家姓终', from: 70, to: 70 }
+  ];
+
+  function toastMsg(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastMsg.timer);
+    toastMsg.timer = setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+  }
+
+  function render(){
+    var html = '';
+    sections.forEach(function(sec){
+      html += '<section class="section"><h2>' + sec.title + '</h2>';
+      for (var i = sec.from; i <= sec.to && i < LINES.length; i++){
+        var chars = LINES[i].replace(/ /g, '');
+        var pys = PY[i] || [];
+        var ruby = '';
+        for (var j = 0; j < chars.length; j++){
+          ruby += '<ruby>' + chars[j] + '<rt>' + (pys[j] || '') + '</rt></ruby>';
+        }
+        html += '<p class="line" data-idx="' + i + '">' + ruby + '</p>';
+      }
+      html += '</section>';
+    });
+    content.innerHTML = html;
+  }
+
+  function clearSpeak(){
+    playing = false;
+    speakIdx = 0;
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    var els = document.querySelectorAll('.line.speaking');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('speaking');
+    document.getElementById('playBtn').textContent = '▶️ 播放';
+  }
+
+  function speakLine(){
+    if (!playing) return;
+    var lines = document.querySelectorAll('.line');
+    if (speakIdx >= lines.length){ clearSpeak(); return; }
+    var el = lines[speakIdx];
+    var prev = document.querySelector('.line.speaking');
+    if (prev) prev.classList.remove('speaking');
+    el.classList.add('speaking');
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    var u = new SpeechSynthesisUtterance(el.textContent.replace(/\s+/g, ''));
+    u.lang = 'zh-CN';
+    u.rate = rate;
+    u.onend = function(){ speakIdx++; setTimeout(speakLine, 120); };
+    u.onerror = function(){ clearSpeak(); };
+    try { window.speechSynthesis.speak(u); } catch(e){ clearSpeak(); }
+  }
+
+  document.getElementById('playBtn').addEventListener('click', function(){
+    if (playing){ clearSpeak(); return; }
+    if (!('speechSynthesis' in window)){ toastMsg('当前浏览器不支持朗读'); return; }
+    playing = true;
+    this.textContent = '⏸ 暂停';
+    speakLine();
+  });
+  document.getElementById('stopBtn').addEventListener('click', function(){ clearSpeak(); toastMsg('已停止'); });
+  document.getElementById('rateBtn').addEventListener('click', function(){
+    rateIdx = (rateIdx + 1) % rates.length;
+    rate = rates[rateIdx];
+    this.textContent = '速度 ' + rateNames[rateIdx];
+    toastMsg('朗读速度：' + rateNames[rateIdx]);
+  });
+  document.getElementById('pinyinBtn').addEventListener('click', function(){
+    document.body.classList.toggle('no-pinyin');
+    this.textContent = document.body.classList.contains('no-pinyin') ? '🔤 显示拼音' : '🔤 拼音';
+  });
+  document.getElementById('fontDown').addEventListener('click', function(){
+    var fs = parseFloat(getComputedStyle(document.body).getPropertyValue('--fs')) || 20;
+    if (fs > 15){ document.body.style.setProperty('--fs', (fs - 1) + 'px'); }
+  });
+  document.getElementById('fontUp').addEventListener('click', function(){
+    var fs = parseFloat(getComputedStyle(document.body).getPropertyValue('--fs')) || 20;
+    if (fs < 28){ document.body.style.setProperty('--fs', (fs + 1) + 'px'); }
+  });
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    document.body.classList.toggle('dark');
+    this.textContent = document.body.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间';
+  });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var text = LINES.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toastMsg('全文已复制'); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toastMsg('全文已复制'); } catch(e){ toastMsg('复制失败'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  var searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', function(){
+    var q = this.value.replace(/\s+/g, '');
+    var old = document.querySelector('.line.found');
+    if (old) old.classList.remove('found');
+    if (!q) return;
+    for (var i = 0; i < LINES.length; i++){
+      if (LINES[i].replace(/ /g, '').indexOf(q) >= 0){
+        var el = document.querySelector('.line[data-idx="' + i + '"]');
+        if (el){ el.classList.add('found'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        return;
+      }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
