@@ -292,6 +292,61 @@ Deno.serve(async (req) => {
         if (error) return json({ error: error.message }, 500)
         return json({ deleted: count || 0 })
       }
+      // 访问统计：按天 PV/UV + 分模块 PV/UV（登录后可读）
+      case 'stats': {
+        const days = Math.min(90, Math.max(1, Number(body.days) || 30))
+        // 只拉近 N 天明细，最多 5 万条，避免超大查询
+        const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
+        const { data, error } = await supabase
+          .from('page_visits')
+          .select('page, device_id, visit_date, created_at')
+          .gte('visit_date', since)
+          .order('visit_date', { ascending: true })
+          .limit(50000)
+        if (error) return json({ error: error.message }, 500)
+        const rows = (data || []) as any[]
+
+        // 按天聚合 PV/UV
+        const byDate: Record<string, { pv: number; uvSet: Set<string> }> = {}
+        // 按模块聚合 PV/UV
+        const byPage: Record<string, { pv: number; uvSet: Set<string> }> = {}
+        // 全局 UV/UV 集合
+        const allUvSet = new Set<string>()
+        const today = new Date().toISOString().slice(0, 10)
+
+        for (const r of rows) {
+          const date = String(r.visit_date || (r.created_at || '').slice(0, 10) || '').slice(0, 10)
+          const page = String(r.page || 'home').slice(0, 64)
+          const dev = String(r.device_id || 'anon')
+          if (!date || date > today) continue
+          if (!byDate[date]) byDate[date] = { pv: 0, uvSet: new Set() }
+          if (!byPage[page]) byPage[page] = { pv: 0, uvSet: new Set() }
+          byDate[date].pv++
+          byPage[page].pv++
+          const uvKey = date + '|' + dev + '|' + page
+          byDate[date].uvSet.add(dev + '|' + page)
+          byPage[page].uvSet.add(date + '|' + dev)
+          allUvSet.add(uvKey)
+        }
+
+        const daily = Object.keys(byDate).sort().map(d => ({
+          date: d, pv: byDate[d].pv, uv: byDate[d].uvSet.size
+        }))
+        const pages = Object.keys(byPage)
+          .map(p => ({ page: p, pv: byPage[p].pv, uv: byPage[p].uvSet.size }))
+          .sort((a, b) => b.pv - a.pv)
+
+        // 总量：PV = 全部记录数；UV = 按 设备+日期+页面 去重的唯一访问数
+        const totalPv = pages.reduce((s, x) => s + x.pv, 0)
+        const totalUv = allUvSet.size
+
+        return json({
+          days, since, totalPv, totalUv,
+          daily,
+          pages,
+          truncated: rows.length >= 50000
+        })
+      }
       default:
         return json({ error: 'unknown action' }, 400)
     }
