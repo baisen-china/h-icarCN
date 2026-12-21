@@ -21,7 +21,7 @@
   #poem-card::-webkit-scrollbar{display:none}
   #poem-card.show{opacity:1;transform:translateY(0)}
   #poem-card.reading{border-color:rgba(246,227,187,.6);box-shadow:0 0 34px rgba(246,227,187,.16),0 10px 44px rgba(0,0,0,.5)}
-  .poem-title{font-size:clamp(28px,4vw,52px);line-height:1.2;font-weight:700;letter-spacing:.08em;color:#f6e3bb}
+  .poem-title{font-size:clamp(28px,4vw,52px);line-height:1.2;font-weight:700;letter-spacing:.08em;color:#f6e3bb;overflow-wrap:break-word}
   .poem-meta{margin-top:12px;font-size:clamp(16px,1.9vw,24px);letter-spacing:.12em;color:#c5a880;opacity:.9}
   .poem-body{margin-top:24px;font-size:clamp(28px,3.5vw,48px);line-height:1.9;letter-spacing:.06em}
   .poem-body div{white-space:nowrap}
@@ -66,13 +66,18 @@
   #poem-panel label.sel select{width:100%;margin-top:3px;padding:5px 7px}
   #poem-panel label.chk input{vertical-align:middle;margin-right:5px}
   #poem-status{font-size:11px;color:#9a825f;margin-top:8px;min-height:16px}
+  #poem-panel .panel-toggle{position:absolute;top:6px;right:10px;width:24px;height:22px;line-height:20px;text-align:center;padding:0;border:1px solid rgba(197,168,128,.5);border-radius:5px;background:rgba(30,30,30,.9);color:#d8bf95;font-size:12px;cursor:pointer;z-index:2}
+  #poem-panel.minimized{width:auto;max-height:none;overflow:visible;padding:7px 9px}
+  #poem-panel.minimized .search-row,#poem-panel.minimized .theme-label,#poem-panel.minimized .theme-chips,#poem-panel.minimized #poem-filter-info,#poem-panel.minimized .filter-sep,#poem-panel.minimized label,#poem-panel.minimized #poem-status{display:none}
+  #poem-panel.minimized .row{margin-bottom:0;padding-right:30px}
+  #poem-panel.minimized #poem-prev,#poem-panel.minimized #poem-next{display:none}
 
   .loading{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0b1019;color:#c5a880;font-size:15px;gap:14px}
   .loading .spin{width:34px;height:34px;border:3px solid rgba(197,168,128,.25);border-top-color:#c5a880;border-radius:50%;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .hidden{display:none!important}
   @media(max-width:600px){
-    #poem-card{padding:20px 18px;width:96vw}
+    #poem-card{padding:20px 18px;width:96vw;max-width:96vw}
     .back-home{top:10px;left:10px;padding:6px 10px;font-size:12px}
     #poem-panel{right:8px;bottom:8px;width:min(282px,94vw);font-size:12px}
   }
@@ -95,6 +100,7 @@
   </div>
 
   <div id="poem-panel">
+    <button class="panel-toggle" id="panel-toggle" type="button" title="收起/展开面板">&#9662;</button>
     <div class="row">
       <button id="poem-play" type="button">▶ 开始诵读</button>
       <button id="poem-prev" type="button" title="上一首">⏮</button>
@@ -396,6 +402,12 @@
       btn.textContent=on?'★ 已收藏':'☆ 收藏';
       btn.classList.toggle('on',on);
     }
+    document.getElementById('panel-toggle').addEventListener('click',function(){
+      var p=document.getElementById('poem-panel');
+      var mini=p.classList.toggle('minimized');
+      this.innerHTML=mini?'&#9652;':'&#9662;';
+      this.title=mini?'展开面板':'收起面板';
+    });
     document.getElementById('poem-fav').addEventListener('click',function(){
       if(!filtered.length) return;
       var p=filtered[rec.current],key=p.title+'|'+p.author;
