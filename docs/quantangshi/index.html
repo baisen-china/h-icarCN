@@ -125,7 +125,7 @@
 
   <script src="./pinyin-engine.js"></script>
   <script src="./pinyin-fixes.js"></script>
-  <script src="./data.js" onload="window.__QTS_DATA_READY=true" onerror="window.__QTS_DATA_ERROR=true"></script>
+  <script src="./manifest.js"></script>
   <script>
   (function(){
     'use strict';
@@ -488,13 +488,35 @@
       showCurrent();
       updateStatus('就绪');
     }
-    var tries=0;
-    var wait=setInterval(function(){
-      tries++;
-      if(window.__QTS_DATA_READY||window.QTS_DATA){clearInterval(wait);try{boot();}catch(e){document.getElementById('loadingText').textContent='加载失败：'+e.message;}}
-      else if(window.__QTS_DATA_ERROR||tries>200){clearInterval(wait);document.getElementById('loadingText').textContent='加载失败，请刷新重试';}
-      else{document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+(tries*5)+'%';}
-    },150);
+    // 并行加载 12 个数据分片（每片约 1MB，避免单个 13MB 文件传输过慢/超时）
+    function loadChunks(){
+      var manifest=window.QTS_MANIFEST||[];
+      if(!manifest.length){document.getElementById('loadingText').textContent='数据清单加载失败，请刷新重试';return;}
+      var loaded=0,failed=false;
+      var done=function(){
+        if(failed){document.getElementById('loadingText').textContent='部分数据加载失败，请刷新重试';return;}
+        var all=[];
+        for(var i=0;i<manifest.length;i++){
+          var chunk=window['__QTS_CHUNK_'+i];
+          if(chunk) all=all.concat(chunk);
+        }
+        window.QTS_DATA=all;
+        document.getElementById('loadingText').textContent='数据就绪，正在整理…';
+        setTimeout(function(){try{boot();}catch(e){document.getElementById('loadingText').textContent='加载失败：'+e.message;}},50);
+      };
+      manifest.forEach(function(fn,i){
+        var sc=document.createElement('script');
+        sc.src=fn;
+        sc.onload=function(){
+          loaded++;
+          document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+Math.round(loaded/manifest.length*100)+'%';
+          if(loaded===manifest.length) done();
+        };
+        sc.onerror=function(){failed=true;document.getElementById('loadingText').textContent='数据加载失败，请刷新重试';};
+        document.head.appendChild(sc);
+      });
+    }
+    loadChunks();
   })();
   </script>
 </body>
