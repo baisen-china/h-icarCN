@@ -15,9 +15,8 @@
   .back-home{position:fixed;top:14px;left:14px;z-index:99999;padding:8px 13px;border-radius:999px;background:rgba(12,12,12,.7);color:#c5a880;font-size:13px;font-weight:600;text-decoration:none;border:1px solid rgba(197,168,128,.38)}
   .back-home:active{transform:scale(.95)}
 
-  #poem-stage{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-right:300px}
-  @media(max-width:640px){#poem-stage{padding-right:0}}
-  #poem-card{pointer-events:auto;width:min(94vw,1180px);max-width:calc(100vw - 340px);max-height:92vh;overflow-y:auto;padding:26px 34px 22px;text-align:center;color:#f0dfbe;background:rgba(9,10,13,.86);border:1px solid rgba(197,168,128,.3);border-radius:18px;box-shadow:0 10px 44px rgba(0,0,0,.5);opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease,border-color .5s,box-shadow .5s;scrollbar-width:none}
+  #poem-stage{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #poem-card{pointer-events:auto;width:min(94vw,1180px);max-width:max(320px,calc(100vw - 800px));max-height:92vh;overflow-y:auto;padding:26px 34px 22px;text-align:center;color:#f0dfbe;background:rgba(9,10,13,.86);border:1px solid rgba(197,168,128,.3);border-radius:18px;box-shadow:0 10px 44px rgba(0,0,0,.5);opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease,border-color .5s,box-shadow .5s;scrollbar-width:none}
   #poem-card::-webkit-scrollbar{display:none}
   #poem-card.show{opacity:1;transform:translateY(0)}
   #poem-card.reading{border-color:rgba(246,227,187,.6);box-shadow:0 0 34px rgba(246,227,187,.16),0 10px 44px rgba(0,0,0,.5)}
@@ -45,7 +44,7 @@
   #poem-card.reading.progress-on .py.cur[data-py]::before{opacity:1;text-shadow:0 0 8px rgba(255,208,122,.85)}
 
   /* 右下角控制面板 */
-  #poem-panel{position:fixed;right:14px;bottom:14px;z-index:200;width:282px;max-height:calc(100vh - 28px);overflow-y:auto;padding:12px 13px;background:rgba(12,12,12,.84);border:1px solid rgba(197,168,128,.38);border-radius:12px;color:#c5a880;font:13px/1.6 sans-serif}
+  #poem-panel{position:fixed;right:14px;bottom:14px;z-index:200;width:360px;max-height:calc(100vh - 28px);overflow-y:auto;padding:12px 13px;background:rgba(12,12,12,.84);border:1px solid rgba(197,168,128,.38);border-radius:12px;color:#c5a880;font:13px/1.6 sans-serif}
   #poem-panel::-webkit-scrollbar{width:6px}
   #poem-panel::-webkit-scrollbar-thumb{background:rgba(197,168,128,.35);border-radius:3px}
   #poem-panel .row{display:flex;gap:6px;margin-bottom:8px}
@@ -66,7 +65,7 @@
   #poem-panel label.sel select{width:100%;margin-top:3px;padding:5px 7px}
   #poem-panel label.chk input{vertical-align:middle;margin-right:5px}
   #poem-status{font-size:11px;color:#9a825f;margin-top:8px;min-height:16px}
-  #poem-panel .panel-toggle{position:absolute;top:6px;right:10px;width:24px;height:22px;line-height:20px;text-align:center;padding:0;border:1px solid rgba(197,168,128,.5);border-radius:5px;background:rgba(30,30,30,.9);color:#d8bf95;font-size:12px;cursor:pointer;z-index:2}
+  #poem-panel .panel-toggle{display:none;position:absolute;top:6px;right:10px;width:24px;height:22px;line-height:20px;text-align:center;padding:0;border:1px solid rgba(197,168,128,.5);border-radius:5px;background:rgba(30,30,30,.9);color:#d8bf95;font-size:12px;cursor:pointer;z-index:2}
   #poem-panel.minimized{width:auto;max-height:none;overflow:visible;padding:7px 9px}
   #poem-panel.minimized .search-row,#poem-panel.minimized .theme-label,#poem-panel.minimized .theme-chips,#poem-panel.minimized #poem-filter-info,#poem-panel.minimized .filter-sep,#poem-panel.minimized label,#poem-panel.minimized #poem-status{display:none}
   #poem-panel.minimized .row{margin-bottom:0;padding-right:30px}
@@ -80,6 +79,7 @@
     #poem-card{padding:20px 18px;width:96vw;max-width:96vw}
     .back-home{top:10px;left:10px;padding:6px 10px;font-size:12px}
     #poem-panel{right:8px;bottom:8px;width:min(282px,94vw);font-size:12px}
+    #poem-panel .panel-toggle{display:block}
   }
 </style>
 </head>
@@ -214,18 +214,20 @@
       var body=document.getElementById('poem-body');
       if(!body.children.length) return;
       var n=body.children.length;
-      var maxLen=0;
-      for(var i=0;i<body.children.length;i++) maxLen=Math.max(maxLen,Array.from(body.children[i].textContent).length);
       var vh=window.innerHeight;
       var availW=body.clientWidth>0?body.clientWidth:window.innerWidth*0.9;
       var target=Math.max(30,Math.min(50,window.innerWidth*0.036));
-      // 逐字 span 每个占约 1em 宽（拼音开时略宽），保证最长句不换行
-      var per=rec.pinyinOn?1.12:1.0;
-      var byW=availW/(maxLen*per);
       var lh=rec.pinyinOn?2.05:1.9;
       var byH=Math.max(240,vh*0.82-230)/(n*lh);
-      var fs=Math.max(24,Math.min(target,byW,byH));
+      var fs=Math.max(18,Math.min(target,byH));
       body.style.fontSize=Math.floor(fs)+'px';
+      // 按实际渲染宽度迭代收缩，确保最长句不溢出卡片
+      for(var k=0;k<16;k++){
+        if(body.scrollWidth<=availW+1) break;
+        fs=fs*0.92;
+        if(fs<16){fs=16;break;}
+        body.style.fontSize=Math.floor(fs)+'px';
+      }
     }
 
     function renderPoem(p,idx){
