@@ -207,7 +207,9 @@
       }).then(function (res) {
         if (res.ok) {
           // 成功：从队列移除已上报记录（保留失败/超限的）
-          if (minimal) clearMinimal();  // 列已存在，恢复完整字段
+          // 仅当以完整字段上报成功时，才说明新列已就绪 → 恢复完整维度模式
+          // （降级模式下基础字段必然成功，不能据此清除标记，否则会陷入 降级→清除→再失败 循环）
+          if (!minimal) clearMinimal();
           var rest = readQueue().filter(function (r) {
             if (!r || !r.rid || !doneRids[r.rid]) return true;   // 非本批次，保留
             return (r.retries || 0) >= MAX_RETRY;                // 超限的丢弃
