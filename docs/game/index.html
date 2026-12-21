@@ -6747,3 +6747,11 @@ errors ${window.__errors.length}${window.__errors.length?`
   });
 })();
 </script>
+<!-- 离线缓存：首次下载后本地缓存，离线可玩；改版本时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
