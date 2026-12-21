@@ -303,26 +303,67 @@ Deno.serve(async (req) => {
         const today = cnNow.toISOString().slice(0, 10)
         const maxDate = new Date(cnNow.getTime() + 86400000).toISOString().slice(0, 10) // 容差1天
         const since = new Date(Date.now() - days * 86400000 + CN).toISOString().slice(0, 10)
-        const { data, error } = await supabase
+
+        const BASE_COLS = 'page, device_id, visit_date, created_at'
+        const EXTRA_COLS = BASE_COLS + ', channel, ref_host, device_type'
+        let rows: any[] = []
+        let extraFields = false
+        const q1 = await supabase
           .from('page_visits')
-          .select('page, device_id, visit_date, created_at')
+          .select(EXTRA_COLS)
           .gte('visit_date', since)
           .order('visit_date', { ascending: true })
           .limit(50000)
-        if (error) {
-          const msg = String(error.message || '')
-          if (/page_visits/i.test(msg) && /does not exist|not found/i.test(msg)) {
-            return json({ error: '尚未创建访问统计表：请在 Supabase 控制台 SQL Editor 执行 supabase_visits.sql' }, 500)
+        if (q1.error) {
+          const msg = String(q1.error.message || '')
+          // 新维度列尚未添加 → 自动退回基础字段，统计页仍可用
+          if (/PGRST204|undefined column|does not exist|schema cache/i.test(msg)) {
+            const q2 = await supabase
+              .from('page_visits')
+              .select(BASE_COLS)
+              .gte('visit_date', since)
+              .order('visit_date', { ascending: true })
+              .limit(50000)
+            if (q2.error) {
+              const m2 = String(q2.error.message || '')
+              if (/page_visits/i.test(m2) && /does not exist|not found/i.test(m2)) {
+                return json({ error: '尚未创建访问统计表：请在 Supabase 控制台 SQL Editor 执行 supabase_visits.sql' }, 500)
+              }
+              return json({ error: m2 }, 500)
+            }
+            rows = (q2.data || []) as any[]
+          } else {
+            if (/page_visits/i.test(msg) && /does not exist|not found/i.test(msg)) {
+              return json({ error: '尚未创建访问统计表：请在 Supabase 控制台 SQL Editor 执行 supabase_visits.sql' }, 500)
+            }
+            return json({ error: msg }, 500)
           }
-          return json({ error: msg }, 500)
+        } else {
+          rows = (q1.data || []) as any[]
+          extraFields = true
         }
-        const rows = (data || []) as any[]
 
-        // 按天聚合：PV = 条数；UV = 当天去重设备数（跨页面只算一次）
-        const byDate: Record<string, { pv: number; uvSet: Set<string> }> = {}
-        // 按模块聚合：PV = 条数；UV = 访问过该模块的去重设备数
+        // ---- 第一遍：设备首访日、每设备每天浏览模块数 ----
+        const deviceFirstSeen: Record<string, string> = {}
+        const deviceDatePages: Record<string, Set<string>> = {}
+        for (const r of rows) {
+          const date = String(r.visit_date || (r.created_at || '').slice(0, 10) || '').slice(0, 10)
+          const page = String(r.page || 'home').slice(0, 64)
+          const dev = String(r.device_id || 'anon')
+          if (!date) continue
+          if (!deviceFirstSeen[dev] || date < deviceFirstSeen[dev]) deviceFirstSeen[dev] = date
+          const dk = dev + '|' + date
+          if (!deviceDatePages[dk]) deviceDatePages[dk] = new Set<string>()
+          deviceDatePages[dk].add(page)
+        }
+
+        // ---- 第二遍：各维度聚合 ----
+        const byDate: Record<string, { pv: number; uvSet: Set<string>; newSet: Set<string>; retSet: Set<string> }> = {}
         const byPage: Record<string, { pv: number; uvSet: Set<string> }> = {}
-        // 全区间去重设备
+        const byChannel: Record<string, { pv: number; uvSet: Set<string> }> = {}
+        const byDevice: Record<string, { pv: number; uvSet: Set<string> }> = {}
+        const byHost: Record<string, number> = {}
+        const hours = new Array(24).fill(0)
         const allDevices = new Set<string>()
 
         for (const r of rows) {
@@ -331,21 +372,78 @@ Deno.serve(async (req) => {
           const dev = String(r.device_id || 'anon')
           if (!date) continue
           if (date > maxDate) continue          // 明显异常的未来日期才丢弃，避免东八区凌晨误删
-          if (!byDate[date]) byDate[date] = { pv: 0, uvSet: new Set<string> }
-          if (!byPage[page]) byPage[page] = { pv: 0, uvSet: new Set<string> }
+
+          if (!byDate[date]) byDate[date] = { pv: 0, uvSet: new Set<string>(), newSet: new Set<string>(), retSet: new Set<string>() }
+          if (!byPage[page]) byPage[page] = { pv: 0, uvSet: new Set<string>() }
           byDate[date].pv++
           byPage[page].pv++
           byDate[date].uvSet.add(dev)          // 当天该设备只算 1 次（跨页面）
           byPage[page].uvSet.add(dev)          // 访问过该模块的设备去重
           allDevices.add(dev)
+
+          // 新老访客：区间内首次出现的设备记为新访客
+          if (deviceFirstSeen[dev] === date) byDate[date].newSet.add(dev)
+          else byDate[date].retSet.add(dev)
+
+          // 来源渠道（站内跳转单列，避免冲淡外部渠道）
+          const chan = extraFields ? String(r.channel || '').slice(0, 32) : ''
+          const key = chan || 'unknown'
+          if (!byChannel[key]) byChannel[key] = { pv: 0, uvSet: new Set<string>() }
+          byChannel[key].pv++
+          byChannel[key].uvSet.add(dev)
+
+          // 设备类型
+          const dtype = extraFields ? String(r.device_type || '').slice(0, 16) : ''
+          const dkey = dtype || 'unknown'
+          if (!byDevice[dkey]) byDevice[dkey] = { pv: 0, uvSet: new Set<string>() }
+          byDevice[dkey].pv++
+          byDevice[dkey].uvSet.add(dev)
+
+          // 来源域名 TOP
+          if (extraFields && r.ref_host) {
+            const h = String(r.ref_host).slice(0, 64)
+            byHost[h] = (byHost[h] || 0) + 1
+          }
+
+          // 24 小时热力：created_at 为 UTC，转北京时间
+          const utcHour = Number(String(r.created_at || '').slice(11, 13))
+          if (Number.isFinite(utcHour)) hours[(utcHour + 8) % 24]++
         }
 
         const daily = Object.keys(byDate).sort().map(d => ({
-          date: d, pv: byDate[d].pv, uv: byDate[d].uvSet.size
+          date: d, pv: byDate[d].pv, uv: byDate[d].uvSet.size,
+          newUv: byDate[d].newSet.size, returningUv: byDate[d].retSet.size
         }))
         const pages = Object.keys(byPage)
           .map(p => ({ page: p, pv: byPage[p].pv, uv: byPage[p].uvSet.size }))
           .sort((a, b) => b.pv - a.pv)
+
+        const CHANNEL_CN: Record<string, string> = {
+          direct: '直接访问', search: '搜索引擎', social: '社交分享',
+          wechat: '微信内置浏览器', internal: '站内跳转', other: '其他外链', unknown: '未采集'
+        }
+        const DEVICE_CN: Record<string, string> = {
+          mobile: '手机', tablet: '平板', desktop: '电脑', unknown: '未采集'
+        }
+        const channels = Object.keys(byChannel)
+          .map(c => ({ channel: c, label: CHANNEL_CN[c] || c, pv: byChannel[c].pv, uv: byChannel[c].uvSet.size }))
+          .sort((a, b) => b.pv - a.pv)
+        const devices = Object.keys(byDevice)
+          .map(d => ({ type: d, label: DEVICE_CN[d] || d, pv: byDevice[d].pv, uv: byDevice[d].uvSet.size }))
+          .sort((a, b) => b.pv - a.pv)
+        const hosts = Object.keys(byHost)
+          .map(h => ({ host: h, pv: byHost[h] }))
+          .sort((a, b) => b.pv - a.pv)
+          .slice(0, 10)
+
+        // 人均浏览模块数（每个设备每天的平均模块数）
+        let depthSum = 0
+        let depthCount = 0
+        for (const k of Object.keys(deviceDatePages)) {
+          depthSum += deviceDatePages[k].size
+          depthCount++
+        }
+        const avgDepth = depthCount ? Math.round((depthSum / depthCount) * 100) / 100 : 0
 
         // 总量：PV = 全部记录数；UV = 全区间去重设备数
         const totalPv = pages.reduce((s, x) => s + x.pv, 0)
@@ -355,6 +453,12 @@ Deno.serve(async (req) => {
           days, since, totalPv, totalUv,
           daily,
           pages,
+          channels,
+          devices,
+          hours: hours.map((pv, hour) => ({ hour, pv })),
+          hosts,
+          avgDepth,
+          extraFields,
           truncated: rows.length >= 50000
         })
       }
