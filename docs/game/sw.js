@@ -6,7 +6,7 @@
  *   （如 game-v1 → game-v2），否则老用户不会拉到新版本。
  * 跨域字体（fonts.googleapis.com）不接管，离线时自动回退到系统字体，不影响游戏。
  */
-var CACHE = 'game-v1';
+var CACHE = 'game-v2';
 var ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', function (e) {
