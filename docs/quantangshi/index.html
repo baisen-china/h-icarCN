@@ -146,6 +146,34 @@
     function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
     function clampRepeat(v){var n=parseInt(v,10);return [1,2,3,5].indexOf(n)>=0?n:1;}
 
+    // ===== 本地离线缓存：IndexedDB 存整份数据 + 版本指纹 =====
+    // 线上版本一致 → 直接用缓存零下载；离线 → 用缓存；版本变化 → 重新下载并覆盖缓存
+    var DB_NAME='qts_offline', DB_STORE='poems', CACHE_KEY='all';
+    var REMOTE_VERSION=(window.QTS_VERSION||'')+'';
+    function idbOpen(){
+      return new Promise(function(res,rej){
+        if(!window.indexedDB){rej(new Error('no indexedDB'));return;}
+        var r=indexedDB.open(DB_NAME,1);
+        r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE);};
+        r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error||new Error('idb open fail'));};
+      });
+    }
+    function idbRead(){
+      return idbOpen().then(function(db){return new Promise(function(res,rej){
+        try{var tx=db.transaction(DB_STORE,'readonly'),rq=tx.objectStore(DB_STORE).get(CACHE_KEY);
+          rq.onsuccess=function(){res(rq.result||null);};rq.onerror=function(){rej(rq.error);};}
+        catch(e){rej(e);}
+      });});
+    }
+    function idbWrite(val){
+      return idbOpen().then(function(db){return new Promise(function(res,rej){
+        try{var tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(val,CACHE_KEY);
+          tx.oncomplete=function(){res(true);};tx.onerror=function(){rej(tx.error);};}
+        catch(e){rej(e);}
+      });});
+    }
+    function setLoadMsg(t){var el=document.getElementById('loadingText');if(el)el.textContent=t;}
+
     var THEME_DEFS=[
       {key:'spring',name:'春天',title:['春'],body:['东风','春风','柳','莺','燕','桃花','杏花','落花','飞花','芳草','繁花','蝶','蜂','细雨','花开'],min:2},
       {key:'summer',name:'夏天',title:['夏','暑','纳凉'],body:['荷','莲','蝉','蛙','绿荫','石榴','薰风','炎天','清凉'],min:1},
@@ -248,7 +276,7 @@
       requestAnimationFrame(function(){fitFont();});
       card.classList.add('show');
     }
-    function themeName(key){for(var i=0;i<THEME_DEFS.length;i++) if(THEME_DEFS[i].key===key) return THEME_DEFS[i].name;return '';}
+    function themeName(key){if(key==='__fav')return '★收藏';for(var i=0;i<THEME_DEFS.length;i++) if(THEME_DEFS[i].key===key) return THEME_DEFS[i].name;return '';}
 
     // ===== 朗读与进度 =====
     function bumpGen(){return ++rec.gen;}
@@ -339,8 +367,10 @@
     // ===== 搜索与主题 =====
     function applyFilter(){
       var kw=rec.keyword.trim().toLowerCase();
+      var favMode=(rec.theme==='__fav');
       var matched=allPoems.filter(function(p){
-        if(rec.theme && (p.themes||[]).indexOf(rec.theme)<0) return false;
+        if(favMode){ if(rec.favs.indexOf(p.title+'|'+p.author)<0) return false; }
+        else if(rec.theme && (p.themes||[]).indexOf(rec.theme)<0) return false;
         if(!kw) return true;
         return (p.title+' '+p.author+' '+p.lines.join('')).toLowerCase().indexOf(kw)>=0;
       });
@@ -362,6 +392,7 @@
         document.getElementById('poem-body').innerHTML='';
         document.getElementById('poem-count').textContent='';
         document.getElementById('poem-card').classList.add('show');
+        updateFilterInfo();
         updateStatus('无匹配结果');
         return;
       }
@@ -373,7 +404,7 @@
       var el=document.getElementById('poem-filter-info');
       var parts=[];
       if(rec.keyword.trim()) parts.push('搜索「'+rec.keyword.trim()+'」');
-      if(rec.theme) parts.push('主题：'+themeName(rec.theme));
+      if(rec.theme) parts.push(rec.theme==='__fav'?'只看收藏':('主题：'+themeName(rec.theme)));
       parts.push('匹配 '+filtered.length.toLocaleString()+' 首');
       el.textContent=parts.join(' · ');
     }
@@ -393,6 +424,7 @@
         box.appendChild(b);
       };
       mk('','全部');
+      mk('__fav','★收藏 '+rec.favs.length);
       THEME_DEFS.forEach(function(d){mk(d.key,d.name);});
     }
 
@@ -417,6 +449,8 @@
       if(i>=0) rec.favs.splice(i,1); else rec.favs.push(key);
       storeSet(SK.favs,JSON.stringify(rec.favs));
       updateFavBtn(p);
+      renderThemeChips();
+      if(rec.theme==='__fav'){bumpGen();clearTimers();stopSpeech();applyFilter();if(rec.playing)speakCurrent();}
     });
 
     // ===== 事件绑定 =====
@@ -502,47 +536,93 @@
       showCurrent();
       updateStatus('就绪');
     }
-    // 并行加载 12 个数据分片（每片约 1MB，避免单个 13MB 文件传输过慢/超时）
-    function loadChunks(){
+    // 从 12 个分片串行下载整份数据（每片失败重试 2 次），返回 Promise<all>
+    function fetchChunks(){
       var manifest=window.QTS_MANIFEST||[];
-      if(!manifest.length){document.getElementById('loadingText').textContent='数据清单加载失败，请刷新重试';return;}
-      var loaded=0;
-      var done=function(){
-        var all=[];
-        for(var i=0;i<manifest.length;i++){
-          var chunk=window['__QTS_CHUNK_'+i];
-          if(chunk) all=all.concat(chunk);
-        }
-        window.QTS_DATA=all;
-        document.getElementById('loadingText').textContent='数据就绪，正在整理…';
-        setTimeout(function(){try{boot();}catch(e){document.getElementById('loadingText').textContent='加载失败：'+e.message;}},50);
-      };
-      // 串行加载，每片失败自动重试 2 次，避免并行请求在慢网络下互相拖垮
-      var loadOne=function(i){
-        if(i>=manifest.length){done();return;}
-        if(window['__QTS_CHUNK_'+i]){loaded++;loadOne(i+1);return;}
-        var attempts=0;
-        var tryLoad=function(){
-          attempts++;
-          var sc=document.createElement('script');
-          sc.src=manifest[i]+'?v='+i;
-          sc.onload=function(){
-            loaded++;
-            document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+Math.round(loaded/manifest.length*100)+'%';
-            loadOne(i+1);
-          };
-          sc.onerror=function(){
-            document.head.removeChild(sc);
-            if(attempts<3) tryLoad();
-            else document.getElementById('loadingText').textContent='第 '+(i+1)+' 片数据加载失败，请刷新重试';
-          };
-          document.head.appendChild(sc);
+      return new Promise(function(res,rej){
+        if(!manifest.length){rej(new Error('数据清单加载失败'));return;}
+        var loaded=0;
+        var done=function(){
+          var all=[];
+          for(var i=0;i<manifest.length;i++){
+            var chunk=window['__QTS_CHUNK_'+i];
+            if(chunk) all=all.concat(chunk);
+          }
+          if(!all.length){rej(new Error('数据为空'));return;}
+          res(all);
         };
-        tryLoad();
-      };
-      loadOne(0);
+        var loadOne=function(i){
+          if(i>=manifest.length){done();return;}
+          if(window['__QTS_CHUNK_'+i]){loaded++;loadOne(i+1);return;}
+          var attempts=0;
+          var tryLoad=function(){
+            attempts++;
+            var sc=document.createElement('script');
+            sc.src=manifest[i]+'?v='+i;
+            sc.onload=function(){
+              loaded++;
+              setLoadMsg('正在加载全唐诗 57,603 首… '+Math.round(loaded/manifest.length*100)+'%');
+              loadOne(i+1);
+            };
+            sc.onerror=function(){
+              if(sc.parentNode) sc.parentNode.removeChild(sc);
+              if(attempts<3) tryLoad();
+              else rej(new Error('第 '+(i+1)+' 片数据加载失败'));
+            };
+            document.head.appendChild(sc);
+          };
+          tryLoad();
+        };
+        loadOne(0);
+      });
     }
-    loadChunks();
+
+    // 外部探测线上版本：fetch manifest.js（带 cache-bust），失败即视为离线
+    function probeRemoteVersion(){
+      return fetch('./manifest.js?cb='+Date.now(),{cache:'no-store'})
+        .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text();})
+        .then(function(t){
+          var m=t.match(/QTS_VERSION\s*=\s*["']([^"']+)["']/);
+          return m?m[1]:'';
+        });
+    }
+    function finalBoot(all){
+      window.QTS_DATA=all;
+      setLoadMsg('数据就绪，正在整理…');
+      setTimeout(function(){try{boot();}catch(e){setLoadMsg('加载失败：'+e.message);}},50);
+    }
+
+    // 缓存优先策略：
+    // 1. 读到缓存 → 先用缓存启动（秒开、离线可用）
+    // 2. 异步探测线上版本 → 一致则什么都不做；不一致则后台重新下载并覆盖缓存
+    // 3. 无缓存 → 直接下载；下载失败且无网络 → 提示
+    function startLoad(){
+      idbRead().then(function(cache){
+        var hasCache=cache&&cache.data&&cache.data.length;
+        if(hasCache){
+          finalBoot(cache.data);
+          setLoadMsg('已从本地缓存载入，正在校验线上版本…');
+        }
+        // 探测线上版本（离线时会 reject）
+        return probeRemoteVersion().then(function(remoteVer){
+          if(!remoteVer){ if(!hasCache) throw new Error('线上版本未知'); return null; }
+          if(hasCache && cache.version===remoteVer) return null; // 版本一致，零下载
+          // 版本不一致或无缓存 → 下载
+          setLoadMsg(hasCache?'发现新版本，正在更新…':'正在加载全唐诗 57,603 首… 0%');
+          return fetchChunks().then(function(all){
+            return idbWrite({version:remoteVer,data:all}).catch(function(){}).then(function(){return all;});
+          });
+        }).then(function(newAll){
+          if(newAll){ finalBoot(newAll); }
+          else if(!hasCache){ throw new Error('无缓存且无法获取线上数据'); }
+        });
+      }).catch(function(err){
+        // 探测失败：已在前面用缓存启动时给出正向提示，这里只在无缓存时报错
+        var loaded=window.QTS_DATA&&window.QTS_DATA.length;
+        if(!loaded) setLoadMsg('无法联网且无本地缓存：'+err.message+'。请联网打开一次以缓存数据。');
+      });
+    }
+    startLoad();
   })();
   </script>
 </body>
