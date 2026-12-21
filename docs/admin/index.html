@@ -65,6 +65,19 @@
   table.mh td.mh-id { color:#1989fa; font-weight:600; }
   table.mh .mh-cur { background:#fff7e6; }
   .mh-empty { padding:14px 12px; color:#999; font-size:13px; }
+  /* 访问统计 */
+  .stat-cards { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat-box { background:#fff; border:1px solid #eee; border-radius:10px; padding:14px 20px; min-width:140px; }
+  .stat-box .n { font-size:26px; font-weight:700; color:#1989fa; }
+  .stat-box .l { font-size:12px; color:#888; margin-top:4px; }
+  .stat-ctrl { display:flex; gap:8px; align-items:center; margin-bottom:12px; font-size:13px; }
+  .stat-ctrl select { padding:6px 10px; border:1px solid #ddd; border-radius:6px; font-size:13px; }
+  .stat-hint { color:#999; font-size:12px; margin-left:auto; }
+  table.st { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border-radius:10px; overflow:hidden; }
+  table.st th, table.st td { padding:9px 12px; text-align:left; border-bottom:1px solid #f2f2f2; }
+  table.st th { color:#888; font-weight:normal; background:#fafafa; }
+  table.st td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .st-sec { font-size:14px; font-weight:600; margin:18px 0 8px; color:#333; }
 </style>
 </head>
 <body>
@@ -85,6 +98,7 @@
       <div class="tab" data-t="comments">留言内容</div>
       <div class="tab" data-t="reports">用户举报</div>
       <div class="tab" data-t="blacklist">黑名单</div>
+      <div class="tab" data-t="stats">访问统计</div>
       <button class="refresh" id="refresh">刷新</button>
     </div>
     <div class="panel active" id="panel-manholes"></div>
@@ -95,6 +109,7 @@
     </div>
     <div class="panel" id="panel-reports"></div>
     <div class="panel" id="panel-blacklist"></div>
+    <div class="panel" id="panel-stats"></div>
   </div>
 </div>
 
@@ -182,6 +197,7 @@ document.querySelectorAll('.tab').forEach(t => {
 document.getElementById('refresh').onclick = () => load(cur);
 
 async function load(type) {
+  if (type === 'stats') return renderStats();
   const panel = document.getElementById('panel-' + type);
   const listEl = (type === 'comments') ? document.getElementById('cf-list') : panel;
   listEl.innerHTML = '<div class="empty">加载中…</div>';
@@ -207,6 +223,48 @@ async function load(type) {
     if (type === 'comments') loadManholeTable();
   } catch (e) {
     listEl.innerHTML = '<div class="empty">加载失败: ' + e.message + '</div>';
+  }
+}
+
+// ====== 访问统计页 ======
+let statsDays = 30;
+async function renderStats() {
+  const el = document.getElementById('panel-stats');
+  el.innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await api('stats', { days: statsDays });
+    if (d.error) throw new Error(d.error);
+    const daily = d.daily || [], pages = d.pages || [];
+    // 顶部总量卡片
+    const cards = '<div class="stat-cards">' +
+      '<div class="stat-box"><div class="n">' + (d.totalPv||0).toLocaleString() + '</div><div class="l">总访问次数 PV</div></div>' +
+      '<div class="stat-box"><div class="n">' + (d.totalUv||0).toLocaleString() + '</div><div class="l">独立访问 UV</div></div>' +
+      '<div class="stat-box"><div class="n">' + pages.length + '</div><div class="l">被访问页面数</div></div>' +
+      '</div>';
+    // 天数选择
+    const ctrl = '<div class="stat-ctrl"><span>查询范围</span>' +
+      '<select id="st-days">' +
+      [7,14,30,60,90].map(n => '<option value="'+n+'"'+(n===statsDays?' selected':'')+'>近 '+n+' 天</option>').join('') +
+      '</select><span class="stat-hint">'+(d.truncated?'⚠️ 数据量过大，仅统计最近5万条':'统计区间 '+d.since+' 起')+'</span></div>';
+    // 每日趋势表（倒序，最近在前）
+    const dailyRows = daily.slice().reverse().map(r =>
+      '<tr><td>'+r.date+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
+    const dailyTable = '<div class="st-sec">每日访问</div>' +
+      (dailyRows ? '<table class="st"><thead><tr><th>日期</th><th style="width:120px">PV 次数</th><th style="width:120px">UV 人数</th></tr></thead><tbody>'+dailyRows+'</tbody></table>'
+       : '<div class="empty">该区间暂无访问数据</div>');
+    // 分模块表
+    const pageRows = pages.map(r =>
+      '<tr><td>'+esc(r.page)+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
+    const pageTable = '<div class="st-sec">各页面访问量</div>' +
+      (pageRows ? '<table class="st"><thead><tr><th>页面</th><th style="width:120px">PV 次数</th><th style="width:120px">UV 人数</th></tr></thead><tbody>'+pageRows+'</tbody></table>'
+       : '<div class="empty">暂无数据</div>');
+    el.innerHTML = cards + ctrl + dailyTable + pageTable;
+    document.getElementById('st-days').onchange = function () {
+      statsDays = Number(this.value);
+      renderStats();
+    };
+  } catch (e) {
+    el.innerHTML = '<div class="empty">加载失败: ' + e.message + '<br><span style="font-size:12px">若提示 unknown action，请重新部署 admin-api 云函数</span></div>';
   }
 }
 
