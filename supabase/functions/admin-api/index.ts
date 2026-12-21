@@ -295,38 +295,49 @@ Deno.serve(async (req) => {
       // 访问统计：按天 PV/UV + 分模块 PV/UV（登录后可读）
       case 'stats': {
         const days = Math.min(90, Math.max(1, Number(body.days) || 30))
-        // 只拉近 N 天明细，最多 5 万条，避免超大查询
-        const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
+        // 统计口径（全部按东八区 UTC+8 计算，与前端写入的本地日期一致）：
+        //   PV = 访问次数，每次打开页面记一条
+        //   UV = 独立访客数，按设备去重（跨页面只算一次）
+        const CN = 8 * 3600000
+        const cnNow = new Date(Date.now() + CN)
+        const today = cnNow.toISOString().slice(0, 10)
+        const maxDate = new Date(cnNow.getTime() + 86400000).toISOString().slice(0, 10) // 容差1天
+        const since = new Date(Date.now() - days * 86400000 + CN).toISOString().slice(0, 10)
         const { data, error } = await supabase
           .from('page_visits')
           .select('page, device_id, visit_date, created_at')
           .gte('visit_date', since)
           .order('visit_date', { ascending: true })
           .limit(50000)
-        if (error) return json({ error: error.message }, 500)
+        if (error) {
+          const msg = String(error.message || '')
+          if (/page_visits/i.test(msg) && /does not exist|not found/i.test(msg)) {
+            return json({ error: '尚未创建访问统计表：请在 Supabase 控制台 SQL Editor 执行 supabase_visits.sql' }, 500)
+          }
+          return json({ error: msg }, 500)
+        }
         const rows = (data || []) as any[]
 
-        // 按天聚合 PV/UV
+        // 按天聚合：PV = 条数；UV = 当天去重设备数（跨页面只算一次）
         const byDate: Record<string, { pv: number; uvSet: Set<string> }> = {}
-        // 按模块聚合 PV/UV
+        // 按模块聚合：PV = 条数；UV = 访问过该模块的去重设备数
         const byPage: Record<string, { pv: number; uvSet: Set<string> }> = {}
-        // 全局 UV/UV 集合
-        const allUvSet = new Set<string>()
-        const today = new Date().toISOString().slice(0, 10)
+        // 全区间去重设备
+        const allDevices = new Set<string>()
 
         for (const r of rows) {
           const date = String(r.visit_date || (r.created_at || '').slice(0, 10) || '').slice(0, 10)
           const page = String(r.page || 'home').slice(0, 64)
           const dev = String(r.device_id || 'anon')
-          if (!date || date > today) continue
-          if (!byDate[date]) byDate[date] = { pv: 0, uvSet: new Set() }
-          if (!byPage[page]) byPage[page] = { pv: 0, uvSet: new Set() }
+          if (!date) continue
+          if (date > maxDate) continue          // 明显异常的未来日期才丢弃，避免东八区凌晨误删
+          if (!byDate[date]) byDate[date] = { pv: 0, uvSet: new Set<string> }
+          if (!byPage[page]) byPage[page] = { pv: 0, uvSet: new Set<string> }
           byDate[date].pv++
           byPage[page].pv++
-          const uvKey = date + '|' + dev + '|' + page
-          byDate[date].uvSet.add(dev + '|' + page)
-          byPage[page].uvSet.add(date + '|' + dev)
-          allUvSet.add(uvKey)
+          byDate[date].uvSet.add(dev)          // 当天该设备只算 1 次（跨页面）
+          byPage[page].uvSet.add(dev)          // 访问过该模块的设备去重
+          allDevices.add(dev)
         }
 
         const daily = Object.keys(byDate).sort().map(d => ({
@@ -336,9 +347,9 @@ Deno.serve(async (req) => {
           .map(p => ({ page: p, pv: byPage[p].pv, uv: byPage[p].uvSet.size }))
           .sort((a, b) => b.pv - a.pv)
 
-        // 总量：PV = 全部记录数；UV = 按 设备+日期+页面 去重的唯一访问数
+        // 总量：PV = 全部记录数；UV = 全区间去重设备数
         const totalPv = pages.reduce((s, x) => s + x.pv, 0)
-        const totalUv = allUvSet.size
+        const totalUv = allDevices.size
 
         return json({
           days, since, totalPv, totalUv,
