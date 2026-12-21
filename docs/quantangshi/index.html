@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>全唐诗诵读 · 少儿学习</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#101722;color:#f0dfbe;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+  /* 背景：夜空渐变 + 缓慢移动的微光，替代原页的圣诞树 3D 场景 */
+  #sky{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 18%,#24344f 0%,#141d2c 45%,#0b1019 100%)}
+  #sky::before,#sky::after{content:'';position:absolute;inset:-20%;background-image:radial-gradient(2px 2px at 20% 30%,rgba(255,240,200,.7),transparent),radial-gradient(2px 2px at 70% 60%,rgba(255,240,200,.55),transparent),radial-gradient(1px 1px at 40% 80%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 85% 20%,rgba(255,255,255,.45),transparent),radial-gradient(2px 2px at 10% 70%,rgba(255,220,160,.5),transparent);background-size:420px 420px;opacity:.5;animation:drift 120s linear infinite}
+  #sky::after{background-size:300px 300px;opacity:.28;animation-duration:180s;animation-direction:reverse}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(420px,300px)}}
+  .back-home{position:fixed;top:14px;left:14px;z-index:99999;padding:8px 13px;border-radius:999px;background:rgba(12,12,12,.7);color:#c5a880;font-size:13px;font-weight:600;text-decoration:none;border:1px solid rgba(197,168,128,.38)}
+  .back-home:active{transform:scale(.95)}
+
+  #poem-stage{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-right:300px}
+  @media(max-width:640px){#poem-stage{padding-right:0}}
+  #poem-card{pointer-events:auto;width:min(94vw,1180px);max-width:calc(100vw - 340px);max-height:92vh;overflow-y:auto;padding:26px 34px 22px;text-align:center;color:#f0dfbe;background:rgba(9,10,13,.86);border:1px solid rgba(197,168,128,.3);border-radius:18px;box-shadow:0 10px 44px rgba(0,0,0,.5);opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease,border-color .5s,box-shadow .5s;scrollbar-width:none}
+  #poem-card::-webkit-scrollbar{display:none}
+  #poem-card.show{opacity:1;transform:translateY(0)}
+  #poem-card.reading{border-color:rgba(246,227,187,.6);box-shadow:0 0 34px rgba(246,227,187,.16),0 10px 44px rgba(0,0,0,.5)}
+  .poem-title{font-size:clamp(28px,4vw,52px);line-height:1.2;font-weight:700;letter-spacing:.08em;color:#f6e3bb}
+  .poem-meta{margin-top:12px;font-size:clamp(16px,1.9vw,24px);letter-spacing:.12em;color:#c5a880;opacity:.9}
+  .poem-body{margin-top:24px;font-size:clamp(28px,3.5vw,48px);line-height:1.9;letter-spacing:.06em}
+  .poem-body div{white-space:nowrap}
+  .poem-count{margin-top:20px;font-size:14px;letter-spacing:.08em;color:#c5a880;opacity:.72}
+  .poem-fav{margin:14px auto 0;display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border:1px solid rgba(197,168,128,.45);border-radius:999px;background:rgba(30,30,30,.9);color:#d8bf95;font-size:13px;cursor:pointer}
+  .poem-fav:active{transform:scale(.95)}
+  .poem-fav.on{color:#ffcf83;border-color:#ffcf83;background:rgba(90,64,20,.5)}
+
+  /* 逐字拼音 + 诵读进度 */
+  #poem-card .py{display:inline;transition:color .16s linear,text-shadow .16s linear}
+  #poem-card.pinyin-on .py{display:inline-grid;grid-auto-flow:row;justify-items:center;align-items:end;vertical-align:bottom;padding:0 .09em;letter-spacing:0;line-height:1}
+  #poem-card.pinyin-on .py[data-py]::before{content:attr(data-py);font-size:.5em;line-height:1.2;font-weight:400;letter-spacing:0;white-space:nowrap;color:currentColor;opacity:.66;pointer-events:none;transition:opacity .16s linear,text-shadow .16s linear}
+  #poem-card.pinyin-on .poem-title{padding-top:.18em}
+  #poem-card.pinyin-on .poem-meta{margin-top:26px}
+  #poem-card.pinyin-on .poem-body{line-height:2.05}
+  #poem-card.reading.progress-on .py{color:rgba(240,223,190,.46)}
+  #poem-card.reading.progress-on .py.read{color:#ffcf83}
+  #poem-card.reading.progress-on .py.cur{color:#fff8e8;text-shadow:0 0 9px rgba(255,208,122,.95),0 0 22px rgba(255,168,66,.6)}
+  #poem-card.reading.progress-on .py[data-py]::before{opacity:.52}
+  #poem-card.reading.progress-on .py.read[data-py]::before{opacity:.8}
+  #poem-card.reading.progress-on .py.cur[data-py]::before{opacity:1;text-shadow:0 0 8px rgba(255,208,122,.85)}
+
+  /* 右下角控制面板 */
+  #poem-panel{position:fixed;right:14px;bottom:14px;z-index:200;width:282px;max-height:calc(100vh - 28px);overflow-y:auto;padding:12px 13px;background:rgba(12,12,12,.84);border:1px solid rgba(197,168,128,.38);border-radius:12px;color:#c5a880;font:13px/1.6 sans-serif}
+  #poem-panel::-webkit-scrollbar{width:6px}
+  #poem-panel::-webkit-scrollbar-thumb{background:rgba(197,168,128,.35);border-radius:3px}
+  #poem-panel .row{display:flex;gap:6px;margin-bottom:8px}
+  #poem-panel button,#poem-panel select{font:inherit;color:#d8bf95;background:rgba(30,30,30,.9);border:1px solid rgba(197,168,128,.5);border-radius:6px;cursor:pointer;padding:6px 9px}
+  #poem-panel button:active{transform:scale(.96)}
+  #poem-play{flex:1;font-weight:700;color:#f6e3bb}
+  #poem-panel .search-row{display:flex;gap:6px;margin-bottom:8px}
+  #poem-panel .search-row input{flex:1;min-width:0;padding:6px 8px;font:inherit;font-size:12px;color:#f0dfbe;background:rgba(30,30,30,.9);border:1px solid rgba(197,168,128,.5);border-radius:6px;outline:none}
+  #poem-panel .search-row input::placeholder{color:#9a825f}
+  #poem-panel .theme-label{font-size:11px;color:#b89a6e;margin:2px 0 5px}
+  #poem-panel .theme-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+  #poem-panel .theme-chip{flex:0 0 auto;padding:3px 8px;font:inherit;font-size:11px;line-height:1.5;color:#d8bf95;background:rgba(30,30,30,.9);border:1px solid rgba(197,168,128,.42);border-radius:20px}
+  #poem-panel .theme-chip:hover{background:rgba(70,58,42,.9)}
+  #poem-panel .theme-chip.on{color:#fff2d6;border-color:#ffcf83;background:rgba(90,64,20,.6)}
+  #poem-filter-info{font-size:11px;color:#9a825f;min-height:16px;margin-bottom:4px}
+  .filter-sep{border:0;border-top:1px solid rgba(197,168,128,.22);margin:8px 0}
+  #poem-panel label.sel,#poem-panel label.chk{display:block;margin:6px 0;font-size:12px}
+  #poem-panel label.sel select{width:100%;margin-top:3px;padding:5px 7px}
+  #poem-panel label.chk input{vertical-align:middle;margin-right:5px}
+  #poem-status{font-size:11px;color:#9a825f;margin-top:8px;min-height:16px}
+
+  .loading{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0b1019;color:#c5a880;font-size:15px;gap:14px}
+  .loading .spin{width:34px;height:34px;border:3px solid rgba(197,168,128,.25);border-top-color:#c5a880;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hidden{display:none!important}
+  @media(max-width:600px){
+    #poem-card{padding:20px 18px;width:96vw}
+    .back-home{top:10px;left:10px;padding:6px 10px;font-size:12px}
+    #poem-panel{right:8px;bottom:8px;width:min(282px,94vw);font-size:12px}
+  }
+</style>
+</head>
+<body translate="no">
+  <div id="sky"></div>
+  <a class="back-home" href="/">&larr; 返回首页</a>
+
+  <div class="loading" id="loading"><div class="spin"></div><div id="loadingText">正在加载全唐诗 57,603 首…</div></div>
+
+  <div id="poem-stage">
+    <div id="poem-card" class="pinyin-on">
+      <div class="poem-title" id="poem-title">全唐诗诵读</div>
+      <div class="poem-meta" id="poem-meta"></div>
+      <div class="poem-body" id="poem-body"></div>
+      <div class="poem-count" id="poem-count"></div>
+      <button class="poem-fav" id="poem-fav" type="button">☆ 收藏</button>
+    </div>
+  </div>
+
+  <div id="poem-panel">
+    <div class="row">
+      <button id="poem-play" type="button">▶ 开始诵读</button>
+      <button id="poem-prev" type="button" title="上一首">⏮</button>
+      <button id="poem-next" type="button" title="下一首">⏭</button>
+    </div>
+    <div class="search-row">
+      <input id="poem-search" type="search" placeholder="搜索诗名 / 作者 / 诗句" title="在全唐诗中搜索" autocomplete="off">
+      <button id="poem-search-clear" type="button" title="清除搜索">✕</button>
+    </div>
+    <div class="theme-label">主题分类</div>
+    <div class="theme-chips" id="poem-theme-chips"></div>
+    <div id="poem-filter-info"></div>
+    <hr class="filter-sep">
+    <label class="sel">每首诵读
+      <select id="poem-repeat" title="默认每首诵读 1 遍">
+        <option value="1" selected>1 遍</option>
+        <option value="2">2 遍</option>
+        <option value="3">3 遍</option>
+        <option value="5">5 遍</option>
+      </select>
+    </label>
+    <label class="chk"><input type="checkbox" id="poem-pinyin" checked> 逐字拼音</label>
+    <label class="chk"><input type="checkbox" id="poem-progress" checked> 朗读进度变色</label>
+    <label class="chk"><input type="checkbox" id="poem-resume"> 接着上次继续</label>
+    <label class="chk"><input type="checkbox" id="poem-voice" checked> 语音诵读（取消＝静音轮播）</label>
+    <div id="poem-status">准备中…</div>
+  </div>
+
+  <script src="./pinyin-engine.js"></script>
+  <script src="./pinyin-fixes.js"></script>
+  <script src="./data.js" onload="window.__QTS_DATA_READY=true" onerror="window.__QTS_DATA_ERROR=true"></script>
+  <script>
+  (function(){
+    'use strict';
+    var KEY='quantangshi.';
+    var SK={index:KEY+'index',resume:KEY+'resume',repeat:KEY+'repeat',pinyin:KEY+'pinyin',progress:KEY+'progress',voice:KEY+'voice',favs:KEY+'favs'};
+    var HAN_RE=/[\u3400-\u9FFF\uF900-\uFAFF]/;
+    var PY_ENGINE=null,PY_FIXES=window.QTS_PINYIN_FIXES||[];
+    var poems=[],allPoems=[],filtered=[];
+    var rec={current:0,round:0,repeat:1,pinyinOn:true,progressOn:true,playing:false,gen:0,timer:null,keepTimer:null,voiceOn:true,resumeMode:false,synth:window.speechSynthesis||null,chars:[],prog:{timer:null,start:0,duration:1,idx:-1},theme:'',keyword:'',favs:[]};
+
+    function storeGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+    function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+    function clampRepeat(v){var n=parseInt(v,10);return [1,2,3,5].indexOf(n)>=0?n:1;}
+
+    var THEME_DEFS=[
+      {key:'spring',name:'春天',title:['春'],body:['东风','春风','柳','莺','燕','桃花','杏花','落花','飞花','芳草','繁花','蝶','蜂','细雨','花开'],min:2},
+      {key:'summer',name:'夏天',title:['夏','暑','纳凉'],body:['荷','莲','蝉','蛙','绿荫','石榴','薰风','炎天','清凉'],min:1},
+      {key:'autumn',name:'秋天',title:['秋'],body:['霜','雁','菊','枫','落叶','西风','桂','重阳','茱萸','砧','萧萧','瑟瑟'],min:2},
+      {key:'winter',name:'冬天',title:['冬','雪'],body:['朔风','北风','炉','炭','岁暮','腊','寒江','孤舟','冻','严冬','梅'],min:2},
+      {key:'farewell',name:'送别',title:['送','别','赠','饯'],body:['阳关','长亭','折柳','歧路','故人','此去','一杯酒','天涯','离别','送君'],min:2},
+      {key:'pastoral',name:'田园',title:['田','园','村','居','农','牧'],body:['桑','麻','耕','柴门','鸡豚','稼','垄','墟','场圃','篱落','田园'],min:2},
+      {key:'frontier',name:'塞外',title:['塞','边','征','从军','出塞','关山'],body:['大漠','烽','狼烟','阴山','玉门','楼兰','单于','铁马','羌','戍','瀚海','边塞'],min:2},
+      {key:'homesick',name:'思乡',title:['乡','归','思','忆','客'],body:['故园','故乡','望乡','家书','异乡','客愁','乡愁','羁旅','明月','思乡'],min:2},
+      {key:'landscape',name:'山水',title:['山','水','江','湖','溪','望','登','三峡','洞庭','庐山'],body:['青山','绿水','江流','远山','峰峦','瀑布','飞瀑','山水'],min:2},
+      {key:'festival',name:'节日',title:['元日','清明','中秋','重阳','除夕','寒食','七夕','上元','端午','九月九'],body:['爆竹','桃符','佳节','茱萸','灯月'],min:1},
+      {key:'history',name:'怀古',title:['怀古','古迹','金陵','赤壁','废'],body:['六朝','兴亡','遗迹','废池','乔木','古今','英雄'],min:2}
+    ];
+    function classifyPoem(p){
+      var title=p.title||'',body=p.lines.join(''),tags=[];
+      for(var i=0;i<THEME_DEFS.length;i++){
+        var d=THEME_DEFS[i],hit=false;
+        for(var j=0;j<d.title.length;j++) if(title.indexOf(d.title[j])>=0){hit=true;break;}
+        if(!hit){var n=0;for(var k=0;k<d.body.length;k++) if(body.indexOf(d.body[k])>=0 && ++n>=d.min){hit=true;break;}}
+        if(hit) tags.push(d.key);
+      }
+      return tags;
+    }
+
+    function initPinyin(){
+      if(!window.pinyinPro) return;
+      try{
+        PY_ENGINE={pinyin:function(text,opts){
+          return window.pinyinPro.pinyin(text,{type:'array',toneType:'symbol',...opts});
+        }};
+      }catch(e){PY_ENGINE=null;}
+    }
+    function pinyinFor(text){
+      var chars=Array.from(text);
+      if(!PY_ENGINE) return null;
+      var out=null;
+      try{out=PY_ENGINE.pinyin(text,{type:'array',toneType:'symbol'});}catch(e){return null;}
+      if(!out) return null;
+      // 应用多音字修正：规则 [短语, 偏移, 拼音]
+      for(var k=0;k<PY_FIXES.length;k++){
+        var rule=PY_FIXES[k],phrase=rule[0],offset=rule[1],py=rule[2];
+        var at=text.indexOf(phrase);
+        if(at<0) continue;
+        var pos=Array.from(text.slice(0,at)).length+offset;
+        if(pos>=0&&pos<out.length) out[pos]=py;
+      }
+      return out;
+    }
+    function fillText(el,text){
+      var chars=Array.from(text),frag=document.createDocumentFragment();
+      var py=(rec.pinyinOn&&PY_ENGINE)?pinyinFor(text):null;
+      for(var i=0;i<chars.length;i++){
+        var c=chars[i],sp=document.createElement('span');
+        sp.className='py';sp.textContent=c;
+        if(HAN_RE.test(c)){
+          var p=py&&py[i];
+          if(p&&/[\u00C0-\u024F]/.test(p)) sp.setAttribute('data-py',p);
+          rec.chars.push(sp);
+        }
+        frag.appendChild(sp);
+      }
+      el.innerHTML='';el.appendChild(frag);
+    }
+
+    function fitFont(){
+      var body=document.getElementById('poem-body');
+      if(!body.children.length) return;
+      var n=body.children.length;
+      var maxLen=0;
+      for(var i=0;i<body.children.length;i++) maxLen=Math.max(maxLen,Array.from(body.children[i].textContent).length);
+      var vh=window.innerHeight;
+      var availW=body.clientWidth>0?body.clientWidth:window.innerWidth*0.9;
+      var target=Math.max(30,Math.min(50,window.innerWidth*0.036));
+      // 逐字 span 每个占约 1em 宽（拼音开时略宽），保证最长句不换行
+      var per=rec.pinyinOn?1.12:1.0;
+      var byW=availW/(maxLen*per);
+      var lh=rec.pinyinOn?2.05:1.9;
+      var byH=Math.max(240,vh*0.82-230)/(n*lh);
+      var fs=Math.max(24,Math.min(target,byW,byH));
+      body.style.fontSize=Math.floor(fs)+'px';
+    }
+
+    function renderPoem(p,idx){
+      var card=document.getElementById('poem-card');
+      document.getElementById('poem-title').textContent=p.title||'无题';
+      document.getElementById('poem-meta').textContent=p.author||'佚名';
+      var body=document.getElementById('poem-body');
+      body.innerHTML='';
+      rec.chars=[];
+      var lines=p.lines||[];
+      for(var i=0;i<lines.length;i++){
+        var d=document.createElement('div');
+        fillText(d,lines[i]);
+        body.appendChild(d);
+      }
+      document.getElementById('poem-count').textContent='第 '+(idx+1)+' 首 / 共 '+filtered.length.toLocaleString()+' 首'+(rec.theme?' · '+themeName(rec.theme):'');
+      updateFavBtn(p);
+      requestAnimationFrame(function(){fitFont();});
+      card.classList.add('show');
+    }
+    function themeName(key){for(var i=0;i<THEME_DEFS.length;i++) if(THEME_DEFS[i].key===key) return THEME_DEFS[i].name;return '';}
+
+    // ===== 朗读与进度 =====
+    function bumpGen(){return ++rec.gen;}
+    function clearTimers(){
+      if(rec.timer){clearTimeout(rec.timer);rec.timer=null;}
+      if(rec.keepTimer){clearInterval(rec.keepTimer);rec.keepTimer=null;}
+      if(rec.prog.timer){clearInterval(rec.prog.timer);rec.prog.timer=null;}
+    }
+    function stopSpeech(){try{if(rec.synth) rec.synth.cancel();}catch(e){}}
+    function clearCharMarks(){for(var i=0;i<rec.chars.length;i++) rec.chars[i].classList.remove('read','cur');}
+    function speechText(p){
+      return (p.title||'')+'。'+(p.author||'')+'。'+p.lines.join('，')+'。';
+    }
+    function startProgress(durationMs){
+      var card=document.getElementById('poem-card');
+      if(!rec.progressOn||!rec.chars.length) return;
+      rec.prog.start=Date.now();rec.prog.duration=durationMs;rec.prog.idx=-1;
+      rec.prog.timer=setInterval(function(){
+        var ratio=Math.min(1,(Date.now()-rec.prog.start)/rec.prog.duration);
+        var k=Math.min(rec.chars.length-1,Math.floor(ratio*rec.chars.length));
+        if(k===rec.prog.idx) return;
+        clearCharMarks();
+        for(var i=0;i<=k;i++) rec.chars[i].classList.add('read');
+        if(rec.chars[k]) rec.chars[k].classList.add('cur');
+        rec.prog.idx=k;
+      },80);
+    }
+    function stopProgress(){if(rec.prog.timer){clearInterval(rec.prog.timer);rec.prog.timer=null;}}
+
+    function speakCurrent(){
+      if(!filtered.length) return;
+      var p=filtered[rec.current];
+      var g=rec.gen;
+      renderPoem(p,rec.current);
+      var card=document.getElementById('poem-card');
+      card.classList.add('reading');
+      var text=speechText(p);
+      var silentMs=Math.max(3500,text.length*300);
+      if(!rec.voiceOn||!rec.synth){
+        startProgress(silentMs);
+        rec.timer=setTimeout(function(){if(g!==rec.gen)return;nextRound();},silentMs+500);
+        updateStatus('静音轮播');
+        return;
+      }
+      stopSpeech();
+      var done=false;
+      var finish=function(){
+        if(done||g!==rec.gen) return;done=true;
+        stopProgress();
+        rec.timer=setTimeout(function(){if(g!==rec.gen)return;nextRound();},900);
+      };
+      var dur=Math.max(2500,text.length*260);
+      startProgress(dur);
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='zh-CN';u.rate=0.9;u.pitch=1;
+      u.onend=finish;u.onerror=finish;
+      try{rec.synth.speak(u);}catch(e){finish();}
+      updateStatus('诵读中');
+    }
+    function nextRound(){
+      if(!rec.playing) return;
+      rec.round++;
+      if(rec.round>=rec.repeat){rec.round=0;rec.current=(rec.current+1)%filtered.length;}
+      storeSet(SK.index,String(rec.current));
+      speakCurrent();
+    }
+    function showCurrent(){
+      if(!filtered.length) return;
+      if(rec.current>=filtered.length) rec.current=0;
+      renderPoem(filtered[rec.current],rec.current);
+      storeSet(SK.index,String(rec.current));
+    }
+    function setPlaying(on){
+      rec.playing=on;
+      var btn=document.getElementById('poem-play');
+      btn.textContent=on?'⏸ 暂停':'▶ 开始诵读';
+      var card=document.getElementById('poem-card');
+      if(!on){bumpGen();clearTimers();stopSpeech();stopProgress();clearCharMarks();card.classList.remove('reading');updateStatus('已暂停');}
+    }
+    function updateStatus(extra){
+      var el=document.getElementById('poem-status');
+      var parts=[];
+      parts.push('全库 '+allPoems.length.toLocaleString()+' 首');
+      if(extra) parts.push(extra);
+      el.textContent=parts.join(' · ');
+    }
+
+    // ===== 搜索与主题 =====
+    function applyFilter(){
+      var kw=rec.keyword.trim().toLowerCase();
+      var matched=allPoems.filter(function(p){
+        if(rec.theme && (p.themes||[]).indexOf(rec.theme)<0) return false;
+        if(!kw) return true;
+        return (p.title+' '+p.author+' '+p.lines.join('')).toLowerCase().indexOf(kw)>=0;
+      });
+      // 有关键词时按相关度排序：标题精确 > 标题包含 > 作者包含 > 正文包含
+      if(kw){
+        var rank=function(p){
+          var t=p.title.toLowerCase(),a=p.author.toLowerCase();
+          if(t===kw) return 0;
+          if(t.indexOf(kw)>=0) return 1;
+          if(a.indexOf(kw)>=0) return 2;
+          return 3;
+        };
+        matched.sort(function(x,y){return rank(x)-rank(y);});
+      }
+      filtered=matched;
+      if(!filtered.length){
+        document.getElementById('poem-title').textContent='没有找到';
+        document.getElementById('poem-meta').textContent='换个关键词试试';
+        document.getElementById('poem-body').innerHTML='';
+        document.getElementById('poem-count').textContent='';
+        document.getElementById('poem-card').classList.add('show');
+        updateStatus('无匹配结果');
+        return;
+      }
+      if(rec.current>=filtered.length) rec.current=0;
+      showCurrent();
+      updateFilterInfo();
+    }
+    function updateFilterInfo(){
+      var el=document.getElementById('poem-filter-info');
+      var parts=[];
+      if(rec.keyword.trim()) parts.push('搜索「'+rec.keyword.trim()+'」');
+      if(rec.theme) parts.push('主题：'+themeName(rec.theme));
+      parts.push('匹配 '+filtered.length.toLocaleString()+' 首');
+      el.textContent=parts.join(' · ');
+    }
+    function renderThemeChips(){
+      var box=document.getElementById('poem-theme-chips');
+      box.innerHTML='';
+      var mk=function(key,label){
+        var b=document.createElement('button');
+        b.className='theme-chip'+(rec.theme===key?' on':'');
+        b.type='button';b.textContent=label;
+        b.addEventListener('click',function(){
+          rec.theme=(rec.theme===key)?'':key;
+          rec.current=0;
+          renderThemeChips();applyFilter();
+          if(rec.playing){bumpGen();clearTimers();stopSpeech();setPlaying(true);speakCurrent();}
+        });
+        box.appendChild(b);
+      };
+      mk('','全部');
+      THEME_DEFS.forEach(function(d){mk(d.key,d.name);});
+    }
+
+    // ===== 收藏 =====
+    function updateFavBtn(p){
+      var btn=document.getElementById('poem-fav');
+      var key=p.title+'|'+p.author;
+      var on=rec.favs.indexOf(key)>=0;
+      btn.textContent=on?'★ 已收藏':'☆ 收藏';
+      btn.classList.toggle('on',on);
+    }
+    document.getElementById('poem-fav').addEventListener('click',function(){
+      if(!filtered.length) return;
+      var p=filtered[rec.current],key=p.title+'|'+p.author;
+      var i=rec.favs.indexOf(key);
+      if(i>=0) rec.favs.splice(i,1); else rec.favs.push(key);
+      storeSet(SK.favs,JSON.stringify(rec.favs));
+      updateFavBtn(p);
+    });
+
+    // ===== 事件绑定 =====
+    document.getElementById('poem-play').addEventListener('click',function(){
+      if(!filtered.length) return;
+      if(rec.playing){setPlaying(false);}
+      else{setPlaying(true);speakCurrent();}
+    });
+    document.getElementById('poem-prev').addEventListener('click',function(){
+      if(!filtered.length) return;
+      bumpGen();clearTimers();stopSpeech();
+      rec.current=(rec.current-1+filtered.length)%filtered.length;rec.round=0;
+      showCurrent();
+      if(rec.playing) speakCurrent();
+    });
+    document.getElementById('poem-next').addEventListener('click',function(){
+      if(!filtered.length) return;
+      bumpGen();clearTimers();stopSpeech();
+      rec.current=(rec.current+1)%filtered.length;rec.round=0;
+      showCurrent();
+      if(rec.playing) speakCurrent();
+    });
+    var searchEl=document.getElementById('poem-search'),searchTimer=null;
+    searchEl.addEventListener('input',function(){
+      var v=this.value;
+      if(searchTimer) clearTimeout(searchTimer);
+      searchTimer=setTimeout(function(){
+        rec.keyword=v;rec.current=0;applyFilter();
+        if(rec.playing){bumpGen();clearTimers();stopSpeech();speakCurrent();}
+      },220);
+    });
+    document.getElementById('poem-search-clear').addEventListener('click',function(){
+      searchEl.value='';rec.keyword='';rec.current=0;applyFilter();
+    });
+    document.getElementById('poem-repeat').addEventListener('change',function(){
+      rec.repeat=clampRepeat(this.value);storeSet(SK.repeat,String(rec.repeat));
+    });
+    document.getElementById('poem-pinyin').addEventListener('change',function(){
+      rec.pinyinOn=this.checked;storeSet(SK.pinyin,rec.pinyinOn?'1':'0');
+      document.getElementById('poem-card').classList.toggle('pinyin-on',rec.pinyinOn);
+      if(filtered.length) showCurrent();
+    });
+    document.getElementById('poem-progress').addEventListener('change',function(){
+      rec.progressOn=this.checked;storeSet(SK.progress,rec.progressOn?'1':'0');
+    });
+    document.getElementById('poem-resume').addEventListener('change',function(){
+      rec.resumeMode=this.checked;storeSet(SK.resume,rec.resumeMode?'1':'0');
+    });
+    document.getElementById('poem-voice').addEventListener('change',function(){
+      rec.voiceOn=this.checked;storeSet(SK.voice,rec.voiceOn?'1':'0');
+    });
+    window.addEventListener('resize',function(){fitFont();});
+
+    // ===== 启动 =====
+    function boot(){
+      document.getElementById('loading').classList.add('hidden');
+      initPinyin();
+      rec.repeat=clampRepeat(storeGet(SK.repeat,'1'));
+      rec.pinyinOn=storeGet(SK.pinyin,'1')!=='0';
+      rec.progressOn=storeGet(SK.progress,'1')!=='0';
+      rec.voiceOn=storeGet(SK.voice,'1')!=='0';
+      rec.resumeMode=storeGet(SK.resume,'0')==='1';
+      try{rec.favs=JSON.parse(storeGet(SK.favs,'[]'))||[];}catch(e){rec.favs=[];}
+      document.getElementById('poem-repeat').value=String(rec.repeat);
+      document.getElementById('poem-pinyin').checked=rec.pinyinOn;
+      document.getElementById('poem-progress').checked=rec.progressOn;
+      document.getElementById('poem-voice').checked=rec.voiceOn;
+      document.getElementById('poem-resume').checked=rec.resumeMode;
+      document.getElementById('poem-card').classList.toggle('pinyin-on',rec.pinyinOn);
+
+      var raw=window.QTS_DATA||[];
+      allPoems=raw.map(function(x){
+        var lines=String(x[2]||'').split('\n').filter(function(s){return s.trim();});
+        var p={title:x[0]||'',author:x[1]||'',lines:lines};
+        p.themes=classifyPoem(p);
+        return p;
+      });
+      filtered=allPoems;
+      renderThemeChips();
+      var start=0;
+      if(rec.resumeMode){var n=parseInt(storeGet(SK.index,'0'),10);if(!isNaN(n)&&n>0&&n<allPoems.length)start=n;}
+      rec.current=start;
+      showCurrent();
+      updateStatus('就绪');
+    }
+    var tries=0;
+    var wait=setInterval(function(){
+      tries++;
+      if(window.__QTS_DATA_READY||window.QTS_DATA){clearInterval(wait);try{boot();}catch(e){document.getElementById('loadingText').textContent='加载失败：'+e.message;}}
+      else if(window.__QTS_DATA_ERROR||tries>200){clearInterval(wait);document.getElementById('loadingText').textContent='加载失败，请刷新重试';}
+      else{document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+(tries*5)+'%';}
+    },150);
+  })();
+  </script>
+</body>
+</html>
