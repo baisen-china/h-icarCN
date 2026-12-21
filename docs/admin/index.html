@@ -78,6 +78,14 @@
   table.st th { color:#888; font-weight:normal; background:#fafafa; }
   table.st td.num { text-align:right; font-variant-numeric:tabular-nums; }
   .st-sec { font-size:14px; font-weight:600; margin:18px 0 8px; color:#333; }
+  .st-bar { height:6px; background:#eef3fb; border-radius:3px; overflow:hidden; margin:4px 0 2px; }
+  .st-bar > i { display:block; height:100%; background:#1989fa; border-radius:3px; }
+  .st-tag { display:inline-block; padding:2px 9px; border-radius:10px; background:#eef3fb; color:#1989fa; font-size:12px; white-space:nowrap; }
+  .st-hours { display:flex; align-items:flex-end; gap:2px; height:96px; background:#fff; padding:10px 8px 0; border:1px solid #eee; border-radius:10px; }
+  .st-hours .h { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0; }
+  .st-hours .h .b { width:100%; background:#1989fa; border-radius:2px 2px 0 0; min-height:2px; }
+  .st-hours .h .l { font-size:9px; color:#aaa; margin-top:3px; height:12px; }
+  .st-note { color:#b26a00; background:#fff8e8; border:1px solid #ffe4b3; border-radius:8px; padding:8px 12px; font-size:12px; margin-bottom:12px; }
 </style>
 </head>
 <body>
@@ -235,30 +243,84 @@ async function renderStats() {
     const d = await api('stats', { days: statsDays });
     if (d.error) throw new Error(d.error);
     const daily = d.daily || [], pages = d.pages || [];
+    const channels = d.channels || [], devices = d.devices || [];
+    const hours = d.hours || [], hosts = d.hosts || [];
+    const totalPv = d.totalPv || 0;
+
     // 顶部总量卡片
     const cards = '<div class="stat-cards">' +
-      '<div class="stat-box"><div class="n">' + (d.totalPv||0).toLocaleString() + '</div><div class="l">总访问次数 PV</div></div>' +
+      '<div class="stat-box"><div class="n">' + totalPv.toLocaleString() + '</div><div class="l">总访问次数 PV</div></div>' +
       '<div class="stat-box"><div class="n">' + (d.totalUv||0).toLocaleString() + '</div><div class="l">独立访客数（去重设备）</div></div>' +
       '<div class="stat-box"><div class="n">' + pages.length + '</div><div class="l">被访问页面数</div></div>' +
+      '<div class="stat-box"><div class="n">' + (d.avgDepth||0) + '</div><div class="l">人均浏览模块数</div></div>' +
       '</div>';
+
     // 天数选择
     const ctrl = '<div class="stat-ctrl"><span>查询范围</span>' +
       '<select id="st-days">' +
       [7,14,30,60,90].map(n => '<option value="'+n+'"'+(n===statsDays?' selected':'')+'>近 '+n+' 天</option>').join('') +
       '</select><span class="stat-hint">'+(d.truncated?'⚠️ 数据量过大，仅统计最近5万条':'统计区间 '+d.since+' 起（北京时间）')+' · PV=打开次数，UV=去重设备数</span></div>';
+
     // 每日趋势表（倒序，最近在前）
     const dailyRows = daily.slice().reverse().map(r =>
-      '<tr><td>'+r.date+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
+      '<tr><td>'+r.date+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td><td class="num">'+(r.newUv||0)+'</td><td class="num">'+(r.returningUv||0)+'</td></tr>').join('');
     const dailyTable = '<div class="st-sec">每日访问</div>' +
-      (dailyRows ? '<table class="st"><thead><tr><th>日期</th><th style="width:120px">访问次数 PV</th><th style="width:120px">独立访客 UV</th></tr></thead><tbody>'+dailyRows+'</tbody></table>'
+      (dailyRows ? '<table class="st"><thead><tr><th>日期</th><th style="width:110px">访问次数 PV</th><th style="width:110px">独立访客 UV</th><th style="width:100px">新访客</th><th style="width:100px">回访</th></tr></thead><tbody>'+dailyRows+'</tbody></table>'
        : '<div class="empty">该区间暂无访问数据</div>');
+
     // 分模块表
     const pageRows = pages.map(r =>
       '<tr><td>'+esc(r.page)+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
     const pageTable = '<div class="st-sec">各页面访问量</div>' +
       (pageRows ? '<table class="st"><thead><tr><th>页面</th><th style="width:120px">访问次数 PV</th><th style="width:120px">独立设备数</th></tr></thead><tbody>'+pageRows+'</tbody></table>'
        : '<div class="empty">暂无数据</div>');
-    el.innerHTML = cards + ctrl + dailyTable + pageTable;
+
+    // 维度未启用提示（数据库尚未加列）
+    const dimNote = d.extraFields ? '' :
+      '<div class="st-note">⚠️ 来源渠道 / 设备类型维度需要先在数据库添加对应字段（见部署说明第 2 步）。加好后 1 小时内自动恢复，无需改代码。</div>';
+
+    // 来源渠道分布
+    const chanRows = channels.map(r => {
+      const pct = totalPv ? Math.round(r.pv / totalPv * 100) : 0;
+      return '<tr><td><span class="st-tag">'+esc(r.label||r.channel)+'</span></td>'+
+             '<td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td>'+
+             '<td style="width:180px"><div class="st-bar"><i style="width:'+pct+'%"></i></div>'+
+             '<span style="font-size:11px;color:#999">'+pct+'%</span></td></tr>';
+    }).join('');
+    const chanTable = '<div class="st-sec">来源渠道分布</div>' +
+      (chanRows ? '<table class="st"><thead><tr><th>渠道</th><th style="width:100px">访问次数 PV</th><th style="width:100px">独立设备数</th><th style="width:180px">占比</th></tr></thead><tbody>'+chanRows+'</tbody></table>'
+       : '<div class="empty">暂无数据</div>');
+
+    // 设备类型分布
+    const devRows = devices.map(r => {
+      const pct = totalPv ? Math.round(r.pv / totalPv * 100) : 0;
+      return '<tr><td><span class="st-tag">'+esc(r.label||r.type)+'</span></td>'+
+             '<td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td>'+
+             '<td style="width:180px"><div class="st-bar"><i style="width:'+pct+'%"></i></div>'+
+             '<span style="font-size:11px;color:#999">'+pct+'%</span></td></tr>';
+    }).join('');
+    const devTable = '<div class="st-sec">设备类型分布</div>' +
+      (devRows ? '<table class="st"><thead><tr><th>设备</th><th style="width:100px">访问次数 PV</th><th style="width:100px">独立设备数</th><th style="width:180px">占比</th></tr></thead><tbody>'+devRows+'</tbody></table>'
+       : '<div class="empty">暂无数据</div>');
+
+    // 24 小时热力
+    const maxH = hours.reduce(function(m,h){ return Math.max(m, h.pv||0); }, 0) || 1;
+    const hourBars = hours.map(h => {
+      const pct = Math.max(2, Math.round((h.pv||0) / maxH * 100));
+      const lbl = (h.hour % 3 === 0) ? String(h.hour) : '';
+      return '<div class="h" title="'+h.hour+':00 · '+(h.pv||0)+' 次访问">'+
+             '<div class="b" style="height:'+pct+'%"></div><div class="l">'+lbl+'</div></div>';
+    }).join('');
+    const hourTable = '<div class="st-sec">24 小时访问分布（北京时间）</div>' +
+      (hours.length ? '<div class="st-hours">'+hourBars+'</div>' : '<div class="empty">暂无数据</div>');
+
+    // 来源域名 TOP
+    const hostRows = hosts.map(r =>
+      '<tr><td>'+esc(r.host)+'</td><td class="num">'+r.pv+'</td></tr>').join('');
+    const hostTable = hosts.length ? '<div class="st-sec">来源域名 TOP 10</div>' +
+      '<table class="st"><thead><tr><th>域名</th><th style="width:120px">访问次数</th></tr></thead><tbody>'+hostRows+'</tbody></table>' : '';
+
+    el.innerHTML = cards + ctrl + dimNote + dailyTable + pageTable + chanTable + devTable + hourTable + hostTable;
     document.getElementById('st-days').onchange = function () {
       statsDays = Number(this.value);
       renderStats();
