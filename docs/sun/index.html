@@ -516,6 +516,14 @@
         // 鼠标移动事件监听
         window.addEventListener('mousemove', onMouseMove, false);
     </script>
+<!-- 离线缓存：首次访问后本地缓存，离线可用；改静态资源时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 
 </html>
