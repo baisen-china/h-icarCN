@@ -492,9 +492,8 @@
     function loadChunks(){
       var manifest=window.QTS_MANIFEST||[];
       if(!manifest.length){document.getElementById('loadingText').textContent='数据清单加载失败，请刷新重试';return;}
-      var loaded=0,failed=false;
+      var loaded=0;
       var done=function(){
-        if(failed){document.getElementById('loadingText').textContent='部分数据加载失败，请刷新重试';return;}
         var all=[];
         for(var i=0;i<manifest.length;i++){
           var chunk=window['__QTS_CHUNK_'+i];
@@ -504,17 +503,30 @@
         document.getElementById('loadingText').textContent='数据就绪，正在整理…';
         setTimeout(function(){try{boot();}catch(e){document.getElementById('loadingText').textContent='加载失败：'+e.message;}},50);
       };
-      manifest.forEach(function(fn,i){
-        var sc=document.createElement('script');
-        sc.src=fn;
-        sc.onload=function(){
-          loaded++;
-          document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+Math.round(loaded/manifest.length*100)+'%';
-          if(loaded===manifest.length) done();
+      // 串行加载，每片失败自动重试 2 次，避免并行请求在慢网络下互相拖垮
+      var loadOne=function(i){
+        if(i>=manifest.length){done();return;}
+        if(window['__QTS_CHUNK_'+i]){loaded++;loadOne(i+1);return;}
+        var attempts=0;
+        var tryLoad=function(){
+          attempts++;
+          var sc=document.createElement('script');
+          sc.src=manifest[i]+'?v='+i;
+          sc.onload=function(){
+            loaded++;
+            document.getElementById('loadingText').textContent='正在加载全唐诗 57,603 首… '+Math.round(loaded/manifest.length*100)+'%';
+            loadOne(i+1);
+          };
+          sc.onerror=function(){
+            document.head.removeChild(sc);
+            if(attempts<3) tryLoad();
+            else document.getElementById('loadingText').textContent='第 '+(i+1)+' 片数据加载失败，请刷新重试';
+          };
+          document.head.appendChild(sc);
         };
-        sc.onerror=function(){failed=true;document.getElementById('loadingText').textContent='数据加载失败，请刷新重试';};
-        document.head.appendChild(sc);
-      });
+        tryLoad();
+      };
+      loadOne(0);
     }
     loadChunks();
   })();
