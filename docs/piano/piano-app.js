@@ -23,11 +23,18 @@
     // 选曲：默认「全部」，四个分类常驻可见
     songCat: 'all',
     // 延音踏板按模式记忆：初级默认关，进阶 / 熟练默认开
-    pedalBasic: false, pedalAdvanced: true, pedalProficient: true
+    pedalBasic: false, pedalAdvanced: true, pedalProficient: true,
+    // 延音配置版本：v1 的档位逻辑有缺陷，升级时统一重置为严格默认值
+    pedalCfgV: 2
   };
   var CFG = {};
   try { CFG = Object.assign({}, DEF, JSON.parse(localStorage.getItem(STORE) || '{}')); }
   catch (e) { CFG = Object.assign({}, DEF); }
+  // 旧版本写入的延音档位不可信（曾被「开始即关」「失焦重置」污染），统一回到严格默认
+  if (CFG.pedalCfgV !== 2) {
+    CFG.pedalBasic = false; CFG.pedalAdvanced = true; CFG.pedalProficient = true;
+    CFG.pedalCfgV = 2;
+  }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(CFG)); } catch (e) {} }
 
   var RANGES = {
@@ -253,8 +260,8 @@
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Space') {
       e.preventDefault();
-      // 空格为「临时」延音：按下临时开启，松开恢复当前模式的延音状态
-      if (!spaceHeld) { spaceHeld = true; spaceWas = Audio.isPedal(); setPedal(true); }
+      // 空格为「临时」延音：按下临时开启，松开恢复当前模式的延音状态（不写入记忆）
+      if (!spaceHeld) { spaceHeld = true; spaceWas = pedalState; setPedal(true); }
       return;
     }
     var midi = REV[e.key.toLowerCase()];
@@ -274,28 +281,46 @@
     if (type === 'on') press(midi, findKey(midi), true);
     else release(midi);
   });
-  // ---------- 延音踏板：按模式记忆，默认初级关 / 进阶·熟练开 ----------
+  // ---------- 延音踏板 ----------
+  // 规则（严格）：
+  //   1. 默认档位按模式固定：初级关 / 进阶开 / 熟练开
+  //   2. 只有用户主动切换延音开关（点按钮或踩外接踏板）才记录到当前模式
+  //   3. 换曲、开始 / 停止 / 重来、失焦都不得改变档位
+  //   4. 切换模式时恢复该模式记住的值
+  var PEDAL_DEFAULT = { basic: false, advanced: true, proficient: true };
+  var PEDAL_MODE_CN = { basic: '初级', advanced: '进阶', proficient: '熟练' };
   var spaceHeld = false, spaceWas = false;
-  function pedalKey() {
-    var m = CFG.mode || 'basic';
+  var pedalState = false;          // 实际踏板状态（与音频引擎保持一致）
+  function pedalKey(mode) {
+    var m = mode || CFG.mode || 'basic';
     return 'pedal' + m.charAt(0).toUpperCase() + m.slice(1);
   }
-  function pedalDefault() {
-    var k = pedalKey();
-    if (typeof CFG[k] !== 'boolean') CFG[k] = (k === 'pedalBasic') ? false : true;
+  // 取某模式记住的档位；没有记录时回落到严格默认值
+  function pedalRemembered(mode) {
+    var m = mode || CFG.mode || 'basic';
+    var k = pedalKey(m);
+    if (typeof CFG[k] !== 'boolean') CFG[k] = !!PEDAL_DEFAULT[m];
     return CFG[k];
   }
+  function paintPedalBtn(on) {
+    var b = $('#pedalBtn');
+    if (!b) return;
+    b.classList.toggle('on', on);
+    b.textContent = on ? '🦶 延音：开' : '🦶 延音：关';
+    b.title = '延音踏板 · 当前「' + (PEDAL_MODE_CN[CFG.mode] || CFG.mode) + '」档位：' +
+      (on ? '开' : '关') + '（空格键为临时延音，松手恢复）';
+  }
+  // 设置实际踏板状态；persist=true 表示这是用户主动改动，需要记到当前模式
   function setPedal(on, persist) {
     on = !!on;
+    pedalState = on;
     if (on) Audio.pedalOn(); else Audio.pedalOff();
-    var b = $('#pedalBtn');
-    if (b) {
-      b.classList.toggle('on', on);
-      b.textContent = on ? '🦶 延音：开' : '🦶 延音：关';
-    }
+    paintPedalBtn(on);
     if (persist) { CFG[pedalKey()] = on; save(); }
   }
-  // 失焦 / 切后台时释放所有发声，但保留当前延音档位（档位是用户设定，不是临时状态）
+  // 外接踏板 / MIDI 踏板：状态与界面不一致时才同步，避免与按钮操作互相回灌
+  Audio.onPedal(function (on) { if (!!on !== pedalState) setPedal(on, true); });
+  // 失焦 / 切后台时只释放发声，延音档位保持不变（allOff 不再清踏板）
   window.addEventListener('blur', function () { Audio.allOff(); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) Audio.allOff();
@@ -718,7 +743,7 @@
     if (ses) ses.run = false;
     cancelAnimationFrame(state.raf);
     Audio.allOff();
-    setPedal(false);
+    // 注意：这里不碰延音。停止 / 重来 / 换曲都不应改变用户设定的延音档位
     clearHints();
     updateCtrlButtons();
   }
@@ -920,8 +945,9 @@
     $$('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
     $$('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + mode); });
     $('#chartCard').classList.remove('show');
-    // 延音按模式切换：初级默认关，进阶 / 熟练默认开（用户可再手动改，按模式各自记忆）
-    setPedal(pedalDefault());
+    // 延音按模式切换：初级默认关，进阶 / 熟练默认开；
+    // 用户手动改过的档位会按模式各自记住，这里恢复当前模式记住的值
+    setPedal(pedalRemembered(mode));
     if (mode === 'basic') {
       $('#basicNote').textContent = '—';
       $('#basicMeta').innerHTML = '按下任意琴键开始<br><b>电脑键盘：Z~M 低音 · A~J 中音 · Q~U 高音</b>';
@@ -993,7 +1019,7 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#exitFs')) closeFullscreen();
   });
-  $('#pedalBtn').addEventListener('click', function () { setPedal(!Audio.isPedal(), true); this.blur(); });
+  $('#pedalBtn').addEventListener('click', function () { setPedal(!pedalState, true); this.blur(); });
 
   // ---------- 初级设置 ----------
   $('#rangeSeg').addEventListener('click', function (e) {
