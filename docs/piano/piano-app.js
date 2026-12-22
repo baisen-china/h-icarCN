@@ -801,30 +801,56 @@
   }
   var state = { raf: 0 };
 
-  // ---------- 曲目按钮 ----------
+  // ---------- 曲目选择：类型 chip + 曲目 chip 同一容器横排 ----------
+  // 说明：目前每类曲目不多，先用横排 chip（类型在前、曲目紧随），省纵向空间；
+  //       以后「经典钢琴曲 / 流行音乐」条目变多，再把这里换成「类型 + 曲目」下拉。
+  var CATS = (function () {
+    var out = [], seen = {};
+    Songs.songs.forEach(function (s) { if (!seen[s.cat]) { seen[s.cat] = 1; out.push(s.cat); } });
+    return out;
+  })();
+
   function renderSongButtons() {
-    var html = '', lastCat = '';
+    var cur = Songs.songs[CFG.songIdx] || Songs.songs[0];
+    var html = '';
+    // 类型 chip（当前类型高亮）
+    CATS.forEach(function (c, ci) {
+      html += '<button class="chip cat-chip' + (c === cur.cat ? ' cat-on' : '') + '" data-cat="' + ci + '">' + c + '</button>';
+    });
+    // 当前类型下的曲目 chip，紧随类型横排
     Songs.songs.forEach(function (s, i) {
+      if (s.cat !== cur.cat) return;
       var star = '★'.repeat(s.tier);
-      if (s.cat !== lastCat) { html += '<div class="cat-sep">' + s.cat + '</div>'; lastCat = s.cat; }
       html += '<button class="chip' + (i === CFG.songIdx ? ' on' : '') + '" data-i="' + i + '">' +
         s.name + '<span class="tier">' + star + '</span></button>';
     });
     $('#songSeg').innerHTML = html;
     $('#songSeg2').innerHTML = html;
-    var s = Songs.songs[CFG.songIdx];
+    var s = cur;
     $('#songInfo').textContent = s.origin + ' · ' + s.bpm + ' BPM · ' + s.beatsPerBar + '/4 · 右手 ' +
       s.rhNotes.length + ' 音' + (s.lhNotes.length ? ' + 左手 ' + s.lhNotes.length + ' 音' : '');
     drawStaff();
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.chip[data-i]') : null;
-    if (!b) return;
+
+  function applySong(idx) {
+    if (idx == null || isNaN(idx) || idx < 0 || idx >= Songs.songs.length) return;
     resetSession('advanced');
     resetSession('proficient');
-    CFG.songIdx = +b.getAttribute('data-i'); save();
+    CFG.songIdx = idx; save();
     renderSongButtons();
     rebuildKeyboards();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-cat')) {
+      var cat = CATS[+b.getAttribute('data-cat')];
+      var list = Songs.songs.filter(function (s) { return s.cat === cat; });
+      if (list.length) applySong(Songs.songs.indexOf(list[0]));
+      return;
+    }
+    if (b.hasAttribute('data-i')) applySong(+b.getAttribute('data-i'));
   });
 
   // ---------- 模式切换 ----------
