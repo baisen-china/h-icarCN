@@ -38,17 +38,24 @@
   var MINIMAL_WINDOW = 60 * 60 * 1000;  // 降级窗口 1 小时
 
   // ---------- 基础工具 ----------
-  function getPage() {
-    var path = (location.pathname || '/').replace(/\/+$/, '');
-    var parts = path.split('/').filter(Boolean);
-    // /tangshi/index.html → tangshi；/tangshi/ → tangshi；根 → home
-    var name = parts.length ? parts[parts.length - 1] : 'home';
-    if (name === 'index.html' || name === 'index.htm') {
-      name = parts.length > 1 ? parts[parts.length - 2] : 'home';
+  // 模块口径：取路径第一段目录名作为模块标识。
+  //   /books/、/books/read.html、/books/html/b01.html → books（阅读页也计入「读书角」）
+  //   /jxc/index.html → jxc ；/piano/ → piano ；/ 或 /index.html → home
+  function moduleOf(pathname) {
+    var parts = (pathname || '/').replace(/\/+$/, '').split('/').filter(Boolean);
+    if (!parts.length) return 'home';
+    var first = parts[0] || '';
+    // 顶层是页面文件（如 /friends.html）→ 去掉扩展名
+    if (/\.(html?|htm)$/i.test(first)) {
+      var stem = first.replace(/\.(html?|htm)$/i, '');
+      if (!stem || stem === 'index') return 'home';
+      return stem.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'home';
     }
-    if (!name) name = 'home';
-    // 只保留安全字符
-    return name.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'home';
+    return first.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'home';
+  }
+
+  function getPage() {
+    return moduleOf(location.pathname);
   }
 
   function localDate() {
@@ -74,12 +81,7 @@
 
   // ---------- 维度采集 ----------
   function pageNameFromPath(pathname) {
-    var parts = (pathname || '/').replace(/\/+$/, '').split('/').filter(Boolean);
-    var name = parts.length ? parts[parts.length - 1] : 'home';
-    if (name === 'index.html' || name === 'index.htm') {
-      name = parts.length > 1 ? parts[parts.length - 2] : 'home';
-    }
-    return (name || 'home').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'home';
+    return moduleOf(pathname);
   }
 
   function pickChannel(ref) {
