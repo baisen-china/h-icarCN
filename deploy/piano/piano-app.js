@@ -19,7 +19,11 @@
     theme: 'light', mode: 'basic', timbre: 'grand', volume: 80, reverb: 22,
     win: 340, wrongSound: 'real', range: 'three', rangeTouched: false, base: 60, label: 'both',
     advTempo: 100, proTempo: 100, advKeyHint: true, advMetro: false, advDemo: false,
-    proHint: true, proMetro: false, proDemo: false, lh: false, songIdx: 2
+    proHint: true, proMetro: false, proDemo: false, lh: false, songIdx: 2,
+    // 选曲：默认「全部」，四个分类常驻可见
+    songCat: 'all',
+    // 延音踏板按模式记忆：初级默认关，进阶 / 熟练默认开
+    pedalBasic: false, pedalAdvanced: true, pedalProficient: true
   };
   var CFG = {};
   try { CFG = Object.assign({}, DEF, JSON.parse(localStorage.getItem(STORE) || '{}')); }
@@ -247,14 +251,22 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Space') { e.preventDefault(); setPedal(true); return; }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      // 空格为「临时」延音：按下临时开启，松开恢复当前模式的延音状态
+      if (!spaceHeld) { spaceHeld = true; spaceWas = Audio.isPedal(); setPedal(true); }
+      return;
+    }
     var midi = REV[e.key.toLowerCase()];
     if (midi == null) return;
     press(midi, findKey(midi));
     e.preventDefault();
   });
   document.addEventListener('keyup', function (e) {
-    if (e.code === 'Space') { setPedal(false); return; }
+    if (e.code === 'Space') {
+      if (spaceHeld) { spaceHeld = false; setPedal(spaceWas); }
+      return;
+    }
     var midi = REV[e.key.toLowerCase()];
     if (midi != null) release(midi);
   });
@@ -262,16 +274,31 @@
     if (type === 'on') press(midi, findKey(midi), true);
     else release(midi);
   });
-  function setPedal(on) {
+  // ---------- 延音踏板：按模式记忆，默认初级关 / 进阶·熟练开 ----------
+  var spaceHeld = false, spaceWas = false;
+  function pedalKey() {
+    var m = CFG.mode || 'basic';
+    return 'pedal' + m.charAt(0).toUpperCase() + m.slice(1);
+  }
+  function pedalDefault() {
+    var k = pedalKey();
+    if (typeof CFG[k] !== 'boolean') CFG[k] = (k === 'pedalBasic') ? false : true;
+    return CFG[k];
+  }
+  function setPedal(on, persist) {
+    on = !!on;
     if (on) Audio.pedalOn(); else Audio.pedalOff();
     var b = $('#pedalBtn');
-    b.classList.toggle('on', on);
-    b.textContent = on ? '🦶 延音：开' : '🦶 延音：关';
+    if (b) {
+      b.classList.toggle('on', on);
+      b.textContent = on ? '🦶 延音：开' : '🦶 延音：关';
+    }
+    if (persist) { CFG[pedalKey()] = on; save(); }
   }
-  // 失焦 / 切后台时强制释放踏板，防止空格 keyup 丢失造成延音卡住
-  window.addEventListener('blur', function () { setPedal(false); Audio.allOff(); });
+  // 失焦 / 切后台时释放所有发声，但保留当前延音档位（档位是用户设定，不是临时状态）
+  window.addEventListener('blur', function () { Audio.allOff(); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { setPedal(false); Audio.allOff(); }
+    if (document.hidden) Audio.allOff();
   });
 
   // ---------- 初级：迷你五线谱与历史 ----------
@@ -509,7 +536,7 @@
   }
   function drawStaff() {
     var s = ses && ses.mode === 'proficient' ? ses : previewSession();
-    var c = $('#scoreCanvas'), W = staffWidth(s.song), H = 230;
+    var c = $('#scoreCanvas'), W = staffWidth(s.song), H = 192;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     c.style.width = W + 'px'; c.style.height = H + 'px';
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -812,23 +839,49 @@
 
   function renderSongButtons() {
     var cur = Songs.songs[CFG.songIdx] || Songs.songs[0];
-    var html = '';
-    // 类型 chip（当前类型高亮）
-    CATS.forEach(function (c, ci) {
-      html += '<button class="chip cat-chip' + (c === cur.cat ? ' cat-on' : '') + '" data-cat="' + ci + '">' + c + '</button>';
+    var sel = CFG.songCat || 'all';
+    if (sel !== 'all' && CATS.indexOf(sel) < 0) sel = 'all';
+    CFG.songCat = sel;
+
+    // ---------- 类型行：四个分类 + 「全部」始终可见 ----------
+    var th = '<span class="sg-tag">类型</span>';
+    th += '<button class="chip cat-chip' + (sel === 'all' ? ' cat-on' : '') + '" data-cat="all">全部<i>' +
+      Songs.songs.length + '</i></button>';
+    CATS.forEach(function (c) {
+      var n = Songs.songs.filter(function (s) { return s.cat === c; }).length;
+      th += '<button class="chip cat-chip' + (sel === c ? ' cat-on' : '') + '" data-cat="' + c + '">' + c +
+        '<i>' + n + '</i></button>';
     });
-    // 当前类型下的曲目 chip，紧随类型横排
+
+    // ---------- 曲目行：选中的分类（全部 → 按分类分组列出全部） ----------
+    var ih = '', last = '';
     Songs.songs.forEach(function (s, i) {
-      if (s.cat !== cur.cat) return;
+      if (sel !== 'all') {
+        if (s.cat !== sel) return;
+      } else if (s.cat !== last) {
+        ih += '<div class="cat-sep">' + s.cat + '</div>'; last = s.cat;
+      }
       var star = '★'.repeat(s.tier);
-      html += '<button class="chip' + (i === CFG.songIdx ? ' on' : '') + '" data-i="' + i + '">' +
+      ih += '<button class="chip' + (i === CFG.songIdx ? ' on' : '') + '" data-i="' + i + '">' +
         s.name + '<span class="tier">' + star + '</span></button>';
     });
+
+    var html = '<div class="song-types">' + th + '</div>' +
+      '<div class="song-scroll"><div class="song-items">' + ih + '</div></div>';
     $('#songSeg').innerHTML = html;
     $('#songSeg2').innerHTML = html;
+    // 内容超出时给滚动区加渐隐提示
+    ['#songSeg', '#songSeg2'].forEach(function (sel) {
+      var sc = $(sel + ' .song-scroll'), it = $(sel + ' .song-items');
+      if (sc && it) sc.classList.toggle('more', it.scrollHeight > it.clientHeight + 2);
+    });
     var s = cur;
-    $('#songInfo').textContent = s.origin + ' · ' + s.bpm + ' BPM · ' + s.beatsPerBar + '/4 · 右手 ' +
-      s.rhNotes.length + ' 音' + (s.lhNotes.length ? ' + 左手 ' + s.lhNotes.length + ' 音' : '');
+    var info = s.origin + ' · ' + s.bpm + ' BPM · ' + s.beatsPerBar + '/4 · 右手 ' +
+      s.rhNotes.length + ' 音' + (s.lhNotes.length ? ' + 左手 ' + s.lhNotes.length + ' 音' : '') +
+      ' · 曲库共 ' + Songs.songs.length + ' 首 / ' + CATS.length + ' 类';
+    var i1 = $('#songInfo'), i2 = $('#songInfo2');
+    if (i1) i1.textContent = info;
+    if (i2) i2.textContent = info;
     drawStaff();
   }
 
@@ -845,9 +898,15 @@
     var b = e.target.closest ? e.target.closest('.chip') : null;
     if (!b) return;
     if (b.hasAttribute('data-cat')) {
-      var cat = CATS[+b.getAttribute('data-cat')];
-      var list = Songs.songs.filter(function (s) { return s.cat === cat; });
-      if (list.length) applySong(Songs.songs.indexOf(list[0]));
+      var cat = b.getAttribute('data-cat');
+      CFG.songCat = cat; save();
+      var cur = Songs.songs[CFG.songIdx] || Songs.songs[0];
+      if (cat !== 'all' && cur.cat !== cat) {
+        // 换分类：自动切到该分类第一首
+        var list = Songs.songs.filter(function (s) { return s.cat === cat; });
+        if (list.length) { applySong(Songs.songs.indexOf(list[0])); return; }
+      }
+      renderSongButtons();
       return;
     }
     if (b.hasAttribute('data-i')) applySong(+b.getAttribute('data-i'));
@@ -861,6 +920,8 @@
     $$('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
     $$('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + mode); });
     $('#chartCard').classList.remove('show');
+    // 延音按模式切换：初级默认关，进阶 / 熟练默认开（用户可再手动改，按模式各自记忆）
+    setPedal(pedalDefault());
     if (mode === 'basic') {
       $('#basicNote').textContent = '—';
       $('#basicMeta').innerHTML = '按下任意琴键开始<br><b>电脑键盘：Z~M 低音 · A~J 中音 · Q~U 高音</b>';
@@ -932,7 +993,7 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#exitFs')) closeFullscreen();
   });
-  $('#pedalBtn').addEventListener('click', function () { setPedal(!Audio.isPedal()); this.blur(); });
+  $('#pedalBtn').addEventListener('click', function () { setPedal(!Audio.isPedal(), true); this.blur(); });
 
   // ---------- 初级设置 ----------
   $('#rangeSeg').addEventListener('click', function (e) {
