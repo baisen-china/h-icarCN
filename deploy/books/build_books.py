@@ -185,6 +185,7 @@ def epub_to_html(src_path, out_path, title):
     css = re.sub(r'url\(["\']?([^\)"\']+)["\']?\)', lambda mm: 'url()', css)  # 丢弃无法解析的资源引用
     out = '''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+<script src="/track.js" async></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s</title>
 <style>
