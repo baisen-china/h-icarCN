@@ -51,6 +51,12 @@ button.ghost{background:transparent}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;box-shadow:none}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chip .tier{opacity:.6;font-size:10px;margin-left:3px}
+/* 选曲区：类型 chip 与曲目 chip 同一容器横排，节省纵向行数 */
+.song-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0}
+.song-chips .chip{padding:4px 10px;font-size:11.5px}
+.cat-chip{border-style:dashed;color:var(--sub);font-weight:600}
+.cat-chip.cat-on{border-style:solid;border-color:var(--accent);background:var(--hl);color:var(--accent)}
+.song-chips .cat-sep{flex-basis:100%;margin:4px 0 0}
 .slider{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
 .slider input{width:90px;accent-color:var(--accent)}
 .sw{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);cursor:pointer;user-select:none}
@@ -268,7 +274,7 @@ body.kb-fullscreen{overflow:hidden}
   <section class="panel" id="panel-advanced">
     <div class="card">
       <h3>① 选一首曲子</h3>
-      <div class="chips" id="songSeg"></div>
+      <div class="song-chips" id="songSeg"></div>
       <p class="hint" id="songInfo" style="margin:8px 0 0"></p>
     </div>
     <div class="card">
@@ -307,7 +313,7 @@ body.kb-fullscreen{overflow:hidden}
   <section class="panel" id="panel-proficient">
     <div class="card">
       <h3>① 选曲 & 设置</h3>
-      <div class="chips" id="songSeg2"></div>
+      <div class="song-chips" id="songSeg2"></div>
       <div class="row left" style="margin-top:10px">
         <label class="sw"><input type="checkbox" id="proHint" checked>按键自动提示</label>
         <label class="sw"><input type="checkbox" id="proMetro">节拍器</label>
