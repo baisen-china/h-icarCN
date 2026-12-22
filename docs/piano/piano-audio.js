@@ -10,7 +10,7 @@
   var voices = {}, held = {}, soundOn = true, pedal = false;
   var config = { volume: 80, reverb: 22, timbre: 'grand' };
   var noiseBuf = null;
-  var midiCb = null, midiAccess = null, midiInputs = [];
+  var midiCb = null, midiAccess = null, midiInputs = [], pedalCb = null;
 
   // 各音色参数：泛音列 / 振幅 / 起音 / 衰减 / 持续 / 释音 / 非谐性 / 击弦噪声 / 低通截止
   var TIMBRES = {
@@ -126,7 +126,9 @@
   }
 
   function allOff() {
-    pedal = false;
+    // 踏板属于「设置」而不是「发声状态」：这里刻意不清 pedal。
+    // 否则停止跟弹 / 换曲 / 窗口失焦后延音档位会被悄悄重置，
+    // 界面还显示「开」而引擎已是「关」，两者失同步后就再也关不掉。
     Object.keys(demoTimers).forEach(function (k) { clearTimeout(demoTimers[k]); });
     demoTimers = {};
     Object.keys(voices).forEach(function (k) { kill(+k, voices[k], .06); });
@@ -138,6 +140,12 @@
   function pedalOff() {
     pedal = false;
     Object.keys(held).forEach(function (k) { kill(+k, held[k], .25); delete held[k]; });
+  }
+  // 统一入口：设置踏板并通知外部（外部踏板 / MIDI 输入时界面与记忆同步）
+  function setPedal(on) {
+    on = !!on;
+    if (on) pedalOn(); else pedalOff();
+    if (pedalCb) { try { pedalCb(on); } catch (e) {} }
   }
 
   // 节拍器咔哒声
@@ -180,7 +188,7 @@
     var st = e.data[0] & 0xf0, d1 = e.data[1], d2 = e.data[2];
     if (st === 0x90 && d2 > 0 && midiCb) midiCb('on', d1, d2 / 127);
     else if (st === 0x80 || (st === 0x90 && d2 === 0)) { if (midiCb) midiCb('off', d1); }
-    else if (st === 0xb0 && d1 === 64) { if (d2 >= 64) pedalOn(); else pedalOff(); }
+    else if (st === 0xb0 && d1 === 64) { setPedal(d2 >= 64); }
   }
   function bindInputs() {
     midiInputs = [];
@@ -213,6 +221,7 @@
     setVolume: setVolume, getVolume: function () { return config.volume; },
     setReverb: setReverb, getReverb: function () { return config.reverb; },
     pedalOn: pedalOn, pedalOff: pedalOff, isPedal: function () { return pedal; },
+    setPedal: setPedal, onPedal: function (cb) { pedalCb = cb; },
     click: click, demo: demo,
     onMidi: function (cb) { midiCb = cb; },
     connectMidi: connectMidi,
