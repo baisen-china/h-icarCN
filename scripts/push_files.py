@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -76,13 +77,22 @@ def remote_tree():
     """拉取远程 master 的完整 tree，path -> blob sha"""
     import json as _json
     url = "https://api.github.com/repos/%s/git/trees/master?recursive=1" % REPO
-    with opener.open(urllib.request.Request(url, headers={
-        "Authorization": "token " + TOKEN,
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "workbuddy",
-    }), timeout=300) as r:
-        data = _json.loads(r.read().decode())
-    return {e["path"]: e["sha"] for e in data["tree"] if e["type"] == "blob"}
+    last_err = None
+    for attempt in range(4):
+        try:
+            with opener.open(urllib.request.Request(url, headers={
+                "Authorization": "token " + TOKEN,
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "workbuddy",
+            }), timeout=300) as r:
+                data = _json.loads(r.read().decode())
+            return {e["path"]: e["sha"] for e in data["tree"] if e["type"] == "blob"}
+        except Exception as e:
+            last_err = e
+            if attempt < 3:
+                print("     tree 重试 %d/3 (%s)" % (attempt + 1, type(e).__name__))
+                time.sleep(2 + attempt * 2)
+    raise last_err
 
 
 TREE = {}
