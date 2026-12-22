@@ -3,7 +3,7 @@
  * 首次访问后台缓存；以后打开静态资源全部走本地 Cache Storage，可离线使用。
  * 维护提示：若修改了静态资源或数据文件，请把 CACHE 版本号 +1 以强制更新缓存。
  */
-var CACHE = 'piano-v1';
+var CACHE = 'piano-v2';
 self.addEventListener('install', function (e) {
   e.waitUntil(self.skipWaiting());
 });
