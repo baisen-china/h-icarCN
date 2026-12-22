@@ -235,6 +235,32 @@ async function load(type) {
 }
 
 // ====== 访问统计页 ======
+// 模块标识（埋点记录的目录名）→ 模块简称
+const PAGE_CN = {
+  home: '首页',
+  areas: '行政区划',
+  baijiaxing: '百家姓',
+  bishun: '汉字笔顺',
+  books: '读书角',
+  calendar: '万年历',
+  earth: '3D地球仪',
+  element: '元素周期表',
+  game: '码头枪战',
+  ganzhi: '干支生肖',
+  jxc: '进销存',
+  leidian: '雷霆空战',
+  math: '口算练习',
+  plates: '车牌查询',
+  quantangshi: '全唐诗',
+  sanzijing: '三字经',
+  solar: '二十四节气',
+  songci: '宋词',
+  sun: '太阳系',
+  tangshi: '少儿学诗词',
+  admin: '管理后台'
+};
+// 显示用简称；未收录的模块回退到原始标识
+function pageLabel(p) { return PAGE_CN[p] || p; }
 let statsDays = 30;
 async function renderStats() {
   const el = document.getElementById('panel-stats');
@@ -270,9 +296,9 @@ async function renderStats() {
 
     // 分模块表
     const pageRows = pages.map(r =>
-      '<tr><td>'+esc(r.page)+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
+      '<tr><td title="'+esc(r.page)+'">'+esc(pageLabel(r.page))+'</td><td class="num">'+r.pv+'</td><td class="num">'+r.uv+'</td></tr>').join('');
     const pageTable = '<div class="st-sec">各页面访问量</div>' +
-      (pageRows ? '<table class="st"><thead><tr><th>页面</th><th style="width:120px">访问次数 PV</th><th style="width:120px">独立设备数</th></tr></thead><tbody>'+pageRows+'</tbody></table>'
+      (pageRows ? '<table class="st"><thead><tr><th>模块</th><th style="width:120px">访问次数 PV</th><th style="width:120px">独立设备数</th></tr></thead><tbody>'+pageRows+'</tbody></table>'
        : '<div class="empty">暂无数据</div>');
 
     // 维度未启用提示（数据库尚未加列）
@@ -314,9 +340,9 @@ async function renderStats() {
     const hourTable = '<div class="st-sec">24 小时访问分布（北京时间）</div>' +
       (hours.length ? '<div class="st-hours">'+hourBars+'</div>' : '<div class="empty">暂无数据</div>');
 
-    // 来源域名 TOP
+    // 来源域名 TOP（站内跳转时 host 记录的是来源模块标识，同样换成模块简称）
     const hostRows = hosts.map(r =>
-      '<tr><td>'+esc(r.host)+'</td><td class="num">'+r.pv+'</td></tr>').join('');
+      '<tr><td'+(PAGE_CN[r.host] ? ' title="'+esc(r.host)+'"' : '')+'>'+esc(pageLabel(r.host))+'</td><td class="num">'+r.pv+'</td></tr>').join('');
     const hostTable = hosts.length ? '<div class="st-sec">来源域名 TOP 10</div>' +
       '<table class="st"><thead><tr><th>域名</th><th style="width:120px">访问次数</th></tr></thead><tbody>'+hostRows+'</tbody></table>' : '';
 
