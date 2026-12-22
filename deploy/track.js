@@ -9,6 +9,8 @@
  *
  * 采集维度：
  *   page        页面标识（home / tangshi / areas ...）
+ *               主站为 hash 路由 SPA，#/pages/upload/upload → upload、#/pages/index/index → home，
+ *               站内切页会补记一次访问，因此「上传」等页面有独立访问量。
  *   channel     来源渠道：direct 直接访问 / search 搜索引擎 / social 社交与分享
  *                          / wechat 微信内置浏览器 / internal 站内跳转 / other 其他外链
  *   ref_host    来源域名；站内跳转时记录来源模块名
@@ -55,7 +57,33 @@
   }
 
   function getPage() {
+    var spa = spaModule() || domPage();
+    if (spa) return spa;
     return moduleOf(location.pathname);
+  }
+
+  // 主站是 hash 路由的单页应用（SPA）：#/pages/upload/upload → upload
+  // 站内各页（上传、排名等）因此能独立统计，而不是全部算成 home。
+  function spaModule(hash) {
+    var h = hash || location.hash || '';
+    if (!h || h === '#' || h === '#/') return '';
+    var path = h.replace(/^#/, '').replace(/^\//, '').split('?')[0];
+    var parts = path.split('/').filter(Boolean);
+    if (parts.length < 2 || parts[0] !== 'pages') return '';
+    var name = (parts[1] || '').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!name) return '';
+    return name === 'index' ? 'home' : name;
+  }
+
+  // DOM 兜底：uni-app 会把当前页写在 <uni-page data-page="..."> 上
+  function domPage() {
+    var el = document.querySelector('uni-page[data-page]');
+    if (!el) return '';
+    var parts = (el.getAttribute('data-page') || '').split('/').filter(Boolean);
+    if (parts.length < 2 || parts[0] !== 'pages') return '';
+    var name = parts[1].replace(/[^A-Za-z0-9_-]/g, '');
+    if (!name) return '';
+    return name === 'index' ? 'home' : name;
   }
 
   function localDate() {
@@ -80,7 +108,9 @@
   }
 
   // ---------- 维度采集 ----------
-  function pageNameFromPath(pathname) {
+  function pageNameFromPath(pathname, hash) {
+    var spa = spaModule(hash);
+    if (spa) return spa;
     return moduleOf(pathname);
   }
 
@@ -97,7 +127,7 @@
 
     // 站内跳转：记录来源模块，便于分析模块间流向
     if (here && host === here) {
-      return { channel: 'internal', host: pageNameFromPath(u.pathname) };
+      return { channel: 'internal', host: pageNameFromPath(u.pathname, u.hash) };
     }
     // 搜索引擎
     if (/(bing|google|baidu|sogou|so\.com|sm\.cn|duckduckgo|yandex|yahoo|naver|ecosia|brave|quark|360so|haosou)/i.test(host)) {
@@ -149,11 +179,11 @@
   }
 
   // ---------- 入队：每次页面加载记一条 ----------
-  function enqueue() {
+  function enqueue(page) {
     var src = pickChannel(document.referrer || '');
     var rec = {
       rid: Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), // 去重 id
-      page: getPage(),
+      page: String(page || getPage()).slice(0, 64),
       device_id: getDeviceId(),
       visit_date: localDate(),
       channel: src.channel,
@@ -248,7 +278,46 @@
   }
 
   // ---------- 启动 ----------
-  enqueue();
+  var lastPage = null;
+
+  // SPA 路由切换（首页 ⇄ 上传页 等）时补记一次访问
+  function recordRoute() {
+    var p = getPage();
+    if (p === lastPage) return;
+    lastPage = p;
+    enqueue(p);
+    flush();
+  }
+
+  function watchRoute() {
+    window.addEventListener('hashchange', function () { setTimeout(recordRoute, 80); });
+    window.addEventListener('popstate', function () { setTimeout(recordRoute, 80); });
+    // 兼容使用 pushState / replaceState 改路由的实现
+    ['pushState', 'replaceState'].forEach(function (k) {
+      var orig = history[k];
+      if (typeof orig !== 'function') return;
+      history[k] = function () {
+        var r = orig.apply(this, arguments);
+        setTimeout(recordRoute, 80);
+        return r;
+      };
+    });
+    // DOM 兜底：SPA 内跳转若未改 URL，靠 <uni-page data-page> 变化识别
+    if (window.MutationObserver && document.body) {
+      var timer = null;
+      var mo = new MutationObserver(function () {
+        // 非 SPA 页面直接忽略，避免在普通站点上做无谓的 DOM 查询
+        if (!document.querySelector('uni-page[data-page]')) return;
+        if (timer) return;                 // 合并 150ms 内的连续变更
+        timer = setTimeout(function () { timer = null; recordRoute(); }, 150);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-page'] });
+    }
+  }
+
+  lastPage = getPage();
+  enqueue(lastPage);
+  watchRoute();
   // 联网检测：优先用 online 事件补传；否则延迟兜底上报
   if (navigator.onLine !== false) {
     setTimeout(flush, FLUSH_DELAY);
