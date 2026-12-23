@@ -3,7 +3,7 @@
  * 安装时预缓存核心文件 → 第一次访问后即使立刻断网也能完整使用。
  * 维护提示：若修改了静态资源或数据文件，请把 CACHE 版本号 +1 以强制更新缓存。
  */
-var CACHE = 'piano-v5';
+var CACHE = 'piano-v6';
 var CORE = [
   './', './index.html', './piano-app.js', './piano-audio.js', './piano-songs.js',
   './manifest.json', './icon-192.png', './icon-512.png'
