@@ -113,6 +113,59 @@
       seq(72,'C3:4'), seq(76,'G2:4'), seq(80,'C3:4'), seq(84,'C3:4'))
   });
 
+  /* ── Ⅵ · 少儿民谣补充（江南童谣 / 校园合唱） ── */
+  SONGS.push({
+    id:'moli', name:'茉莉花', origin:'江苏民歌 · 江南童谣', cat:'基础练习 · 童谣', tier:2, bpm:88, beatsPerBar:4, key:'D',
+    rh: track(
+      seq(0,'F#4 F#4 A4 B4'), seq(4,'A4 F#4 A4:2'),
+      seq(8,'A4 F#4 A4 B4'), seq(12,'A4 F#4 A4:2'),
+      seq(16,'B4 A4 B4:2'), seq(20,'D5:2 A4 F#4'),
+      seq(24,'A4 F#4 A4 B4'), seq(28,'A4 F#4 A4:2'),
+      seq(32,'F#4 F#4 A4 B4'), seq(36,'A4 F#4 A4:2'),
+      seq(40,'A4 F#4 A4 B4'), seq(44,'A4 F#4 A4:2'),
+      seq(48,'B4 A4 B4:2'), seq(52,'D5:2 A4 F#4'),
+      seq(56,'A4 F#4 A4 B4'), seq(60,'A4 F#4 A4:2')),
+    lh: track(
+      seq(0,'D3:2 A3:2'), seq(4,'D3:2 A3:2'), seq(8,'D3:2 A3:2'), seq(12,'D3:2 A3:2'),
+      seq(16,'G3:2 D3:2'), seq(20,'G3:2 D3:2'), seq(24,'D3:2 A3:2'), seq(28,'D3:2 A3:2'),
+      seq(32,'D3:2 A3:2'), seq(36,'D3:2 A3:2'), seq(40,'D3:2 A3:2'), seq(44,'D3:2 A3:2'),
+      seq(48,'G3:2 D3:2'), seq(52,'G3:2 D3:2'), seq(56,'D3:2 A3:2'), seq(60,'D3:2 A3:2'))
+  });
+  SONGS.push({
+    id:'songbie', name:'送别', origin:'李叔同词 · 校园经典', cat:'基础练习 · 童谣', tier:2, bpm:72, beatsPerBar:4, key:'C',
+    rh: track(
+      seq(0,'G4 E4 G4 C5'), seq(4,'C5:2 A4:2'),
+      seq(8,'G4 E4 G4 D5'), seq(12,'D5:2 G4:2'),
+      seq(16,'G4 E4 G4 C5'), seq(20,'C5:2 A4:2'),
+      seq(24,'G4 E4 D4 C4'), seq(28,'C4:4'),
+      seq(32,'G4 E4 G4 C5'), seq(36,'C5:2 A4:2'),
+      seq(40,'G4 E4 G4 D5'), seq(44,'D5:2 G4:2'),
+      seq(48,'G4 E4 G4 C5'), seq(52,'C5:2 A4:2'),
+      seq(56,'G4 E4 D4 C4'), seq(60,'C4:4')),
+    lh: track(
+      seq(0,'C3:2 G3:2'), seq(4,'C3:2 E3:2'), seq(8,'G3:2 C3:2'), seq(12,'D3:2 G2:2'),
+      seq(16,'C3:2 G3:2'), seq(20,'C3:2 E3:2'), seq(24,'G2:2 C3:2'), seq(28,'C3:4'),
+      seq(32,'C3:2 G3:2'), seq(36,'C3:2 E3:2'), seq(40,'G3:2 C3:2'), seq(44,'D3:2 G2:2'),
+      seq(48,'C3:2 G3:2'), seq(52,'C3:2 E3:2'), seq(56,'G2:2 C3:2'), seq(60,'C3:4'))
+  });
+  SONGS.push({
+    id:'huaxiao', name:'划小船', origin:'江南童谣 · 校园合唱', cat:'基础练习 · 童谣', tier:1, bpm:92, beatsPerBar:4, key:'C',
+    rh: track(
+      seq(0,'G4 E4 G4 E4'), seq(4,'G4 E4 C4:2'),
+      seq(8,'D4 F4 E4 D4'), seq(12,'C4:2 D4 E4'),
+      seq(16,'G4 E4 G4 E4'), seq(20,'G4 E4 C4:2'),
+      seq(24,'D4 F4 G4 E4'), seq(28,'C4:4'),
+      seq(32,'G4 E4 G4 E4'), seq(36,'G4 E4 C4:2'),
+      seq(40,'D4 F4 E4 D4'), seq(44,'C4:2 D4 E4'),
+      seq(48,'G4 E4 G4 E4'), seq(52,'G4 E4 C4:2'),
+      seq(56,'D4 F4 G4 E4'), seq(60,'C4:4')),
+    lh: track(
+      seq(0,'C3:2 G3:2'), seq(4,'C3:2 E3:2'), seq(8,'D3:2 A2:2'), seq(12,'G2:2 C3:2'),
+      seq(16,'C3:2 G3:2'), seq(20,'C3:2 E3:2'), seq(24,'D3:2 G2:2'), seq(28,'C3:4'),
+      seq(32,'C3:2 G3:2'), seq(36,'C3:2 E3:2'), seq(40,'D3:2 A2:2'), seq(44,'G2:2 C3:2'),
+      seq(48,'C3:2 G3:2'), seq(52,'C3:2 E3:2'), seq(56,'D3:2 G2:2'), seq(60,'C3:4'))
+  });
+
   /* ── Ⅱ · 入门旋律 ── */
   SONGS.push({
     id:'ode', name:'欢乐颂', origin:'贝多芬《第九交响曲》主题 · A-B 完整两遍', tier:2, bpm:100, beatsPerBar:4, key:'C',
@@ -483,7 +536,7 @@
   // 既有曲目补齐分类标签
   SONGS.forEach(function (s) {
     if (s.cat) return;
-    s.cat = /^(scale-c|arp-c|twinkle|mary|twotigers)$/.test(s.id) ? '基础练习 · 童谣' :
+    s.cat = /^(scale-c|arp-c|twinkle|mary|twotigers|moli|songbie|huaxiao)$/.test(s.id) ? '基础练习 · 童谣' :
             /^(ode|birthday|jingle|laputa)$/.test(s.id) ? '入门旋律' : '经典钢琴曲';
   });
 
