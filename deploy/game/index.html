@@ -1,4 +1,5 @@
 <!doctype html>
+  <script src="/track.js" async></script>
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -6746,4 +6747,12 @@ errors ${window.__errors.length}${window.__errors.length?`
     if (document.hidden) { releaseAll(); touchId = null; base.style.opacity = '0'; }
   });
 })();
+</script>
+<!-- 离线缓存：首次下载后本地缓存，离线可玩；改版本时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>

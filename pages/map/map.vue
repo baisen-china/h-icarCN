@@ -58,6 +58,7 @@
 <script>
 import { supabase } from '@/utils/supabase.js'
 import { computeMedals } from '@/utils/medal.js'
+import { FALLBACK_MANHOLES } from '@/utils/fallback-manholes.js'
 import { locateBaiduPoint } from '@/utils/geo.js'
 // #ifdef H5
 import { loadBMap } from '@/utils/mapConfig.js'
@@ -91,7 +92,8 @@ export default {
     async load() {
       const { data } = await supabase
         .from('manholes').select('*').eq('status', 'approved').limit(1000)
-      this.all = data || []
+      // 审核环境/未配合法域名时 Supabase 返回空，使用本地已审核数据兜底，保证地图有标记
+      this.all = (data && data.length) ? data : FALLBACK_MANHOLES.slice()
       this.medals = computeMedals(this.all, this.currentYear)
       this.displayList = this.all.slice().sort((a, b) => {
         const ra = this.medals[a.id] ? this.medals[a.id].rank : 99

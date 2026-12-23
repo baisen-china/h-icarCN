@@ -10,6 +10,13 @@
 (function () {
   'use strict';
 
+  // 兜底：App.vue 的 <script setup> 用了 onLaunch / onAppShow / onAppHide 等 App 级钩子却未 import。
+  // HBuilderX 传统编译会自动注入这些全局钩子，Vite/CLI 编译不会，控制台会刷 ReferenceError。
+  // 这里补同名全局空函数消除报错；这些回调本就未执行，页面行为保持不变。
+  ['onLaunch', 'onAppShow', 'onAppHide', 'onExit', 'onLastPageBackPress'].forEach(function (n) {
+    if (typeof window[n] === 'undefined') window[n] = function () {};
+  });
+
   var SB = 'https://etxxigwpnhjjbebybdoz.supabase.co/rest/v1/';
   var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
   var STYLE_ID = 'home-enhance-style';
@@ -23,13 +30,37 @@
     '  .page > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
     '  .page > .list .card{margin-bottom:0;}',
     '}',
-    '.he-brand{margin:2px 2px 12px;padding:14px 18px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #dce9fb;border-radius:12px;overflow:hidden;}',
+    // 桌面端友链卡片被拉宽后原生 12px/10px 显小，单独放大；移动端(<768px)保持原样。
+    // 编译后样式带 [data-v-xxx] scoped 属性，用 !important 覆盖；克隆卡片同理。
+    '@media (min-width: 768px){',
+    '  .friend-heading{font-size:14px !important;}',
+    '  .friend-link .friend-icon{font-size:30px !important;}',
+    '  .friend-link .friend-title{font-size:15px !important;}',
+    '  .friend-link .friend-sub{font-size:12px !important;}',
+    '}',
+    // 品牌块必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
+    // 内部再有 flex 子元素时，inline 盒会被拆成多个 line box，每片都重复绘制圆角+渐变背景，
+    // 于是页面左上角出现两块孤立的浅蓝碎片（标题区反而是纯白）。强制 block 后只画一整块。
+    '.he-brand{display:block !important;margin:2px 2px 12px;padding:10px 18px;background:none;border:0;border-radius:0;overflow:visible;}',
     '.he-brand .he-brand-head{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;}',
     '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
     '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
-    '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
-    '.he-poem-track{will-change:transform;}',
+    '.he-brand .he-brand-about{display:inline-block;margin-top:8px;font-size:13px;color:#1989fa;text-decoration:none;}',
+    '.he-brand .he-brand-about:hover{color:#0a6ed1;}',
+    '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:130px !important;max-height:130px !important;min-height:130px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent);}',
+        // 关键：track 必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
+    // 而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在变但画面不动。
+    // 平移距离用 --poem-cycle 变量（运行时按「一个循环」的真实高度测量）：诗写 2 遍，一个循环走 2 次诗文。
+    // 动画挂在他 .he-anim 类上：等 --poem-cycle 量好后再加，避免首帧跳变。
+    '.he-poem-track{display:block !important;will-change:transform;}',
+    '.he-poem-track.he-anim{animation:he-poem-scroll 66s linear infinite;}',
+    '.he-poem:hover .he-poem-track{animation-play-state:paused;}',
+    '@keyframes he-poem-scroll{from{transform:translateY(0)}to{transform:translateY(var(--poem-cycle,-1196px))}}',
     '.he-poem-line{display:block;font-size:14px;line-height:26px;color:#334155;text-align:center;white-space:pre-wrap;}',
+    '.he-poem-gap{color:transparent;}',
+    // 分隔符：空行之间的「· · ·」，明确标出一遍诗的结束。
+    // 纯空白行在诗框上下渐隐遮罩里会与「文字被淡出」混淆，纯靠留白分不出首尾。
+    '.he-poem-sep{font-size:13px;letter-spacing:3px;color:#6d87a6 !important;}',
     /* 地图行重排：电脑端把地图+访客并入筛选行，移动端整行移到诗下方 */
     '.topbar.he-merged{display:none !important;}',
     '.filter.he-withbar{display:flex;align-items:center;gap:10px;}',
@@ -42,7 +73,15 @@
     '.he-detail{font-size:12px;color:#2b7cf6;text-decoration:none;font-weight:700;}',
     '.he-detail:active{opacity:.6;}',
     /* 详情页留言区留白，避免 fixed 的「我要留言」按钮盖住最后一条 */
-    '.comment-section{padding-bottom:100px !important;}'
+    '.comment-section{padding-bottom:100px !important;}',
+    /* 详情页大图：桌面端限宽居中，高度受视口限制（具体尺寸由 fitDetailHero 按图片比例算好写入）。
+       内部 div/img 保持 absolute + 100%，不改动定位，否则 uni-app 的图片加载逻辑会失效变灰。 */
+    'uni-image.hero.he-fit{margin:0 auto !important;display:block !important;overflow:hidden !important;border-radius:10px !important;}',
+    'uni-image.hero.he-fit > div:first-child,uni-image.hero.he-fit > img{width:100% !important;height:100% !important;object-fit:contain !important;background-size:100% 100% !important;}',
+    /* 首页：品牌块顶替原生导航栏（「沉默的井盖」小标题原本所在的位置） */
+    'body.he-home .uni-page-head{display:none !important;}',
+    'body.he-home uni-page-wrapper{margin-top:0 !important;padding-top:0 !important;}',
+    'body.he-home .he-brand{margin:14px 2px 8px !important;}'
   ].join('');
 
   // ---- 图片压缩：在数据层把 Supabase 原图 URL 改走 wsrv.nl 代理 ----
@@ -199,7 +238,20 @@
     return true;
   }
 
-  // ---- 品牌文案：改标题 + 列表上方加话术 ----
+  // ---- 品牌文案：改标题 + 品牌块顶替首页顶部导航栏 ----
+  // 找到首页所在的 uni-page 容器（首页特征：内部有 .page）
+  function findHomePage() {
+    var p = document.querySelector('.page');
+    while (p && p.tagName && p.tagName.toLowerCase() !== 'uni-page') p = p.parentElement;
+    return p;
+  }
+  // 路由判定：只有首页隐藏原生导航栏，详情页/上传页保持原样
+  function syncHomeMode() {
+    var h = location.hash || '';
+    var home = h === '' || h === '#/' || h.indexOf('#/pages/index/index') >= 0;
+    if (home) document.body.classList.add('he-home');
+    else document.body.classList.remove('he-home');
+  }
   function applyBrand() {
     if (document.title.indexOf('井盖龙虎榜') >= 0) {
       document.title = document.title.replace(/井盖龙虎榜/g, '沉默的井盖');
@@ -239,9 +291,18 @@
     p.textContent = '每一块井盖，都是一座城市的年轮。';
     head.appendChild(h); head.appendChild(p);
     brand.appendChild(head);
+    // 关于我们入口（点击跳转 /about/）
+    var aboutLink = document.createElement('a');
+    aboutLink.className = 'he-brand-about';
+    aboutLink.href = '/about/';
+    aboutLink.textContent = '关于我们 · 联系我们 →';
+    brand.appendChild(aboutLink);
 
     if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
     else anchor.parentNode.insertBefore(brand, anchor);
+    // 优先放到首页 uni-page 顶部：顶替原生导航栏（原小标题所在处）
+    var uniPage = findHomePage();
+    if (uniPage) uniPage.insertBefore(brand, uniPage.firstChild);
     return true;
   }
 
@@ -269,6 +330,14 @@
     '它们还是不说话',
     '只是终于被看见了'
   ];
+  // 结尾空行数：分清「这一遍唱完」与「下一遍开始」
+  var POEM_GAP = 2;
+  // 末尾补几行做无缝接缝：只需够填满可视区（3 行），留一行余量
+  var POEM_TAIL = 4;
+  // 两段空白之间插一个淡色分隔符「· · ·」。
+  // 纯空白行在诗框的上下渐隐遮罩里容易被误读成「没有内容」，
+  // 有一个明确的符号，读者才能一眼看出「这里是一遍诗的结尾」。
+  var POEM_SEP = 1;
 
   function applyPoem() {
     if (document.getElementById('he-poem')) return true;
@@ -279,7 +348,9 @@
     box.className = 'he-poem';
     var track = document.createElement('view');
     track.className = 'he-poem-track';
-    // 内容复制两遍，配合 translateY(-50%) 实现无缝循环
+
+    // 诗写两遍（复制 1 遍）：一个循环正好走 2 次诗文。
+    // 每遍诗结尾补 2 行空行 + 1 行分隔符 —— 让读者能分清「这一遍唱完了」与「下一遍开始了」。
     for (var rep = 0; rep < 2; rep++) {
       for (var i = 0; i < POEM.length; i++) {
         var line = document.createElement('text');
@@ -287,40 +358,56 @@
         line.textContent = POEM[i];
         track.appendChild(line);
       }
+      // 结尾留白 + 分隔符：让读者能分清「这一遍唱完了」与「下一遍开始了」。
+      // 布局为：留白 → 分隔符 → 留白。分隔符夹在两行空白中间，
+      // 滚动时能清楚看到「诗停了 → 分隔符 → 诗又起」。
+      for (var g = 0; g < POEM_GAP; g++) {
+        if (g === Math.floor(POEM_GAP / 2)) {
+          for (var sp = 0; sp < POEM_SEP; sp++) {
+            var sep = document.createElement('text');
+            sep.className = 'he-poem-line he-poem-sep';
+            sep.textContent = '\u00b7 \u00b7 \u00b7';
+            track.appendChild(sep);
+          }
+        }
+        var gap = document.createElement('text');
+        gap.className = 'he-poem-line he-poem-gap';
+        gap.textContent = '\u00a0';
+        track.appendChild(gap);
+      }
     }
+
+    // 无缝循环的关键：末尾补「开头几行」当接缝用。
+    // CSS animation 走到终点会瞬间跳回起点，若终点帧与起点帧画面一致就看不出跳变。
+    // 补的行数只需够填满可视区（3 行），多补一行留余量。
+    for (var t = 0; t < POEM_TAIL; t++) {
+      var tail = document.createElement('text');
+      tail.className = 'he-poem-line';
+      tail.textContent = POEM[t];
+      track.appendChild(tail);
+    }
+
     box.appendChild(track);
     // 插到地图行后面（紧跟 .topbar）
     topbar.parentNode.insertBefore(box, topbar.nextSibling);
-    startPoemScroll();
+
+    // 测量「一个循环」（2 遍诗 + 各自的留白与分隔符）的真实高度，交给 CSS 变量
+    var cycleH = 0;
+    var perCopy = POEM.length + POEM_GAP + POEM_SEP;
+    for (var k = 0; k < perCopy * 2; k++) {
+      var h = track.children[k].getBoundingClientRect().height;
+      if (h > 0) cycleH += h;
+    }
+    if (cycleH > 0) track.style.setProperty('--poem-cycle', (-cycleH) + 'px');
+    // 变量量好后再启动动画，避免首帧用 fallback 值导致跳变
+    track.className += ' he-anim';
     return true;
   }
 
-  // CSS animation 在 uni-app 的 <view> 自定义元素上不产生的 transform（实测 running 但 transform 不变），
-  // 改用 rAF 直接改 style.transform 驱动滚动。
-  var poemScrollStarted = false;
-  function startPoemScroll() {
-    if (poemScrollStarted) return;
-    poemScrollStarted = true;
-    var track = document.querySelector('.he-poem-track');
-    var box = document.getElementById('he-poem');
-    if (!track || !box) { poemScrollStarted = false; return; }
-    var offset = 0, last = 0, paused = false;
-    box.addEventListener('mouseenter', function () { paused = true; });
-    box.addEventListener('mouseleave', function () { paused = false; });
-    function frame(ts) {
-      if (!last) last = ts;
-      var dt = ts - last; last = ts;
-      if (!paused && document.visibilityState !== 'hidden') {
-        // 速度：约 30s 走完一整轮（42 行 × 26px / 2 = 546px）
-        offset += dt * (546 / 30000);
-        var half = (track.scrollHeight || track.children.length * 26) / 2;
-        if (half > 0 && offset >= half) offset -= half;
-        track.style.transform = 'translateY(' + (-offset) + 'px)';
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
+  // 滚动由 CSS animation 驱动（.he-poem-track 上的 he-poem-scroll）。
+  // 此前用 rAF 改内联 transform 驱动，但 track 是 createElement('view') 造出的未知元素，
+  // 默认 display:inline，而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在涨画面不动。
+  // 现已强制 display:block，CSS 动画正常工作。
 
   // 地图行重排：
   // 电脑端(>=768px)：把 .mapbtn 移到 .filter 开头、.idbar 移到 .filter 末尾，原 .topbar 隐藏
@@ -357,21 +444,45 @@
     }
   }
 
-  // 话术块若最初插在 #app 顶部，数据加载后移到列表/筛选器上方
+  // 详情页大图适配：按图片真实宽高比限制尺寸，避免桌面端铺满全屏。
+  // uni-app 的 mode="widthFix" 会按屏幕宽度算出一个内联 height（如 1440px 宽→1080px 高），
+  // 在桌面宽屏上这张小图被放大到铺满第一屏，信息全被挤下去。
+  // 这里按 naturalWidth/Height 等比缩放，同时受「最大宽 820」和「视口高度约 72%」双约束——
+  // 横图和竖图都不会变形，且一屏内能同时看到图片和文字信息。
+  function fitDetailHero(force) {
+    var hero = document.querySelector('uni-image.hero');
+    if (!hero) return;
+    if (!force && hero.classList.contains('he-fit')) return;
+    var img = hero.querySelector('img');
+    if (!img) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return; // 图片还没加载完，下次轮询再试
+    var maxW = window.innerWidth >= 768 ? 820 : window.innerWidth;
+    var maxH = Math.max(240, Math.round(window.innerHeight * 0.72));
+    var scale = Math.min(maxW / w, maxH / h);
+    var targetW = Math.round(w * scale);
+    var targetH = Math.round(h * scale);
+    hero.style.setProperty('width', targetW + 'px', 'important');
+    hero.style.setProperty('height', targetH + 'px', 'important');
+    hero.classList.add('he-fit');
+  }
+
+  // 品牌块始终置于首页顶部（顶替原生导航栏），幂等
   function repositionBrand() {
     var brand = document.getElementById('he-brand');
-    if (!brand || !brand.parentNode || brand.parentNode.id !== 'app') return;
-    var target = document.querySelector('.page > .list') ||
-                 document.querySelector('.list') ||
-                 document.querySelector('.empty') ||
-                 document.querySelector('.filter');
-    if (target && target.parentNode) target.parentNode.insertBefore(brand, target);
+    if (!brand) return;
+    var uniPage = findHomePage();
+    if (uniPage && brand.parentNode !== uniPage) uniPage.insertBefore(brand, uniPage.firstChild);
   }
 
   function start() {
     hookFetch();
     hookXHR();
     addStyle();
+    syncHomeMode();
+    if (window.addEventListener) {
+      window.addEventListener('hashchange', syncHomeMode);
+    }
     var n = 0;
     var brandDone = false;
     var poemDone = false;
@@ -391,10 +502,16 @@
       var rzTimer;
       window.addEventListener('resize', function () {
         clearTimeout(rzTimer);
-        rzTimer = setTimeout(arrangeTopbar, 120);
+        rzTimer = setTimeout(function () {
+          arrangeTopbar();
+          fitDetailHero(true); // 窗口变化时按新视口重算详情页大图
+        }, 120);
       });
     }
     setInterval(arrangeTopbar, 1000);
+    // 详情页大图适配：独立长期轮询（详情页无 brand/poem，主轮询会提前结束）
+    fitDetailHero();
+    setInterval(fitDetailHero, 300);
 
     // 筛选/排序后列表重渲染：补装饰
     setTimeout(function () {

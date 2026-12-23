@@ -2,6 +2,7 @@
 <html>
 
 <head>
+  <script src="/track.js" async></script>
     <title>完整太阳系模拟系统</title>
     <style>
         body {
@@ -77,6 +78,35 @@
         #virtual-cursor::after {
             top: 50%; left: -7px; right: -7px; height: 1px; transform: translateY(-50%);
         }
+
+        /* 操作提示：底部居中，不拦截触摸，不遮挡拖拽准星 */
+        #view-tip {
+            position: fixed;
+            left: 14px;
+            bottom: 14px;
+            z-index: 999;
+            max-width: calc(100vw - 24px);
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .55);
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.4;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+        }
+        #view-tip .tip-touch { display: none; }
+        @media (hover: none) and (pointer: coarse) {
+            #view-tip .tip-desktop { display: none; }
+            #view-tip .tip-touch { display: inline; }
+        }
+        @media (max-width: 480px) {
+            #view-tip { left: 10px; bottom: 10px; padding: 5px 10px; font-size: 11px; }
+        }
     </style>
 </head>
 
@@ -102,6 +132,11 @@
     <div id="star-name"></div>
     <!-- 移动端虚拟光标（小鼠标） -->
     <div id="virtual-cursor" aria-hidden="true"></div>
+    <!-- 操作提示：电脑端鼠标 / 手机端手势，按设备自动切换 -->
+    <div id="view-tip" aria-hidden="true">
+        <span class="tip-desktop">鼠标左键拖动翻转视角 · 滚轮缩放 · 右键平移</span>
+        <span class="tip-touch">单指拖动翻转视角 · 双指捏合缩放 / 平移</span>
+    </div>
     <script src="./lib/three.min.js"></script>
     <script src="./lib/OrbitControls.js"></script>
 
@@ -482,6 +517,14 @@
         // 鼠标移动事件监听
         window.addEventListener('mousemove', onMouseMove, false);
     </script>
+<!-- 离线缓存：首次访问后本地缓存，离线可用；改静态资源时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 
 </html>

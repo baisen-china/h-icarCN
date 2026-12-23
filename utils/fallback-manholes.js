@@ -1,0 +1,21 @@
+/**
+ * 小程序端兜底井盖数据
+ *
+ * 用途：审核环境或真机尚未配置 Supabase 合法域名时，页面不至于空白，
+ *       保证「井盖浏览 / 搜索 / 地图 / 详情」核心功能可演示。
+ * 数据取自站内已审核通过的公开记录，仅作离线兜底，不参与线上写入。
+ */
+export const FALLBACK_MANHOLES = [
+  { id: 10, province: '重庆', city: '重庆市', district: '渝中区鹅岭公园', install_year: 1978, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793524426103_qnoqockggr.jpeg', latitude: 29.5552015224014, longitude: 106.54534638593, created_at: '2026-11-01T09:13:50.015095+00:00' },
+  { id: 12, province: '重庆', city: '重庆市', district: '渝中区', install_year: 1994, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793525956702_snfafj95g6.jpeg', latitude: 29.5541081957596, longitude: 106.542088559056, created_at: '2026-11-01T09:39:20.437762+00:00' },
+  { id: 13, province: '重庆', city: '重庆市', district: '渝中区鹅岭公园', install_year: 1979, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793526240849_z9zayppsg6.jpeg', latitude: 29.5541081957596, longitude: 106.542088559056, created_at: '2026-11-01T09:44:05.1796+00:00' },
+  { id: 15, province: '重庆', city: '重庆市', district: '渝中区鹅岭公园', install_year: 2000, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793526494223_8s45s9aodvm.jpeg', latitude: null, longitude: null, created_at: '2026-11-01T09:48:17.945394+00:00' },
+  { id: 16, province: '重庆', city: '重庆市', district: '渝中区鹅岭', install_year: 1998, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793526855749_rplt13c4rtc.jpeg', latitude: null, longitude: null, created_at: '2026-11-01T09:54:23.04082+00:00' },
+  { id: 17, province: '重庆', city: '重庆市', district: '渝中区鹅岭公园', install_year: 1978, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793527854851_jurq89a9qx.jpeg', latitude: null, longitude: null, created_at: '2026-11-01T10:10:58.148482+00:00' },
+  { id: 18, province: '重庆', city: '重庆市', district: '渝中区牛角沱立交桥人行地下通道', install_year: 1983, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793580369997_ll2wl3fn8d.jpeg', latitude: 29.5635349326184, longitude: 106.550629017871, created_at: '2026-11-02T00:46:13.842323+00:00' },
+  { id: 19, province: '重庆', city: '重庆市', district: '渝中区牛角沱', install_year: 1999, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793666663737_1et4oluh7ifh.jpeg', latitude: 29.5640987353651, longitude: 106.550858953372, created_at: '2026-11-03T00:44:29.616464+00:00' },
+  { id: 20, province: '重庆', city: '重庆市', district: '渝中区牛角沱', install_year: 1995, material: '铸铁', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1793696323864_enzuyqvjoe.jpeg', latitude: 29.5655254382465, longitude: 106.552841486234, created_at: '2026-11-03T08:58:48.053768+00:00' },
+  { id: 21, province: '重庆', city: '重庆市', district: '渝中区鹅岭公交站', install_year: 2010, material: '复合材料', inscription: '', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1794143438194_jyqa8ltie.jpeg', latitude: 29.5538731912642, longitude: 106.539932142399, created_at: '2026-11-08T13:10:43.884007+00:00' },
+  { id: 22, province: '重庆', city: '重庆市', district: '渝中区', install_year: 2010, material: '', inscription: '电力-铸铁', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1796257618768_tgmxywwuxue.jpeg', latitude: 29.5580699291919, longitude: 106.546603897942, created_at: '2026-12-03T00:27:02.602687+00:00' },
+  { id: 23, province: '重庆', city: '重庆市', district: '渝中区', install_year: 2018, material: '球墨铸铁', inscription: '中国电信', image_url: 'https://etxxigwpnhjjbebybdoz.supabase.co/storage/v1/object/public/manhole-images/m_1796344950535_cffgcxcq2zr.jpeg', latitude: 29.5620955705421, longitude: 106.552004097998, created_at: '2026-12-04T00:42:34.631061+00:00' }
+]

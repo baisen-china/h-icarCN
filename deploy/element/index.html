@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script src="/track.js" async></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>元素周期表 · 少儿学习</title>
+<style>
+  :root{
+    --bg:#f6f1e7;--card:#fffdf8;--ink:#3b3024;--sub:#8b7a63;--accent:#a9762f;--line:#e8dcc4;
+    --shadow:0 2px 14px rgba(90,66,30,.08);--hl:rgba(169,118,47,.16);
+    --alkali:#ffd6d6;--alkaline:#ffe4c4;--transition:#cfe3ff;--post:#e3f4c8;--metalloid:#fff0b8;
+    --nonmetal:#c9f2dc;--halogen:#ffd9e6;--noble:#dcd4ff;--lanthanide:#f5d6f0;--actinide:#f7dcc4;
+  }
+  body.dark{
+    --bg:#171613;--card:#24221d;--ink:#e8dcc4;--sub:#a99a80;--accent:#d8a75c;--line:#3a362e;
+    --shadow:0 2px 14px rgba(0,0,0,.35);--hl:rgba(216,167,92,.22);
+    --alkali:#7a3b3b;--alkaline:#7a5433;--transition:#35547a;--post:#3f6b32;--metalloid:#6b5f24;
+    --nonmetal:#2f6b50;--halogen:#733e57;--noble:#4d3f78;--lanthanide:#6b3d64;--actinide:#6b4a36;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;padding:24px 16px 60px;transition:background .2s,color .2s}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{text-align:center;margin:16px 0 20px}
+  h1{font-size:26px;margin:0 0 8px;letter-spacing:.04em}
+  .subtitle{color:var(--sub);font-size:13px;margin:0;line-height:1.6}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+  .toolbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+  .toolbar button:active{transform:scale(.96)}
+  .search-row{display:flex;justify-content:center;margin-bottom:14px}
+  .search-row input{width:100%;max-width:460px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;outline:none;box-shadow:var(--shadow)}
+  .search-row input:focus{border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
+  .legend span{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 9px;cursor:pointer;background:var(--card)}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .legend span.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .legend-tip{text-align:center;color:var(--sub);font-size:12px;margin:0 0 8px}
+  .cat-info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow);min-height:64px}
+  .cat-info h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
+  .cat-info p{margin:4px 0;font-size:13px;line-height:1.75}
+  .cat-info .hint{color:var(--sub)}
+  .cat-info .members{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .cat-info .members b{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--bg)}
+  .cat-info .tip{background:var(--hl);border-radius:8px;padding:7px 10px;font-size:13px}
+  .table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+  .ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;min-width:920px}
+  .cell{aspect-ratio:1/1;min-height:48px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;line-height:1.05;transition:opacity .15s,transform .15s;user-select:none}
+  .cell:hover{transform:scale(1.12);z-index:2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .cell .num{position:absolute;top:2px;left:3px;font-size:8px;opacity:.7}
+  .cell .sym{font-size:16px;font-weight:800}
+  .cell .cn{font-size:10px;margin-top:1px}
+  .cell .mass{font-size:8px;opacity:.65}
+  .cell[data-cat="alkali"]{background:var(--alkali);color:#7a2020}
+  .cell[data-cat="alkaline"]{background:var(--alkaline);color:#7a4a10}
+  .cell[data-cat="transition"]{background:var(--transition);color:#1f4a7a}
+  .cell[data-cat="post"]{background:var(--post);color:#395c1f}
+  .cell[data-cat="metalloid"]{background:var(--metalloid);color:#6b5410}
+  .cell[data-cat="nonmetal"]{background:var(--nonmetal);color:#1f5c42}
+  .cell[data-cat="halogen"]{background:var(--halogen);color:#7a2d4f}
+  .cell[data-cat="noble"]{background:var(--noble);color:#4a3a7a}
+  .cell[data-cat="lanthanide"]{background:var(--lanthanide);color:#6b2f62}
+  .cell[data-cat="actinide"]{background:var(--actinide);color:#6b4229}
+  body.dark .cell{color:#fff}
+  body.filtering .cell:not(.dim){opacity:.18}
+  .cell.sel{outline:2px solid var(--accent);outline-offset:1px}
+  .placeholder{grid-column:3;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:5px;font-size:10px;color:var(--sub);cursor:pointer;text-align:center;line-height:1.3}
+  .fblock{margin-top:10px;display:grid;gap:3px;min-width:920px}
+  .frow{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px}
+  .frow .cell{min-height:42px}
+  .detail{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);min-height:96px}
+  .detail h3{margin:0 0 6px;font-size:18px;color:var(--accent)}
+  .detail .bigsym{font-size:30px;font-weight:800;margin-right:10px}
+  .detail p{margin:4px 0;font-size:13px;line-height:1.7}
+  .detail .hint{color:var(--sub)}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px;box-shadow:var(--shadow)}
+  .section h2{font-size:15px;color:var(--accent);margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .section p{font-size:13px;line-height:1.8;margin:6px 0}
+  .memo{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0}
+  .memo h3{font-size:14px;margin:0 0 4px;color:var(--ink)}
+  .memo p{font-size:13px;line-height:1.8;margin:3px 0}
+  .memo .rhyme{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--accent);line-height:1.9}
+  .memo .rhyme small{font-size:11px;font-weight:400;color:var(--sub);letter-spacing:0}
+  .back-home{position:fixed;top:14px;right:14px;z-index:99999;padding:8px 13px;border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .back-home:active{transform:scale(.95)}
+  @media(max-width:600px){body{padding:18px 12px 50px}h1{font-size:20px}.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px}.detail,.section{padding:14px}}
+</style>
+</head>
+<body>
+<a class="back-home" href="/">&larr; 返回首页</a>
+<div class="wrap">
+  <header>
+    <h1>⚛️ 元素周期表</h1>
+    <p class="subtitle">118 种化学元素 · 点击格子看详情 · 点击颜色分类看特性 · 输入符号或名称搜索</p>
+  </header>
+
+  <div class="toolbar">
+    <button id="themeBtn">🌙 夜间</button>
+    <button id="clearBtn">清除筛选</button>
+  </div>
+
+  <div class="search-row">
+    <input id="searchInput" type="search" placeholder="输入符号、中文名或原子序数，如：Fe、铁、26" autocomplete="off">
+  </div>
+
+  <p class="legend-tip">👇 点一下颜色分类，看看这类元素的「性格」和记忆口诀</p>
+  <div class="legend" id="legend"></div>
+  <div class="cat-info" id="catInfo"><p class="hint">点击上面的颜色标签，这里会显示这一类元素有什么特点、有哪些成员，还有一个记忆小口诀。</p></div>
+
+  <div class="table-wrap">
+    <div class="ptable" id="ptable"></div>
+    <div class="fblock">
+      <div class="frow" id="lanth"></div>
+      <div class="frow" id="actin"></div>
+    </div>
+  </div>
+
+  <div class="detail" id="detail"><p class="hint">点击表中任意元素，这里会显示它的原子序数、符号、中文名、相对原子质量和所属类别。</p></div>
+
+  <section class="section">
+    <h2>🧠 记忆小窍门</h2>
+    <div class="memo">
+      <h3>1. 前 20 号元素拍手歌</h3>
+      <p class="rhyme">氢氦锂铍硼，碳氮氧氟氖，<br>钠镁铝硅磷，硫氯氩钾钙。</p>
+      <p>谐音读成「青孩李皮棚，碳蛋养弗奶，钠镁铝硅磷，硫氯氩钾钙」。边拍手边读，读三遍就能背下来，是学化学的小朋友最经典的入门儿歌。</p>
+    </div>
+    <div class="memo">
+      <h3>2. 看名字猜类别</h3>
+      <p>带「钅」字旁的大多是金属（铁、铜、铝、钠……），<b>汞</b>是唯一的例外；带「气」字头的是气体（氢、氦、氧、氖……）；带「石」字旁的是非金属固体（碳、硅、硫、碘）；带「氵」的溴和「水」字底的汞（水银），是常温下仅有的两种液体。</p>
+    </div>
+    <div class="memo">
+      <h3>3. 左金右非，楼梯分家</h3>
+      <p>周期表左边和中间大多是金属，右边是非金属；中间有一条楼梯形的分界线，线上的硼、硅、砷等是「类金属」，既像金属又像非金属。记住「左边金属右边气，楼梯上面两面派」。</p>
+    </div>
+    <div class="memo">
+      <h3>4. 竖着的一列像一家人</h3>
+      <p>同一列（族）的元素脾气很像：最左边一列碱金属最活泼，最右边一列稀有气体最安静，右边倒数第二列卤素最爱抢电子。先记住这两头，整张表就有骨架了。</p>
+    </div>
+    <div class="memo">
+      <h3>5. 元素符号的大小写</h3>
+      <p>一个字母的符号必须大写，如 H（氢）、O（氧）；两个字母的符号第一个大写、第二个小写，如 Fe（铁）、Cu（铜）。很多符号来自拉丁文：Fe 是 ferrum，Au 是 aurum，Ag 是 argentum。</p>
+    </div>
+    <div class="memo">
+      <h3>6. 元素「世界之最」</h3>
+      <p>最轻、宇宙中最多的是氢；最硬的是金刚石（碳）；熔点最高的是钨；常温下的液体只有汞和溴；最活泼的金属是铯。把这些「冠军」记住，讲给同学听特别有面子。</p>
+    </div>
+    <p class="hint">小提示：页面上半部分的颜色分类可以点击，点一下就会在表格上方显示这类元素的特点和口诀。</p>
+  </section>
+
+  <section class="section">
+    <h2>小知识</h2>
+    <p><b>1. 什么是元素？</b>元素是组成物质的基本材料。比如水由氢元素和氧元素组成，铁由铁元素组成。</p>
+    <p><b>2. 原子序数是什么？</b>元素前面的数字叫原子序数，它等于原子核里的质子数。氢是 1 号，氧是 8 号，铁是 26 号。</p>
+    <p><b>3. 横行和竖列</b>横着的一行叫「周期」，一共有 7 行；竖着的一列叫「族」，同一族的元素性格相似，比如最右边一列的稀有气体都很「安静」，不容易和别的元素反应。</p>
+    <p><b>4. 颜色和类别</b>表里用不同颜色区分碱金属、过渡金属、非金属、卤素、稀有气体等。左下方两种单独的 row 分别是镧系和锕系，它们本来属于第 6、7 周期，为了表格好看才挪到下面。</p>
+    <p><b>5. 有几个是液体？</b>在常温常压下，118 种元素里只有汞（水银）和溴是液体，其余是固体或气体。</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  // [原子序数, 符号, 中文名, 相对原子质量, 类别, 周期, 族]
+  var E = [
+    [1,'H','氢','1.008','nonmetal',1,1],[2,'He','氦','4.0026','noble',1,18],
+    [3,'Li','锂','6.94','alkali',2,1],[4,'Be','铍','9.0122','alkaline',2,2],[5,'B','硼','10.81','metalloid',2,13],[6,'C','碳','12.011','nonmetal',2,14],[7,'N','氮','14.007','nonmetal',2,15],[8,'O','氧','15.999','nonmetal',2,16],[9,'F','氟','18.998','halogen',2,17],[10,'Ne','氖','20.180','noble',2,18],
+    [11,'Na','钠','22.990','alkali',3,1],[12,'Mg','镁','24.305','alkaline',3,2],[13,'Al','铝','26.982','post',3,13],[14,'Si','硅','28.085','metalloid',3,14],[15,'P','磷','30.974','nonmetal',3,15],[16,'S','硫','32.06','nonmetal',3,16],[17,'Cl','氯','35.45','halogen',3,17],[18,'Ar','氩','39.948','noble',3,18],
+    [19,'K','钾','39.098','alkali',4,1],[20,'Ca','钙','40.078','alkaline',4,2],[21,'Sc','钪','44.956','transition',4,3],[22,'Ti','钛','47.867','transition',4,4],[23,'V','钒','50.942','transition',4,5],[24,'Cr','铬','51.996','transition',4,6],[25,'Mn','锰','54.938','transition',4,7],[26,'Fe','铁','55.845','transition',4,8],[27,'Co','钴','58.933','transition',4,9],[28,'Ni','镍','58.693','transition',4,10],[29,'Cu','铜','63.546','transition',4,11],[30,'Zn','锌','65.38','transition',4,12],[31,'Ga','镓','69.723','post',4,13],[32,'Ge','锗','72.630','metalloid',4,14],[33,'As','砷','74.922','metalloid',4,15],[34,'Se','硒','78.971','nonmetal',4,16],[35,'Br','溴','79.904','halogen',4,17],[36,'Kr','氪','83.798','noble',4,18],
+    [37,'Rb','铷','85.468','alkali',5,1],[38,'Sr','锶','87.62','alkaline',5,2],[39,'Y','钇','88.906','transition',5,3],[40,'Zr','锆','91.224','transition',5,4],[41,'Nb','铌','92.906','transition',5,5],[42,'Mo','钼','95.95','transition',5,6],[43,'Tc','锝','98','transition',5,7],[44,'Ru','钌','101.07','transition',5,8],[45,'Rh','铑','102.91','transition',5,9],[46,'Pd','钯','106.42','transition',5,10],[47,'Ag','银','107.87','transition',5,11],[48,'Cd','镉','112.41','transition',5,12],[49,'In','铟','114.82','post',5,13],[50,'Sn','锡','118.71','post',5,14],[51,'Sb','锑','121.76','metalloid',5,15],[52,'Te','碲','127.60','metalloid',5,16],[53,'I','碘','126.90','halogen',5,17],[54,'Xe','氙','131.29','noble',5,18],
+    [55,'Cs','铯','132.91','alkali',6,1],[56,'Ba','钡','137.33','alkaline',6,2],
+    [72,'Hf','铪','178.49','transition',6,4],[73,'Ta','钽','180.95','transition',6,5],[74,'W','钨','183.84','transition',6,6],[75,'Re','铼','186.21','transition',6,7],[76,'Os','锇','190.23','transition',6,8],[77,'Ir','铱','192.22','transition',6,9],[78,'Pt','铂','195.08','transition',6,10],[79,'Au','金','196.97','transition',6,11],[80,'Hg','汞','200.59','transition',6,12],[81,'Tl','铊','204.38','post',6,13],[82,'Pb','铅','207.2','post',6,14],[83,'Bi','铋','208.98','post',6,15],[84,'Po','钋','209','metalloid',6,16],[85,'At','砹','210','halogen',6,17],[86,'Rn','氡','222','noble',6,18],
+    [87,'Fr','钫','223','alkali',7,1],[88,'Ra','镭','226','alkaline',7,2],
+    [104,'Rf','𬬻','267','transition',7,4],[105,'Db','𬭊','268','transition',7,5],[106,'Sg','𬭳','269','transition',7,6],[107,'Bh','𬭛','270','transition',7,7],[108,'Hs','𬭶','269','transition',7,8],[109,'Mt','鿏','278','transition',7,9],[110,'Ds','𫟼','281','transition',7,10],[111,'Rg','𬬭','282','transition',7,11],[112,'Cn','鿔','285','transition',7,12],[113,'Nh','鿭','286','post',7,13],[114,'Fl','𫓧','289','post',7,14],[115,'Mc','镆','290','post',7,15],[116,'Lv','𫟷','293','post',7,16],[117,'Ts','鿬','294','halogen',7,17],[118,'Og','鿫','294','noble',7,18]
+  ];
+  var LANTH = [
+    [57,'La','镧','138.91'],[58,'Ce','铈','140.12'],[59,'Pr','镨','140.91'],[60,'Nd','钕','144.24'],[61,'Pm','钷','145'],[62,'Sm','钐','150.36'],[63,'Eu','铕','151.96'],[64,'Gd','钆','157.25'],[65,'Tb','铽','158.93'],[66,'Dy','镝','162.50'],[67,'Ho','钬','164.93'],[68,'Er','铒','167.26'],[69,'Tm','铥','168.93'],[70,'Yb','镱','173.05'],[71,'Lu','镥','174.97']
+  ];
+  var ACTIN = [
+    [89,'Ac','锕','227'],[90,'Th','钍','232.04'],[91,'Pa','镤','231.04'],[92,'U','铀','238.03'],[93,'Np','镎','237'],[94,'Pu','钚','244'],[95,'Am','镅','243'],[96,'Cm','锔','247'],[97,'Bk','锫','247'],[98,'Cf','锎','251'],[99,'Es','锿','252'],[100,'Fm','镄','257'],[101,'Md','钔','258'],[102,'No','锘','259'],[103,'Lr','铹','262']
+  ];
+  LANTH.forEach(function(x){ x.push('lanthanide',6,3); });
+  ACTIN.forEach(function(x){ x.push('actinide',7,3); });
+
+  var CAT = {
+    alkali:['碱金属','var(--alkali)',{
+      trait:'最活泼的一族！碰水会剧烈反应，冒泡甚至着火；质地很软，小刀就能切开。越往下脾气越大。',
+      where:'锂、钠、钾藏在盐里，比如食盐就是钠和氯组成的。',
+      tip:'碱金属脾气急，遇水嗞嗞要远离。'
+    }],
+    alkaline:['碱土金属','var(--alkaline)',{
+      trait:'也比较活泼，但比碱金属温和些。镁燃烧会发出耀眼白光，早期照相机的闪光灯就用它。',
+      where:'钙让骨头和牙齿变硬，牛奶里就有很多钙；镁是叶绿素的核心。',
+      tip:'碱土金属稳一点，镁会发光钙长骨。'
+    }],
+    transition:['过渡金属','var(--transition)',{
+      trait:'又硬又结实，熔点高，能导电传热，大多是银白色。铁、铜、金、钛都是建造世界的主角。',
+      where:'铁造桥建楼，铜做电线，金做首饰，钛做飞机和人造关节。',
+      tip:'过渡金属扛重物，铁铜金银都能用。'
+    }],
+    post:['后过渡金属','var(--post)',{
+      trait:'比过渡金属软，熔点也低一些，没有那么「硬气」，但日常生活中到处都是它们。',
+      where:'铝做易拉罐和飞机机身，锡用来焊接电路，铅做铅笔芯其实是个误会——铅笔芯是石墨。',
+      tip:'后过渡金属软一点，铝做罐来锡焊线。'
+    }],
+    metalloid:['类金属','var(--metalloid)',{
+      trait:'「两面派」，既有点像金属又有点像非金属。最厉害的本领是导电能力可以调节，硅就是做芯片的主角。',
+      where:'硅做电脑芯片和太阳能电池板，硼做耐热玻璃，锗也能做半导体。',
+      tip:'类金属站楼梯，硅让电脑会思考。'
+    }],
+    nonmetal:['非金属','var(--nonmetal)',{
+      trait:'种类不多却最重要。氢、氧、碳、氮是生命的基础；大多不导电，很多是气体。',
+      where:'氧让你呼吸，碳组成钻石和石墨，氮是空气里最多的气体，氢是宇宙里最多的元素。',
+      tip:'非金属少而重要，氢氧碳氮组成你。'
+    }],
+    halogen:['卤素','var(--halogen)',{
+      trait:'非常活泼，最爱和金属结合变成「盐」。氟、氯、溴、碘都是卤素，越往上脾气越大。',
+      where:'氯气给自来水消毒，碘酒给伤口消毒，氟防止蛀牙，食盐里的氯就是卤素。',
+      tip:'卤素爱抢电子，和钠一牵手就成盐。'
+    }],
+    noble:['稀有气体','var(--noble)',{
+      trait:'最「佛系」的一族，几乎不和任何元素反应，也叫惰性气体。通电后会发出漂亮的光。',
+      where:'氦气充气球比氢气安全，霓虹灯里装着氖和氩，氩气用于焊接保护。',
+      tip:'稀有气体不爱社交，自己发光真奇妙。'
+    }],
+    lanthanide:['镧系','var(--lanthanide)',{
+      trait:'又叫「稀土」，名字叫土其实很珍贵。磁性和发光本领特别强，是高科技产品的幕后英雄。',
+      where:'强力磁铁、手机屏幕、节能灯、电动车电机里都有镧系元素。',
+      tip:'镧系稀土本领大，手机屏幕离不开它。'
+    }],
+    actinide:['锕系','var(--actinide)',{
+      trait:'大多有放射性，会慢慢放出能量。它们很重，而且大多在自然界里含量很少。',
+      where:'铀和钚可以当核燃料，核电站发电就要用到它们。',
+      tip:'锕系会放能量，铀是核电站的燃料。'
+    }]
+  };
+  var all = E.concat(LANTH, ACTIN);
+  var byNum = {};
+  all.forEach(function(x){ byNum[x[0]] = x; });
+
+  var ptable = document.getElementById('ptable');
+  var lanthBox = document.getElementById('lanth');
+  var actinBox = document.getElementById('actin');
+  var detail = document.getElementById('detail');
+  var legend = document.getElementById('legend');
+  var catInfo = document.getElementById('catInfo');
+  var currentFilter = null, selected = null;
+
+  function mkCell(x){
+    var d = document.createElement('div');
+    d.className = 'cell';
+    d.dataset.cat = x[4];
+    d.dataset.num = x[0];
+    d.style.gridColumn = x[6];
+    d.style.gridRow = x[5];
+    d.innerHTML = '<span class="num">' + x[0] + '</span><span class="sym">' + x[1] + '</span><span class="cn">' + x[2] + '</span><span class="mass">' + x[3] + '</span>';
+    d.addEventListener('click', function(){ select(x); });
+    return d;
+  }
+  E.forEach(function(x){ ptable.appendChild(mkCell(x)); });
+  [['57–71','镧系',6,lanthBox],['89–103','锕系',7,actinBox]].forEach(function(p){
+    var d = document.createElement('div');
+    d.className = 'placeholder';
+    d.style.gridRow = p[2];
+    d.innerHTML = p[0] + '<br>' + p[1];
+    d.addEventListener('click', function(){ (p[3] === lanthBox ? lanthBox : actinBox).scrollIntoView({block:'center',behavior:'smooth'}); });
+    ptable.appendChild(d);
+  });
+  LANTH.forEach(function(x){ var c = mkCell(x); c.style.gridColumn = (x[0] - 57 + 3); c.style.gridRow = 1; lanthBox.appendChild(c); });
+  ACTIN.forEach(function(x){ var c = mkCell(x); c.style.gridColumn = (x[0] - 89 + 3); c.style.gridRow = 1; actinBox.appendChild(c); });
+
+  function showCategory(k){
+    var c = CAT[k];
+    var members = all.filter(function(x){ return x[4] === k; });
+    var chips = members.slice(0, 12).map(function(x){
+      return '<b>' + x[1] + ' ' + x[2] + '</b>';
+    }).join('');
+    if (members.length > 12) chips += '<b>……等 ' + members.length + ' 种</b>';
+    catInfo.innerHTML = '<h3><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + c[1] + ';margin-right:6px"></i>' + c[0] + '　<span style="font-size:12px;color:var(--sub);font-weight:400">共 ' + members.length + ' 种元素</span></h3>'
+      + '<p><b>性格：</b>' + c[2].trait + '</p>'
+      + '<p><b>身边的例子：</b>' + c[2].where + '</p>'
+      + '<div class="members">' + chips + '</div>'
+      + '<p class="tip">🧠 记忆口诀：' + c[2].tip + '</p>';
+  }
+  function resetCategory(){
+    catInfo.innerHTML = '<p class="hint">点击上面的颜色标签，这里会显示这一类元素有什么特点、有哪些成员，还有一个记忆小口诀。</p>';
+  }
+
+  Object.keys(CAT).forEach(function(k){
+    var s = document.createElement('span');
+    s.innerHTML = '<i style="background:' + CAT[k][1] + '"></i>' + CAT[k][0];
+    s.addEventListener('click', function(){
+      currentFilter = (currentFilter === k) ? null : k;
+      document.body.classList.toggle('filtering', !!currentFilter);
+      var cells = document.querySelectorAll('.cell');
+      for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('dim', currentFilter && cells[i].dataset.cat !== currentFilter);
+      var spans = legend.querySelectorAll('span');
+      for (var j = 0; j < spans.length; j++) spans[j].classList.toggle('on', spans[j] === s && !!currentFilter);
+      if (currentFilter) showCategory(k); else resetCategory();
+    });
+    legend.appendChild(s);
+  });
+
+  function select(x){
+    if (selected) selected.classList.remove('sel');
+    selected = document.querySelector('.cell[data-num="' + x[0] + '"]');
+    if (selected) selected.classList.add('sel');
+    detail.innerHTML = '<h3><span class="bigsym">' + x[1] + '</span>' + x[2] + '　<span style="font-size:13px;color:var(--sub)">第 ' + x[0] + ' 号元素</span></h3>'
+      + '<p><b>元素符号：</b>' + x[1] + '　<b>相对原子质量：</b>' + x[3] + '</p>'
+      + '<p><b>所属类别：</b>' + (CAT[x[4]] ? CAT[x[4]][0] : x[4]) + '　<b>周期：</b>第 ' + x[5] + ' 周期　<b>族：</b>第 ' + x[6] + ' 列</p>';
+    if (selected) selected.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+
+  var input = document.getElementById('searchInput');
+  input.addEventListener('input', function(){
+    var q = this.value.trim();
+    if (!q) return;
+    var found = null;
+    for (var i = 0; i < all.length; i++){
+      var x = all[i];
+      if (x[1].toLowerCase() === q.toLowerCase() || x[2] === q || String(x[0]) === q){ found = x; break; }
+    }
+    if (!found){
+      for (var j = 0; j < all.length; j++){
+        var y = all[j];
+        if (y[1].toLowerCase().indexOf(q.toLowerCase()) === 0 || y[2].indexOf(q) >= 0){ found = y; break; }
+      }
+    }
+    if (found) select(found);
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    document.body.classList.toggle('dark');
+    this.textContent = document.body.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间';
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    currentFilter = null;
+    document.body.classList.remove('filtering');
+    var cells = document.querySelectorAll('.cell.dim');
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove('dim');
+    var spans = legend.querySelectorAll('span.on');
+    for (var j = 0; j < spans.length; j++) spans[j].classList.remove('on');
+    resetCategory();
+    input.value = '';
+    if (selected) selected.classList.remove('sel');
+    selected = null;
+    detail.innerHTML = '<p class="hint">点击表中任意元素，这里会显示它的原子序数、符号、中文名、相对原子质量和所属类别。</p>';
+  });
+})();
+</script>
+<!-- 离线缓存：首次访问后本地缓存，离线可用；改静态资源时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

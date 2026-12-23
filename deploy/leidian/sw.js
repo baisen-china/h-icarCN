@@ -5,7 +5,7 @@
  * v2：修复 Range 请求返回完整 200 导致音频不可寻址、206 被误写入缓存、
  *     install 一次性拉 19MB 抢首关带宽；版本号随 bgm3 换曲 +1。
  */
-var CACHE = 'leidian-v2';
+var CACHE = 'leidian-v3';
 var MP3_RE = /\.mp3(\?|$)/i;
 
 // 解析 Range: bytes=start-end（end 可省略），返回 {start,end} 或 null

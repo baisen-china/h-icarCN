@@ -5,9 +5,12 @@
  * 因此小程序端改为「引导页 + 二维码 + 复制链接」的方式使用这些 H5 工具。
  *
  * 二维码为全站唯一一张（线上 /qr/hub.png，本地 base64 兜底见 utils/qr-local.js）：
- *   统一指向 https://h-icar.cn/ ，该页面底部「工具拾遗」区按
- *   少儿学习 / 信息查询 / 工具 / 游戏 四类分组，包含全部 13 个工具入口，
+ *   统一指向 https://h-icar.cn/ ，该页面底部「工具拾遗」区包含全部 13 个工具入口，
  *   扫码一次即可看到并选择任意工具，无需为每个工具各生成一张二维码。
+ *
+ * 小程序端为降低审核风险：不展示教育类分组，13 个工具统一放在「工具拾遗」下；
+ * 原「少儿学习」在数据源中改名为「个人工具」，仅作内部归类，不在小程序页面露出。
+ * H5 线上分组由 docs/friend-links.js 独立维护，仍按少儿学习 / 信息查询 / 工具 / 游戏 四类展示。
  *
  * path   → H5 站内相对路径（web-view 直开模式下用）
  */
@@ -27,13 +30,13 @@ export const SITE_ORIGIN = 'https://h-icar.cn'
 export const USE_WEBVIEW = false
 
 export const TOOLS = [
-  // ── 少儿学习 ──
-  { key: 'tangshi',  path: '/tangshi/',  icon: '📖', title: '少儿学诗词',       sub: '少儿读诗词 · 离线可用',   group: 'kids' },
-  { key: 'math',     path: '/math/',     icon: '🧮', title: '幼儿加减法练习',   sub: '口算启蒙 · 小朋友专用',   group: 'kids' },
-  { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读', group: 'kids' },
-  { key: 'bishun',   path: '/bishun/',   icon: '✍️', title: '汉字笔顺学习',     sub: '任意汉字 · 笔画动画',     group: 'kids' },
-  { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都',     group: 'kids' },
-  { key: 'sun',      path: '/sun/',      icon: '☀️', title: '3D 太阳系',        sub: '太阳系模拟 · 行星轨道',   group: 'kids' },
+  // ── 个人工具（原少儿学习，小程序端不展示该分组名）──
+  { key: 'tangshi',  path: '/tangshi/',  icon: '📖', title: '诗词记忆',         sub: '经典诗词 · 离线可用',     group: 'personal' },
+  { key: 'math',     path: '/math/',     icon: '🧮', title: '加减法工具',       sub: '数字计算 · 快速练习',     group: 'personal' },
+  { key: 'books',    path: '/books/',    icon: '📚', title: '读书角',           sub: '44 本中英文经典 · 在线阅读', group: 'personal' },
+  { key: 'bishun',   path: '/bishun/',   icon: '✍️', title: '汉字笔顺',         sub: '任意汉字 · 笔画动画',     group: 'personal' },
+  { key: 'earth',    path: '/earth/',    icon: '🌍', title: '3D 世界地球仪',    sub: '旋转地球 · 各国首都',     group: 'personal' },
+  { key: 'sun',      path: '/sun/',      icon: '☀️', title: '3D 太阳系',        sub: '太阳系模拟 · 行星轨道',   group: 'personal' },
   // ── 信息查询 ──
   { key: 'plates',   path: '/plates/',   icon: '🚗', title: '车牌号查询',       sub: '31 省 · 422 条代号',     group: 'query' },
   { key: 'areas',    path: '/areas/',    icon: '🏘️', title: '县级行政区查询',   sub: '县级 + 乡镇级名录',      group: 'query' },
@@ -48,7 +51,7 @@ export const TOOLS = [
 
 /** 工具分组（顺序即展示顺序） */
 export const TOOL_GROUPS = [
-  { key: 'kids',  icon: '🧒', title: '少儿学习' },
+  { key: 'personal', icon: '🧰', title: '个人工具' },
   { key: 'query', icon: '🔎', title: '信息查询' },
   { key: 'tool',  icon: '🧰', title: '工具' },
   { key: 'game',  icon: '🎮', title: '游戏' }

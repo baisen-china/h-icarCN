@@ -35,9 +35,15 @@
       "style": { "navigationBarTitleText": "个人中心" }
     },
     {
+      "path": "pages/about/about",
+      "style": { "navigationBarTitleText": "关于我们" }
+    },
+    // #ifdef H5
+    {
       "path": "pages/tool/tool",
-      "style": { "navigationBarTitleText": "工具", "navigationStyle": "default" }
+      "style": { "navigationBarTitleText": "工具拾遗", "navigationStyle": "default" }
     }
+    // #endif
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

@@ -45,6 +45,8 @@
     '.he-brand .he-brand-head{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;}',
     '.he-brand .he-brand-title{font-size:30px !important;font-weight:800;letter-spacing:2px;color:#143a63;line-height:1.3;}',
     '.he-brand .he-brand-sub{font-size:18px !important;line-height:1.6;color:#64748b;}',
+    '.he-brand .he-brand-about{display:inline-block;margin-top:8px;font-size:13px;color:#1989fa;text-decoration:none;}',
+    '.he-brand .he-brand-about:hover{color:#0a6ed1;}',
     '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:78px !important;max-height:78px !important;min-height:78px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent);}',
         // 关键：track 必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
     // 而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在变但画面不动。
@@ -289,6 +291,12 @@
     p.textContent = '每一块井盖，都是一座城市的年轮。';
     head.appendChild(h); head.appendChild(p);
     brand.appendChild(head);
+    // 关于我们入口（点击跳转 /about/）
+    var aboutLink = document.createElement('a');
+    aboutLink.className = 'he-brand-about';
+    aboutLink.href = '/about/';
+    aboutLink.textContent = '关于我们 · 联系我们 →';
+    brand.appendChild(aboutLink);
 
     if (anchor.id === 'app') anchor.insertBefore(brand, anchor.firstChild);
     else anchor.parentNode.insertBefore(brand, anchor);

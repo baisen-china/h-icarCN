@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+  <script src="/track.js" async></script>
     <meta charset="UTF-8" />
 
     <title>少儿读诗词</title>
@@ -204,6 +205,21 @@
         color: #c5a880;
         opacity: .72;
       }
+      .poem-fav {
+        margin: 14px auto 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 16px;
+        border: 1px solid rgba(197, 168, 128, .45);
+        border-radius: 999px;
+        background: rgba(30, 30, 30, .9);
+        color: #d8bf95;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .poem-fav:active { transform: scale(.95); }
+      .poem-fav.on { color: #ffcf83; border-color: #ffcf83; background: rgba(90, 64, 20, .5); }
 
       /* ===== 逐字拼音 + 诵读进度 =====
          每个汉字都是独立 span：拼音开时是 inline-grid（第 1 行拼音伪元素、
@@ -2453,6 +2469,7 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         <div class="poem-meta" id="poem-meta"></div>
         <div class="poem-body" id="poem-body"></div>
         <div class="poem-count" id="poem-count"></div>
+        <button class="poem-fav" id="poem-fav" type="button">☆ 收藏</button>
       </div>
     </div>
 
@@ -7951,6 +7968,7 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
       const POEM_LIGHT_KEY = "tangpoem.treelight";
       const POEM_DIMMER_KEY = "tangpoem.dimmer";
       const POEM_TIPSHOWN_KEY = "tangpoem.tipshown";
+      const POEM_FAV_KEY = "tangpoem.favs";
 
       // 五个离线分类：id 用于 localStorage 与 bundle 解析，name 用于界面与状态栏
       const BOOK_DEFS = [
@@ -7982,8 +8000,9 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         synth: window.speechSynthesis || null,
         chars: [],                 // 当前诗所有逐字 span，按阅读顺序
         prog: { timer: null, start: 0, duration: 1, idx: -1, boundary: 0 },
-        theme: "",                 // 当前主题分类（"" = 全部）
+        theme: "",                 // 当前主题分类（"" = 全部；"__fav" = 只看收藏）
         keyword: "",               // 当前搜索关键词
+        favs: [],                  // 收藏列表：[bookId|title|author]
       };
 
       /* ===== 主题分类规则 =====
@@ -8267,6 +8286,14 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         body.style.lineHeight = String(lh);
       }
 
+      function updateFavBtn(p) {
+        const btn = document.getElementById("poem-fav");
+        if (!btn) return;
+        const on = isFav(p);
+        btn.textContent = on ? "★ 已收藏" : "☆ 收藏";
+        btn.classList.toggle("on", on);
+      }
+
       function renderPoem(p) {
         const card = document.getElementById("poem-card");
         stopProgress(false);
@@ -8291,6 +8318,7 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         card.scrollTop = 0;
         document.getElementById("poem-count").textContent =
           rec.bookName + " · 第 " + (rec.current + 1) + " / " + poems.length + " 首 · 全库循环";
+        updateFavBtn(p);
         card.classList.remove("show");
         void card.offsetWidth;                     // 强制重排以重放淡入动画
         card.classList.add("show");
@@ -8507,6 +8535,9 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
          主题标签在首次载入分类时计算一次并缓存到每首诗的 _themes 上。 */
       let allPoems = [];
 
+      function favKey(p) { return rec.bookId + "|" + (p.title || "") + "|" + (p.author || ""); }
+      function isFav(p) { return rec.favs.indexOf(favKey(p)) !== -1; }
+
       function ensureThemes(list) {
         for (let i = 0; i < list.length; i++) {
           if (!list[i]._themes) list[i]._themes = classifyPoem(list[i]);
@@ -8517,7 +8548,9 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
          筛选后回到第 1 首；播放中则停掉当前诵读并从筛选结果首首开始。 */
       function applyFilter(extra) {
         let list = allPoems;
-        if (rec.theme) {
+        if (rec.theme === "__fav") {
+          list = list.filter(isFav);
+        } else if (rec.theme) {
           list = list.filter(function (p) { return p._themes.indexOf(rec.theme) !== -1; });
         }
         const kw = rec.keyword.trim().toLowerCase();
@@ -8550,7 +8583,9 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         const el = document.getElementById("poem-filter-info");
         if (!el) return;
         const parts = [];
-        if (rec.theme) {
+        if (rec.theme === "__fav") {
+          parts.push("只看收藏");
+        } else if (rec.theme) {
           const d = THEME_DEFS.find(function (x) { return x.key === rec.theme; });
           parts.push("主题：" + (d ? d.name : rec.theme));
         }
@@ -8576,6 +8611,18 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
           applyFilter("已清除主题筛选");
         });
         box.appendChild(allBtn);
+        // 收藏 chip
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = "theme-chip" + (rec.theme === "__fav" ? " on" : "");
+        favBtn.textContent = "★收藏 " + rec.favs.length;
+        favBtn.title = "只看收藏的诗词";
+        favBtn.addEventListener("click", function () {
+          rec.theme = (rec.theme === "__fav") ? "" : "__fav";
+          renderThemeChips();
+          applyFilter(rec.theme === "__fav" ? "只看收藏 · " + poems.length + " 首" : "已清除收藏筛选");
+        });
+        box.appendChild(favBtn);
         // 各主题按钮
         THEME_DEFS.forEach(function (d) {
           const b = document.createElement("button");
@@ -8688,6 +8735,8 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         rec.progressOn = storeGet(POEM_PROGRESS_KEY, "1") === "1";
         rec.treeLightOn = storeGet(POEM_LIGHT_KEY, "1") === "1";
         rec.dimmerOn = storeGet(POEM_DIMMER_KEY, "0") === "1";
+        try { rec.favs = JSON.parse(storeGet(POEM_FAV_KEY, "[]")) || []; }
+        catch (e) { rec.favs = []; }
 
         const resumeBox = document.getElementById("poem-resume");
         const voiceBox = document.getElementById("poem-voice");
@@ -8722,6 +8771,20 @@ new la({color:void 0!==b?b:16777215}))};k.WrapAroundEnding=2402;k.XHRLoader=func
         });
         document.getElementById("poem-prev").addEventListener("click", function () {
           stopSpeech(); clearTimers(); showPoem(rec.current - 1);
+        });
+        // 收藏：切换当前诗的收藏状态；收藏视图下取消收藏会即时刷新列表
+        document.getElementById("poem-fav").addEventListener("click", function () {
+          if (!poems.length) return;
+          const p = poems[rec.current];
+          const k = favKey(p);
+          const i = rec.favs.indexOf(k);
+          if (i >= 0) rec.favs.splice(i, 1); else rec.favs.push(k);
+          storeSet(POEM_FAV_KEY, JSON.stringify(rec.favs));
+          updateFavBtn(p);
+          renderThemeChips();
+          if (rec.theme === "__fav") {
+            applyFilter("收藏已更新 · " + poems.length + " 首");
+          }
         });
         repeatSel.addEventListener("change", function () {
           rec.repeat = clampRepeat(repeatSel.value);
@@ -10006,5 +10069,13 @@ function requestListData(url) {
       }
     </script>
 
-  </body>
+  <!-- 离线缓存：首次访问后本地缓存，离线可用；改静态资源时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
 </html>

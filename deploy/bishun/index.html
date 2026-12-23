@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/track.js" async></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>汉字笔画顺序演示</title>
@@ -186,6 +187,7 @@
 
   <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
   <script src="./hanzi-pinyin.js"></script>
+  <script src="./data/hanzi.version.js"></script>
   <!-- 本地字库缓存：IndexedDB 逐字持久化。首次后台下载，以后本地直读、零网络 -->
   <script>
   (function () {
@@ -195,6 +197,7 @@
     var META_KEY = '__meta__';
     var MIN_COUNT = 9000;   // 字库共 9575 字，留余量判断是否缓存完整
     var idb = null;
+    var REMOTE_VERSION = (window.HANZI_VERSION || '') + '';   // 线上字库版本指纹（来自 hanzi.version.js）
 
     window.HANZI_DATA = null;       // 内存兜底（IndexedDB 不可用时）
     window.HANZI_READY = false;
@@ -238,8 +241,9 @@
     }
 
     // 首次：后台下载 30MB 字库，分批写入 IndexedDB，不阻塞界面
-    function downloadAndCache() {
+    function downloadAndCache(ver) {
       window.HANZI_CACHE = 'downloading';
+      var writeVer = ver || REMOTE_VERSION;
       fetch('./data/hanzi.json')
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -256,7 +260,7 @@
               // 写完标记，下次启动直接走本地缓存，不再下载
               try {
                 var t = idb.transaction(STORE, 'readwrite');
-                t.objectStore(STORE).put({ count: chars.length, ts: Date.now() }, META_KEY);
+                t.objectStore(STORE).put({ count: chars.length, ts: Date.now(), version: writeVer }, META_KEY);
                 t.oncomplete = function () { window.HANZI_CACHE = 'local'; };
               } catch (e) {}
               signalReady();
@@ -280,22 +284,43 @@
         });
     }
 
-    // 启动：先查本地缓存，命中则零网络秒开；否则后台慢慢下载
+    // 探测线上字库版本（带 cache-bust，拿到最新的 hanzi.version.js）
+    function probeRemoteVersion() {
+      return fetch('./data/hanzi.version.js?cb=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+        .then(function (t) {
+          var m = t.match(/HANZI_VERSION\s*=\s*['"]([^'"]+)['"]/);
+          return m ? m[1] : '';
+        });
+    }
+
+    // 启动：缓存优先秒开 + 后台版本校验
+    // 1. 有缓存 → 先用缓存就绪（离线可用、零下载）
+    // 2. 后台探测线上版本：一致 → 什么都不做；不一致 → 后台重下并覆盖缓存
+    // 3. 无缓存 → 直接下载
+    var hasCache = false, cachedMeta = null;
     openDB()
       .then(function (db) {
         idb = db;
         var tx = idb.transaction(STORE, 'readonly');
         return txGet(tx, META_KEY).then(function (meta) {
           if (meta && meta.count >= MIN_COUNT) {
+            hasCache = true; cachedMeta = meta;
             window.HANZI_CACHE = 'local';
-            signalReady();          // 缓存完整，直接本地读取
-          } else {
-            downloadAndCache();     // 首次：后台下载
+            signalReady();          // 先用缓存秒开
           }
+          return probeRemoteVersion().then(function (remoteVer) {
+            if (!remoteVer) return; // 版本文件异常：保持现状，不误触发重下
+            if (hasCache && cachedMeta.version === remoteVer) return;  // 版本一致，零下载
+            // 版本不一致或无缓存 → 后台重下（不清空旧缓存，下载期间仍可用）
+            downloadAndCache(remoteVer);
+          });
         });
       })
       .catch(function () {
-        // IndexedDB 不可用：退化为原内存加载方式
+        // 探测失败（离线）且有缓存：已用缓存就绪，无需处理
+        if (hasCache) return;
+        // IndexedDB 不可用或无缓存：退化为原内存加载方式
         window.HANZI_CACHE = 'none';
         fetch('./data/hanzi.json')
           .then(function (r) { return r.json(); })
@@ -452,8 +477,19 @@
     function hideAll() { writers.forEach(function (it) { if (it.writer) it.writer.hideCharacter(); }); }
     function showAll() { writers.forEach(function (it) { if (it.writer) it.writer.showCharacter(); }); }
     function resetAll() {
-      writers.forEach(function (it) { if (it.writer) it.writer.reset(); });
-      document.getElementById('strokeInfo').textContent = '';
+      // 本地 hanzi-writer 版本没有 reset()，直接调用会抛错导致按钮失效。
+      // 用 hideCharacter() 把笔画恢复到初始的轮廓状态；新版本若提供 reset() 则优先使用。
+      writers.forEach(function (it) {
+        if (!it.writer) return;
+        try {
+          if (typeof it.writer.reset === 'function') it.writer.reset();
+          else if (typeof it.writer.hideCharacter === 'function') it.writer.hideCharacter();
+        } catch (e) {}
+      });
+      var info = document.getElementById('strokeInfo');
+      info.textContent = '已重置笔顺';
+      clearTimeout(resetAll.timer);
+      resetAll.timer = setTimeout(updateInfo, 1200);
     }
 
     function updateInfo() {

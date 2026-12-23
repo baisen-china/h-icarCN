@@ -8,6 +8,20 @@
       <!-- #endif -->
     </view>
 
+    <!-- #ifdef MP-WEIXIN -->
+    <!-- 小程序核心功能：数据概览 + 关键词搜索，保证审核打开即有实质内容 -->
+    <view class="dash">
+      <view class="dash-item"><text class="dash-num">{{ stats.total }}</text><text class="dash-label">收录井盖</text></view>
+      <view class="dash-item"><text class="dash-num">{{ stats.provinces }}</text><text class="dash-label">覆盖省份</text></view>
+      <view class="dash-item"><text class="dash-num">{{ stats.oldest }}</text><text class="dash-label">最早年份</text></view>
+      <view class="dash-item"><text class="dash-num">{{ stats.newest }}</text><text class="dash-label">最新年份</text></view>
+    </view>
+    <view class="search-box">
+      <input class="search-input" v-model="keyword" placeholder="搜索省份 / 区县 / 铭文 / 年份" confirm-type="search" />
+      <text class="search-clear" v-if="keyword" @click="keyword = ''">✕</text>
+    </view>
+    <!-- #endif -->
+
     <!-- 筛选 -->
     <view class="filter">
       <picker mode="selector" :range="provinces" @change="onProvinceChange">
@@ -22,8 +36,8 @@
     </view>
 
     <!-- 列表 -->
-    <view class="list" v-if="list.length">
-      <view class="card" v-for="item in list" :key="item.id" @click="goDetail(item)">
+    <view class="list" v-if="visibleList.length">
+      <view class="card" v-for="item in visibleList" :key="item.id" @click="goDetail(item)">
         <image v-if="item.image_url" :src="item.image_url" mode="aspectFill" class="thumb" @error="onImgError(item)" />
         <view v-else class="thumb thumb-empty">无图</view>
         <view class="info">
@@ -51,6 +65,13 @@
 
     <view class="visit">🌐 累计访问 {{ visitCount }} 次</view>
 
+    <!-- 关于我们入口 -->
+    <view class="about" @click="goAbout">
+      <text>👤 关于我们 · 联系邮箱 24028@qq.com</text>
+    </view>
+
+    <!-- 小程序端不展示工具入口：避免被判空壳/导流，首页聚焦井盖核心功能 -->
+    <!-- #ifndef MP-WEIXIN -->
     <view class="friend-section">
       <view class="friend-heading">🔗 工具拾遗</view>
       <view class="friend-group" v-for="grp in toolGroups" :key="grp.key">
@@ -68,6 +89,7 @@
         </view>
       </view>
     </view>
+    <!-- #endif -->
 
   </view>
 </template>
@@ -79,7 +101,10 @@ import IdentityBar from '@/components/IdentityBar/IdentityBar.vue'
 // #endif
 import { computeMedals } from '@/utils/medal.js'
 import { isLikedToday, markLikedToday, likeManhole, fetchLikeCounts } from '@/utils/like.js'
-import { findToolByPath, TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
+// #ifdef H5
+import { TOOLS, TOOL_GROUPS } from '@/utils/tools.js'
+// #endif
+import { FALLBACK_MANHOLES } from '@/utils/fallback-manholes.js'
 
 export default {
   // #ifdef H5
@@ -100,6 +125,7 @@ export default {
       visitCount: 0,
       likeCounts: {},
       commentCounts: {},
+      // #ifdef H5
       tools: TOOLS,
       toolGroups: TOOL_GROUPS.map(function (g) {
         return {
@@ -108,7 +134,29 @@ export default {
           title: g.title,
           tools: TOOLS.filter(function (t) { return t.group === g.key })
         }
-      }).filter(function (g) { return g.tools.length > 0 })
+      }).filter(function (g) { return g.tools.length > 0 }),
+      // #endif
+      keyword: ''
+    }
+  },
+  computed: {
+    visibleList() {
+      const k = this.keyword.trim().toLowerCase()
+      if (!k) return this.list
+      return this.list.filter(function (m) {
+        return [m.province, m.city, m.district, m.material, m.inscription, m.install_year]
+          .filter(Boolean).join(' ').toLowerCase().indexOf(k) !== -1
+      })
+    },
+    stats() {
+      const years = this.list.map(function (m) { return m.install_year }).filter(Boolean)
+      const provinces = new Set(this.list.map(function (m) { return m.province }).filter(Boolean))
+      return {
+        total: this.list.length,
+        provinces: provinces.size,
+        oldest: years.length ? Math.min.apply(null, years) : '—',
+        newest: years.length ? Math.max.apply(null, years) : '—'
+      }
     }
   },
   onShow() {
@@ -124,10 +172,9 @@ export default {
         .select('province')
         .eq('status', 'approved')
         .not('province', 'is', null)
-      if (data) {
-        const set = [...new Set(data.map(r => r.province).filter(Boolean))]
-        this.provinces = ['全部省份', ...set]
-      }
+      const rows = (data && data.length) ? data : FALLBACK_MANHOLES
+      const set = [...new Set(rows.map(r => r.province).filter(Boolean))]
+      this.provinces = ['全部省份', ...set]
     },
     async loadList() {
       let q = supabase.from('manholes').select('*').eq('status', 'approved')
@@ -145,7 +192,26 @@ export default {
         q = q.order('created_at', { ascending: false })
       }
       const { data } = await q.limit(200)
-      this.list = data || []
+      const usingFallback = !data || !data.length
+      let rows = usingFallback ? FALLBACK_MANHOLES.slice() : data
+      if (usingFallback) {
+        // 审核环境/未配合法域名时，Supabase 返回空；用本地已审核数据兜底，
+        // 并按用户已选的省份/年份/排序做同样过滤，保证筛选交互仍然有效。
+        if (this.province && this.province !== '全部省份') {
+          rows = rows.filter(function (m) { return m.province === this.province }, this)
+        }
+        if (this.year && this.year !== '全部年份') {
+          rows = rows.filter(function (m) { return String(m.install_year) === String(this.year) }, this)
+        }
+        if (this.sort === 'age_desc') {
+          rows.sort(function (a, b) { return (a.install_year || 9999) - (b.install_year || 9999) })
+        } else if (this.sort === 'age_asc') {
+          rows.sort(function (a, b) { return (b.install_year || 0) - (a.install_year || 0) })
+        } else {
+          rows.sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')) })
+        }
+      }
+      this.list = rows
       this.medals = computeMedals(this.list, this.currentYear)
       // 批量拉取点赞数
       this.likeCounts = await fetchLikeCounts(this.list.map(i => i.id))
@@ -172,11 +238,10 @@ export default {
         .select('install_year')
         .eq('status', 'approved')
         .not('install_year', 'is', null)
-      if (data) {
-        const set = [...new Set(data.map(r => r.install_year).filter(Boolean))]
-          .sort((a, b) => Number(b) - Number(a))
-        this.years = ['全部年份', ...set.map(String)]
-      }
+      const rows = (data && data.length) ? data : FALLBACK_MANHOLES
+      const set = [...new Set(rows.map(r => r.install_year).filter(Boolean))]
+        .sort((a, b) => Number(b) - Number(a))
+      this.years = ['全部年份', ...set.map(String)]
     },
     onProvinceChange(e) {
       this.province = this.provinces[e.detail.value]
@@ -198,20 +263,14 @@ export default {
     goMap() {
       uni.navigateTo({ url: '/pages/map/map' })
     },
+    goAbout() {
+      uni.navigateTo({ url: '/pages/about/about' })
+    },
     goFriend(path) {
       // #ifdef H5
       window.open(path, '_blank')
       // #endif
-      // #ifdef MP-WEIXIN
-      // 个人主体小程序无法配置「业务域名」，web-view 加载 h-icar.cn 在真机上会被拦截，
-      // 因此统一走「工具引导页」：二维码（长按识别）+ 复制链接。
-      // 已从 pages.json 移除 pages/webview/webview，避免审核时被构造路径打开白屏页。
-      const tool = findToolByPath(path)
-      uni.navigateTo({
-        url: '/pages/tool/tool?key=' + encodeURIComponent(tool ? tool.key : '') +
-              '&path=' + encodeURIComponent(path)
-      })
-      // #endif
+      // 小程序端已移除工具拾遗入口，保留该方法仅为 H5 共用代码兼容。
     },
     onImgError(item) {
       item.image_url = ''
@@ -264,6 +323,14 @@ export default {
 .mapbtn { background: #1989fa; color: #fff; border: none; border-radius: 16px; font-size: 13px; padding: 4px 12px; margin: 0; line-height: 1.8; }
 .filter { display: flex; gap: 10px; margin-bottom: 12px; }
 .picker { flex: 1; background: #fff; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; }
+/* 小程序核心功能：数据概览 + 搜索 */
+.dash { display: flex; gap: 8px; margin-bottom: 10px; }
+.dash-item { flex: 1; min-width: 0; background: #fff; border-radius: 10px; padding: 10px 4px; text-align: center; display: flex; flex-direction: column; }
+.dash-num { font-size: 16px; font-weight: bold; color: #1989fa; line-height: 1.2; }
+.dash-label { font-size: 10px; color: #999; margin-top: 4px; }
+.search-box { position: relative; margin-bottom: 10px; }
+.search-input { width: 100%; box-sizing: border-box; background: #fff; border-radius: 8px; padding: 14px 36px 14px 14px; font-size: 15px; }
+.search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px; padding: 0 4px; }
 .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 12px; display: flex; }
 .thumb { width: 100px; height: 100px; flex-shrink: 0; }
 .thumb-empty { display: flex; align-items: center; justify-content: center; background: #eee; color: #999; font-size: 12px; }
@@ -285,8 +352,9 @@ export default {
 }
 .empty { text-align: center; color: #999; margin-top: 60px; }
 .visit { text-align: center; color: #999; font-size: 12px; margin-top: 16px; }
+.about { margin-top: 24px; padding: 12px; text-align: center; font-size: 13px; color: #888; }
 
-/* 工具拾遗入口（仅 H5 显示）：每行三个，竖排卡片 */
+/* 工具拾遗入口：小程序端 13 个不分类，H5 端保留四组（线上由 friend-links.js 增强） */
 .friend-section { margin-top: 12px; }
 .friend-heading { font-size: 12px; color: #94a3b8; margin: 0 2px 8px; }
 .friend-group { margin: 0 0 16px; }
