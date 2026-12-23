@@ -23,7 +23,9 @@
       if (!tk || tk === '|') return;
       var parts = tk.split(':'), d = parts[1] ? parseFloat(parts[1]) : 1;
       if (!parts[0]) return;
-      if (parts[0] !== '-') out.push([t, d, toMidi(parts[0])]);
+      // 第 4 段为「指法」（1=拇指 … 5=小指），留空则由指法推算模块自动给出
+      var fin = parts[2] ? parseInt(parts[2], 10) : 0;
+      if (parts[0] !== '-') out.push([t, d, toMidi(parts[0]), fin]);
       t += d;
     });
     return { notes: out, end: t };
@@ -545,12 +547,132 @@
     s.rh.concat(s.lh || []).forEach(function (n) { maxT = Math.max(maxT, n[0] + n[1]); });
     s.beats = Math.ceil(maxT);
     s.bars = Math.ceil(s.beats / s.beatsPerBar);
-    s.rhNotes = s.rh.map(function (n) { return { beat:n[0], dur:n[1], midi:n[2], hand:0 }; });
-    s.lhNotes = (s.lh || []).map(function (n) { return { beat:n[0], dur:n[1], midi:n[2], hand:1 }; });
+    s.rhNotes = s.rh.map(function (n) { return { beat:n[0], dur:n[1], midi:n[2], finger:n[3] || 0, hand:0 }; });
+    s.lhNotes = (s.lh || []).map(function (n) { return { beat:n[0], dur:n[1], midi:n[2], finger:0, hand:1 }; });
     s.all = s.rhNotes.concat(s.lhNotes).sort(function (a, b) { return a.beat - b.beat || a.midi - b.midi; });
     var pitches = s.all.map(function (n) { return n.midi; });
     s.minMidi = Math.min.apply(null, pitches);
     s.maxMidi = Math.max.apply(null, pitches);
+  });
+
+  /* ============================================================
+   * 指法标注（fingering）
+   * ------------------------------------------------------------
+   * 目标：为右手旋律给出「教学推荐」指法（1=拇指 … 5=小指）。
+   * 思路：把五指手位当作状态做动态规划，代价由三部分组成
+   *   ① 手位移动量（换把越少越好）
+   *   ② 跳指惩罚（级进必须用相邻手指；下行三度手指应变小，等等）
+   *   ③ 与「音级推荐指法」的接近度（软偏好，不强行覆盖）
+   * 这样得到的结果等价于教学原则：少换手位、顺着级进、拇指尽量在下。
+   * 显式标注（曲谱里写死的指法）优先级最高。
+   * ============================================================ */
+  var SCALE_OFF = [0, 2, 4, 5, 7, 9, 11];          // 大调音阶相对主音的半音偏移
+  var CANON = [1, 2, 3, 1, 2, 3, 4];                // 音级 → 推荐手指（C1 D2 E3 F1 G2 A3 B4）
+  var KEY_PC = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, B:11 };
+  // 小调用关系大调来定音阶（和声小调在教学指法上与关系大调同源）
+  var MINOR_REL = { 'A小':0, 'C#小':4, 'B小':2, 'D小':5, 'E小':7, 'G小':2, 'F#小':1 };
+  function rootMidiOf(key) {
+    var k = String(key || 'C');
+    var minor = /小/.test(k);
+    var name = k.replace(/[小大]/g, '');
+    var pc = KEY_PC[name];
+    if (pc == null) pc = 0;
+    if (minor) {
+      var rel = MINOR_REL[k];
+      if (rel != null) pc = rel;
+    }
+    return 60 + (pc % 12);
+  }
+  // 音高 → 相对主音的「音级序号」（含八度）
+  function degreeOf(midi, root) {
+    var rel = midi - root, oct = Math.floor(rel / 12), off = rel - oct * 12;
+    var best = 0, bd = 99;
+    for (var i = 0; i < 7; i++) {
+      var d = Math.abs(SCALE_OFF[i] - off);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return oct * 7 + best;
+  }
+  // 音级 → 推荐手指（k=0 为主音）
+  function canonFinger(k) {
+    if (k % 7 === 0) return k === 0 ? 1 : 5;
+    return CANON[((k % 7) + 7) % 7];
+  }
+  function autoFinger(notes, key) {
+    var N = notes.length;
+    if (!N) return [];
+    var root = rootMidiOf(key);
+    var deg = notes.map(function (n) { return degreeOf(n.midi, root); });
+    var INF = 1e9;
+    var dp = [INF, INF, INF, INF, INF], back = [];
+    for (var i = 0; i < N; i++) {
+      var cur = [INF, INF, INF, INF, INF], bk = [0, 0, 0, 0, 0];
+      var dir = 0;
+      if (i === 0 && N > 1) dir = deg[1] > deg[0] ? 1 : deg[1] < deg[0] ? -1 : 0;
+      for (var f = 1; f <= 5; f++) {
+        var p = deg[i] - (f - 1), best = INF, bf = 0;
+        if (i === 0) {
+          best = Math.abs(f - (dir > 0 ? 1 : dir < 0 ? 5 : 3)) * 1.4;
+        } else {
+          for (var g = 1; g <= 5; g++) {
+            if (dp[g] >= INF) continue;
+            var pp = deg[i - 1] - (g - 1);
+            var travel = Math.abs(p - pp);
+            var fd = f - g;                       // 有符号手指差（正=手指变大）
+            var afd = Math.abs(fd);
+            var dd = deg[i] - deg[i - 1];         // 有符号音级差（正=音高上行）
+            var ad = Math.abs(dd);
+            var c = dp[g] + travel;
+            if (ad === 0) {
+              if (afd !== 0) c += 2.0;           // 同一个音必须同一根手指
+            } else if (afd === 0) {
+              c += INF;                          // 不同音不能用同一根手指连按
+            } else if (ad === 1) {
+              if (afd === 1) c += 0;             // 顺向级进：最自然
+              else if (afd === 2) c += 0.45;      // 拇指下穿 / 3 指跨过：合法但要注意
+              else c += 1.2 * (afd - 2);
+            } else if (ad === 2) {
+              if (afd === 2) c += 0.25;          // 三度：1-3 / 2-4 最常用
+              else if (afd === 1) c += 0.8;       // 换手位跨三度
+              else if (afd === 3) c += 1.1;
+              else c += 1.8;
+            } else {
+              // 四度以上：同一手位张开手指最省事，否则整体换手位
+              if (afd < 3 && travel < 2) c += 2.2;
+              else if (afd < 3) c += 0.9;
+              if (dd > 0 && fd < 0) c += 0.5;     // 上行却换到更小的手指：要跨指
+              if (dd < 0 && fd > 0) c += 0.5;
+            }
+            if (c < best) { best = c; bf = g; }
+          }
+        }
+        if (best < INF && f !== canonFinger(deg[i])) best += 0.5;    // 软偏好：靠近推荐指法
+        cur[f] = best; bk[f] = bf;
+      }
+      dp = cur; back.push(bk);
+    }
+    var fi = 1, bv = INF;
+    for (var q = 1; q <= 5; q++) if (dp[q] < bv) { bv = dp[q]; fi = q; }
+    var out = new Array(N);
+    for (var i2 = N - 1; i2 >= 0; i2--) { out[i2] = fi; fi = back[i2][fi]; }
+    return out;
+  }
+
+  SONGS.forEach(function (s) {
+    // 右手：显式标注优先，其余自动推算
+    var auto = autoFinger(s.rhNotes, s.key);
+    s.rhNotes.forEach(function (n, i) { if (!n.finger) n.finger = auto[i]; });
+    // 左手：按小节内音高顺序分配 5-3-1（和弦/分解和弦的常规配指）
+    var bars = {};
+    s.lhNotes.forEach(function (n) {
+      var b = Math.floor(n.beat / s.beatsPerBar);
+      (bars[b] = bars[b] || []).push(n);
+    });
+    Object.keys(bars).forEach(function (bk) {
+      var g = bars[bk].slice().sort(function (a, b) { return a.beat - b.beat || a.midi - b.midi; });
+      var seqF = [5, 3, 1, 5, 3, 1, 5, 3];
+      g.forEach(function (n, i) { n.finger = seqF[i % seqF.length]; });
+    });
   });
 
   function noteName(midi) {
