@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>井盖龙虎榜 · 审核后台</title>
+<script>
+/* http → https：非安全上下文下 Service Worker 不可用，后台离线缓存会静默失效 */
+if (location.protocol === 'http:' && /(^|\.)h-icar\.cn$/i.test(location.hostname)) {
+  location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
