@@ -28,6 +28,19 @@
 (function () {
   'use strict';
 
+  // --------------------------------------------------------------------------
+  // http → https 兜底跳转
+  // GitHub Pages 对自定义域名不会自动 301，而 http 下属于「非安全上下文」：
+  // navigator.serviceWorker 与 requestMIDIAccess 都不可用，
+  // 离线缓存与电钢琴接入会静默失效。这里直接跳 https。
+  // --------------------------------------------------------------------------
+  try {
+    if (location.protocol === 'http:' && /(^|\.)h-icar\.cn$/i.test(location.hostname)) {
+      location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+      return;
+    }
+  } catch (e) {}
+
   var SUPABASE_URL = 'https://etxxigwpnhjjbebybdoz.supabase.co';
   var ANON_KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
   var TABLE = 'page_visits';
