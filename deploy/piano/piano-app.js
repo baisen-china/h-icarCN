@@ -22,6 +22,10 @@
     proHint: true, proMetro: false, proDemo: false, lh: false, songIdx: 2,
     // 选曲：默认「全部」，四个分类常驻可见
     songCat: 'all',
+    // 判定延迟补偿（ms）：蓝牙耳机等设备声音偏晚时，把判定窗口整体前移
+    latency: 0,
+    // 预备拍（吸气拍）：开始前先给一小节节拍器，孩子才接得上
+    countIn: true,
     // 延音踏板按模式记忆：初级默认关，进阶 / 熟练默认开
     pedalBasic: false, pedalAdvanced: true, pedalProficient: true,
     // 延音配置版本：v1 的档位逻辑有缺陷，升级时统一重置为严格默认值
@@ -391,44 +395,69 @@
     });
     this.lh = song.lhNotes.map(function (n) { return { beat:n.beat, dur:n.dur, midi:n.midi, played:false }; });
     this.log = [];
-    this.t0 = performance.now() + 1800; // 1.8s 准备
+    // 预备拍：正式第 1 拍之前先给一小节节拍器；关闭时沿用 1.8s 静默准备
+    this.countIn = CFG.countIn ? song.beatsPerBar : 0;
+    this.countBeat = -1e9;
+    this.started = false;
+    this.paused = false;
+    this.pauseAt = 0;
+    this.t0 = performance.now() + (this.countIn ? 300 : 1800) + this.countIn * this.ms;
     this.run = true;
     this.lastBeat = -1;
     this.s = { hit:0, bad:0, skip:0, combo:0, maxCombo:0, sumAbs:0 };
   }
-  Session.prototype.beat = function (now) { return (now - this.t0) / this.ms; };
+  // 拍位换算：暂停期间冻结在暂停点，恢复后（t0 已整体后移）继续接上
+  Session.prototype.beat = function (now) {
+    var t = this.paused ? this.pauseAt : now;
+    return (t - this.t0) / this.ms;
+  };
   Session.prototype.doneAt = function () { return this.t0 + (this.song.beats + 1.5) * this.ms; };
 
+  // ---------- 判定 ----------
+  // 两段式匹配：
+  //   1) 先在判定窗内找「音高相同」的待判音符（取最近的一个）→ 命中
+  //   2) 找不到音高匹配时，才把窗内最近的「音高不同」目标判为弹错
+  //   3) 窗内没有任何目标 → 游离音，只记入曲线，不计命中/错音
+  // 相比「先按时间取最近目标再比音高」，这样一次误弹不会剥夺正确音符的命中机会，
+  // 弹对时也总能被判为命中；游离音入曲线后，重合度不再被系统性高估。
   function judge(midi, nowSec) {
-    if (!ses || !ses.run) return '';
-    var beat = nowSec * 1000 / ses.ms;
+    if (!ses || !ses.run || ses.paused) return '';
+    var latMs = CFG.latency || 0;                        // 判定延迟补偿（正值 = 设备偏晚）
+    var beat = (nowSec * 1000 - latMs) / ses.ms;
     var winBeat = ses.winSec / (ses.ms / 1000);
-    var best = null, bd = 1e9;
+    var hit = null, hd = 1e9, bad = null, bd = 1e9;
     ses.notes.forEach(function (n) {
       if (n.state) return;
       var d = Math.abs(n.beat - beat);
-      if (d < bd) { bd = d; best = n; }
+      if (d > winBeat) return;
+      if (n.midi === midi) { if (d < hd) { hd = d; hit = n; } }
+      else if (d < bd) { bd = d; bad = n; }
     });
-    if (!best || bd > winBeat) return '';
-    var deltaMs = (beat - best.beat) * ses.ms;
-    best.hitAt = nowSec;
-    if (best.midi === midi) {
-      best.state = 'hit'; best.delta = deltaMs;
+    if (hit) {
+      var dh = (beat - hit.beat) * ses.ms;
+      hit.hitAt = nowSec; hit.state = 'hit'; hit.delta = dh;
       ses.s.hit++; ses.s.combo++; ses.s.maxCombo = Math.max(ses.s.maxCombo, ses.s.combo);
-      ses.s.sumAbs += Math.abs(deltaMs);
-      ses.log.push({ beat:beat, time:nowSec, midi:midi });
+      ses.s.sumAbs += Math.abs(dh);
+      ses.log.push({ beat:beat, time:nowSec, midi:midi, kind:'hit' });
       markKey(midi, 'ok');
-      setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '√ 正确 ' + fmtMs(deltaMs), 'ok');
-    } else {
-      best.state = 'bad'; best.delta = deltaMs;
-      ses.s.bad++; ses.s.combo = 0;
-      ses.log.push({ beat:beat, time:nowSec, midi:midi });
-      markKey(midi, 'bad');
-      hintKey(best.midi, true); // 自动按下高亮正确键
-      setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '× 弹错了，已高亮正确键', 'bad');
+      setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '√ 正确 ' + fmtMs(dh), 'ok');
+      updateHud();
+      return 'hit';
     }
-    updateHud();
-    return best.state;
+    if (bad) {
+      var db = (beat - bad.beat) * ses.ms;
+      bad.hitAt = nowSec; bad.state = 'bad'; bad.delta = db;
+      ses.s.bad++; ses.s.combo = 0;
+      ses.log.push({ beat:beat, time:nowSec, midi:midi, kind:'bad' });
+      markKey(midi, 'bad');
+      hintKey(bad.midi, true); // 自动按下高亮正确键
+      setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '× 弹错了，已高亮正确键', 'bad');
+      updateHud();
+      return 'bad';
+    }
+    // 游离音：远离所有目标的乱弹，如实记入曲线（灰色标记）
+    ses.log.push({ beat:beat, time:nowSec, midi:midi, kind:'stray' });
+    return '';
   }
   function setStatus(el, text, cls) {
     if (!el) return;
@@ -657,7 +686,10 @@
     var mel = song.rhNotes;
     var pmin = 1e9, pmax = -1e9;
     mel.forEach(function (n) { pmin = Math.min(pmin, n.midi); pmax = Math.max(pmax, n.midi); });
-    s.log.forEach(function (l) { pmin = Math.min(pmin, l.midi); pmax = Math.max(pmax, l.midi); });
+    // 游离音不参与折线与音域计算，单独用灰点标出
+    var played = s.log.filter(function (l) { return l.kind !== 'stray'; });
+    var strays = s.log.filter(function (l) { return l.kind === 'stray'; });
+    played.forEach(function (l) { pmin = Math.min(pmin, l.midi); pmax = Math.max(pmax, l.midi); });
     pmin -= 2; pmax += 2;
     var T = song.beats;
     var iw = Math.max(W - padL - padR, 20), ih = Math.max(H - padT - padB, 60);
@@ -670,7 +702,7 @@
     }
     function atPlay(b) {
       var f = null;
-      for (var i = 0; i < s.log.length; i++) if (s.log[i].beat <= b) f = s.log[i];
+      for (var i = 0; i < played.length; i++) if (played[i].beat <= b) f = played[i];
       return f ? f.midi : null;
     }
     g.font = '9px ui-monospace,Consolas,monospace';
@@ -700,7 +732,12 @@
       g.stroke(); g.setLineDash([]);
     }
     poly(mel.map(function (n) { return { beat:n.beat, midi:n.midi }; }), cssVar('--ink'), 2.4, null);
-    poly(s.log.map(function (l) { return { beat:l.beat, midi:l.midi }; }), cssVar('--bad'), 2, [5, 3]);
+    poly(played.map(function (l) { return { beat:l.beat, midi:l.midi }; }), cssVar('--bad'), 2, [5, 3]);
+    // 游离音：灰色小点，表示与乐谱无关的额外弹奏
+    strays.forEach(function (l) {
+      g.fillStyle = 'rgba(140,125,105,.75)';
+      g.beginPath(); g.arc(X(l.beat), Y(l.midi), 2.4, 0, 6.284); g.fill();
+    });
     s.notes.forEach(function (n) {
       if (n.state !== 'hit') return;
       g.fillStyle = cssVar('--ok'); g.beginPath(); g.arc(X(n.beat), Y(n.midi), 3, 0, 6.284); g.fill();
@@ -749,9 +786,30 @@
   }
   function updateCtrlButtons() {
     var running = !!(ses && ses.run);
+    var paused = !!(ses && ses.paused);
     $('#advStart').disabled = running; $('#proStart').disabled = running;
     $('#advStop').disabled = !running; $('#proStop').disabled = !running;
+    var ap = $('#advPause'), pp = $('#proPause');
+    if (ap) { ap.disabled = !running; ap.textContent = paused ? '▶ 继续' : '⏸ 暂停'; }
+    if (pp) { pp.disabled = !running; pp.textContent = paused ? '▶ 继续' : '⏸ 暂停'; }
   }
+  // 暂停 / 继续：暂停期间拍位整体后移，不会把未弹的音符误判成漏弹
+  function pauseGame() {
+    if (!ses || !ses.run || ses.paused) return;
+    ses.paused = true;
+    ses.pauseAt = performance.now();
+    Audio.allOff();
+    setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '已暂停');
+    updateCtrlButtons();
+  }
+  function resumeGame() {
+    if (!ses || !ses.run || !ses.paused) return;
+    ses.t0 += performance.now() - ses.pauseAt;
+    ses.paused = false;
+    setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '弹奏中…');
+    updateCtrlButtons();
+  }
+  function togglePause() { if (ses && ses.paused) resumeGame(); else pauseGame(); }
   function stopSession(mode, label) {
     stopGame();
     ses = null;
@@ -781,9 +839,22 @@
     if (!ses || !ses.run) return;
     var now = performance.now(), beat = ses.beat(now);
     var sec = (now - ses.t0) / 1000;
+    var statusEl = ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus');
 
-    if (beat >= 0 && (ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus')).textContent === '准备…') {
-      setStatus(ses.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '弹奏中…');
+    // 暂停：画面与判定全部冻结（拍位在恢复时整体后移，音符不会被误判漏弹）
+    if (ses.paused) { state.raf = requestAnimationFrame(loop); return; }
+
+    // 预备拍（吸气拍）：正式开弹前先给一小节节拍器，孩子才接得上
+    if (ses.countIn > 0 && beat < 0) {
+      var ci = Math.ceil(beat);
+      if (ci > ses.countBeat) {
+        ses.countBeat = ci;
+        Audio.click(ci % ses.song.beatsPerBar === 0);
+        setStatus(statusEl, '预备 ' + (ses.countIn + ci + 1) + ' / ' + ses.countIn);
+      }
+    } else if (beat >= 0 && !ses.started) {
+      ses.started = true;
+      setStatus(statusEl, '弹奏中…');
     }
     // 节拍器
     if (beat >= 0 && beat < ses.song.beats && Math.floor(beat) > ses.lastBeat) {
@@ -1077,9 +1148,11 @@
   $('#advStart').addEventListener('click', function () { if (!(ses && ses.run)) startGame('advanced'); });
   $('#advStop').addEventListener('click', function () { stopSession('advanced', '已停止'); });
   $('#advRetry').addEventListener('click', function () { resetSession('advanced'); });
+  $('#advPause').addEventListener('click', togglePause);
   $('#proStart').addEventListener('click', function () { if (!(ses && ses.run)) startGame('proficient'); });
   $('#proStop').addEventListener('click', function () { stopSession('proficient', '已停止'); });
   $('#proRetry').addEventListener('click', function () { resetSession('proficient'); });
+  $('#proPause').addEventListener('click', togglePause);
 
   // ---------- 设置抽屉 ----------
   var drawer = $('#drawer');
@@ -1102,6 +1175,12 @@
   });
   $('#judgeWin').addEventListener('input', function () {
     CFG.win = +this.value; save(); syncUI();
+  });
+  $('#judgeLat').addEventListener('input', function () {
+    CFG.latency = +this.value; save(); syncUI();
+  });
+  $('#countIn').addEventListener('change', function () {
+    CFG.countIn = this.checked; save();
   });
   $('#midiBtn').addEventListener('click', function () {
     Audio.connectMidi().then(function (r) {
@@ -1132,6 +1211,9 @@
     $('#volume').value = CFG.volume; $('#volVal').textContent = CFG.volume + '%';
     $('#reverb').value = CFG.reverb; $('#rvVal').textContent = CFG.reverb + '%';
     $('#judgeWin').value = CFG.win; $('#winVal').textContent = CFG.win + 'ms';
+    $('#judgeLat').value = CFG.latency || 0;
+    $('#latVal').textContent = (CFG.latency > 0 ? '+' : '') + (CFG.latency || 0) + 'ms';
+    if ($('#countIn')) $('#countIn').checked = !!CFG.countIn;
   }
   function applyAllCfg() {
     applyTheme();
@@ -1174,6 +1256,37 @@
     }
   });
 
+  // ---------- 离线缓存（Service Worker） ----------
+  // HTML 网络优先、静态资源缓存优先；安装时预缓存核心文件，首次访问后即可离线使用
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        // 发现新版本时给出提示（skipWaiting 已让新版本立即接管，刷新即可用上）
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              toast('已更新到新版本，刷新页面生效');
+            }
+          });
+        });
+      }).catch(function () {});
+    });
+  }
+
+  // ---------- 调试钩子（仅 ?debug=1 时开放，供自动化测试与排查使用） ----------
+  if (/[?&]debug=1/.test(location.search)) {
+    window.__piano = {
+      get ses() { return ses; },
+      cfg: function () { return CFG; },
+      judge: judge,
+      audio: Audio,
+      start: startGame,
+      stop: stopGame
+    };
+  }
+
   // ---------- 初始化 ----------
   function init() {
     applyDevicePolicy();
@@ -1187,6 +1300,9 @@
     $('#audioStatus').textContent = Audio.supported ? '🔊 Web Audio 已就绪（离线可用）' : '⚠️ 当前浏览器不支持 Web Audio';
     document.addEventListener('pointerdown', function once() {
       Audio.resume();
+      if (Audio.failed()) {
+        $('#audioStatus').textContent = '⚠️ 音频初始化失败：请检查浏览器是否被禁止播放声音，或改用 Chrome / Edge';
+      }
       document.removeEventListener('pointerdown', once);
     });
   }
