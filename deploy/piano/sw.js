@@ -1,11 +1,21 @@
 /* piano · 离线缓存 Service Worker
  * 策略：HTML 网络优先（代码改了立即生效，断网用缓存）；静态资源缓存优先（命中即零网络）。
- * 首次访问后台缓存；以后打开静态资源全部走本地 Cache Storage，可离线使用。
+ * 安装时预缓存核心文件 → 第一次访问后即使立刻断网也能完整使用。
  * 维护提示：若修改了静态资源或数据文件，请把 CACHE 版本号 +1 以强制更新缓存。
  */
-var CACHE = 'piano-v4';
+var CACHE = 'piano-v5';
+var CORE = [
+  './', './index.html', './piano-app.js', './piano-audio.js', './piano-songs.js',
+  './manifest.json', './icon-192.png', './icon-512.png'
+];
 self.addEventListener('install', function (e) {
-  e.waitUntil(self.skipWaiting());
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(CORE.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(
