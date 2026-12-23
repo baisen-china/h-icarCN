@@ -29,7 +29,11 @@
     // 延音踏板按模式记忆：初级默认关，进阶 / 熟练默认开
     pedalBasic: false, pedalAdvanced: true, pedalProficient: true,
     // 延音配置版本：v1 的档位逻辑有缺陷，升级时统一重置为严格默认值
-    pedalCfgV: 2
+    pedalCfgV: 2,
+    // A–B 小节循环练习：只反复练选定的小节，可每遍自动提速
+    abOn: false, abA: 1, abB: 4, abStep: 0,
+    // 五线谱上显示指法标注（1=拇指 … 5=小指）
+    finger: true
   };
   var CFG = {};
   try { CFG = Object.assign({}, DEF, JSON.parse(localStorage.getItem(STORE) || '{}')); }
@@ -390,28 +394,84 @@
     this.tempo = mode === 'advanced' ? CFG.advTempo : CFG.proTempo;
     this.ms = 60000 / (song.bpm * this.tempo / 100);
     this.winSec = (CFG.win / 1000) * (mode === 'proficient' ? 1.5 : 1);
-    this.notes = song.rhNotes.map(function (n) {
-      return { beat:n.beat, dur:n.dur, midi:n.midi, state:'', delta:0, hitAt:null };
-    });
-    this.lh = song.lhNotes.map(function (n) { return { beat:n.beat, dur:n.dur, midi:n.midi, played:false }; });
+
+    // ---------- A–B 循环区间 ----------
+    // 开启后只反复练「第 A 小节 ~ 第 B 小节」，演奏到区间末尾自动跳回区间开头。
+    this.bpb = song.beatsPerBar || 4;
+    this.bars = song.bars || Math.ceil(song.beats / this.bpb);
+    this.loop = false;
+    this.loopStart = 0;
+    this.loopEnd = song.beats;
+    this.startBeat = 0;
+    if (CFG.abOn) {
+      var a = clamp(CFG.abA | 0, 1, this.bars);
+      var b = clamp(CFG.abB | 0, a, this.bars);
+      if (b > a) {
+        this.loop = true;
+        this.loopStart = (a - 1) * this.bpb;
+        this.loopEnd = Math.min(b * this.bpb, song.beats);
+        this.startBeat = this.loopStart;
+      }
+    }
+    // 只保留区间内的音符
+    var from = this.loop ? this.loopStart : 0;
+    var to = this.loop ? this.loopEnd : Infinity;
+    this.notes = song.rhNotes.filter(function (n) { return n.beat >= from && n.beat < to; })
+      .map(function (n) {
+        return { beat:n.beat, dur:n.dur, midi:n.midi, finger:n.finger || 0, state:'', delta:0, hitAt:null };
+      });
+    this.lh = song.lhNotes.filter(function (n) { return n.beat >= from && n.beat < to; })
+      .map(function (n) { return { beat:n.beat, dur:n.dur, midi:n.midi, finger:n.finger || 0, played:false }; });
     this.log = [];
-    // 预备拍：正式第 1 拍之前先给一小节节拍器；关闭时沿用 1.8s 静默准备
-    this.countIn = CFG.countIn ? song.beatsPerBar : 0;
+    // 预备拍：正式开弹前先给一小节节拍器；关闭时沿用 1.8s 静默准备
+    this.countIn = CFG.countIn ? this.bpb : 0;
+    // 预备拍区间：从 countFrom 拍开始倒数 countIn 拍，随后进入 startBeat
+    this.countFrom = this.startBeat - this.countIn;
     this.countBeat = -1e9;
     this.started = false;
     this.paused = false;
     this.pauseAt = 0;
-    this.t0 = performance.now() + (this.countIn ? 300 : 1800) + this.countIn * this.ms;
+    this.t0 = performance.now() + (this.countIn ? 300 : 1800) - this.countFrom * this.ms;
+    this.t0Wall = performance.now();   // 本次练习的真实耗时（用于练习档案）
     this.run = true;
     this.lastBeat = -1;
     this.s = { hit:0, bad:0, skip:0, combo:0, maxCombo:0, sumAbs:0 };
+    // 循环统计：本遍 / 累计 / 已完成的每一遍 / 错音统计
+    this.lap = { hit:0, bad:0, skip:0 };
+    this.laps = [];
+    this.lapIdx = 0;
+    this.prevBeat = null;
+    this.wrongMap = {};
   }
   // 拍位换算：暂停期间冻结在暂停点，恢复后（t0 已整体后移）继续接上
-  Session.prototype.beat = function (now) {
+  Session.prototype.rawBeat = function (now) {
     var t = this.paused ? this.pauseAt : now;
     return (t - this.t0) / this.ms;
   };
-  Session.prototype.doneAt = function () { return this.t0 + (this.song.beats + 1.5) * this.ms; };
+  // 把拍位映射到循环区间内（超出区间则回卷到区间开头）
+  Session.prototype.mapBeat = function (b) {
+    if (!this.loop) return b;
+    var span = this.loopEnd - this.loopStart;
+    if (span <= 0.01 || b < this.loopStart) return b;
+    var k = Math.floor((b - this.loopStart) / span);
+    return this.loopStart + (b - this.loopStart - k * span);
+  };
+  Session.prototype.beat = function (now) {
+    return this.mapBeat(this.rawBeat(now));
+  };
+  Session.prototype.doneAt = function () {
+    // 循环模式下不会自然结束，练完一遍会回到区间开头，由用户点「停止」收尾
+    if (this.loop) return Infinity;
+    return this.t0 + (this.song.beats + 1.5) * this.ms;
+  };
+  // 区间内某个拍位在「当前这一遍」的相对位置（瀑布流用，保证循环时无缝衔接）
+  Session.prototype.loopPos = function (nb, beat) {
+    if (!this.loop) return nb;
+    var span = this.loopEnd - this.loopStart;
+    var d = (nb - beat) % span;
+    if (d < 0) d += span;
+    return beat + d;
+  };
 
   // ---------- 判定 ----------
   // 两段式匹配：
@@ -423,7 +483,7 @@
   function judge(midi, nowSec) {
     if (!ses || !ses.run || ses.paused) return '';
     var latMs = CFG.latency || 0;                        // 判定延迟补偿（正值 = 设备偏晚）
-    var beat = (nowSec * 1000 - latMs) / ses.ms;
+    var beat = ses.mapBeat((nowSec * 1000 - latMs) / ses.ms);
     var winBeat = ses.winSec / (ses.ms / 1000);
     var hit = null, hd = 1e9, bad = null, bd = 1e9;
     ses.notes.forEach(function (n) {
@@ -436,7 +496,7 @@
     if (hit) {
       var dh = (beat - hit.beat) * ses.ms;
       hit.hitAt = nowSec; hit.state = 'hit'; hit.delta = dh;
-      ses.s.hit++; ses.s.combo++; ses.s.maxCombo = Math.max(ses.s.maxCombo, ses.s.combo);
+      ses.s.hit++; ses.lap.hit++; ses.s.combo++; ses.s.maxCombo = Math.max(ses.s.maxCombo, ses.s.combo);
       ses.s.sumAbs += Math.abs(dh);
       ses.log.push({ beat:beat, time:nowSec, midi:midi, kind:'hit' });
       markKey(midi, 'ok');
@@ -447,7 +507,8 @@
     if (bad) {
       var db = (beat - bad.beat) * ses.ms;
       bad.hitAt = nowSec; bad.state = 'bad'; bad.delta = db;
-      ses.s.bad++; ses.s.combo = 0;
+      ses.s.bad++; ses.lap.bad++; ses.s.combo = 0;
+      ses.wrongMap[midi] = (ses.wrongMap[midi] || 0) + 1;   // 记下弹错的音，用于错音排行
       ses.log.push({ beat:beat, time:nowSec, midi:midi, kind:'bad' });
       markKey(midi, 'bad');
       hintKey(bad.midi, true); // 自动按下高亮正确键
@@ -476,11 +537,13 @@
     $('#' + p + 'Dev').textContent = st.hit ? Math.round(st.sumAbs / st.hit) + 'ms' : '—';
     if (p === 'pro') {
       var b = Math.max(0, Math.floor(ses.beat(performance.now())));
-      $('#proPos').textContent = (Math.floor(b / ses.song.beatsPerBar) + 1) + ' / ' + (b % ses.song.beatsPerBar + 1);
+      var bar = Math.floor(b / ses.song.beatsPerBar) + 1;
+      var bt = b % ses.song.beatsPerBar + 1;
+      $('#proPos').textContent = ses.loop ? ('第' + (ses.lapIdx + 1) + '遍 ' + bar + ':' + bt) : (bar + ' / ' + bt);
     }
   }
   function overlap(s) {
-    var total = s.song.rhNotes.length || 1, w = 0;
+    var total = (s.notes && s.notes.length) || 1, w = 0;
     s.notes.forEach(function (n) {
       if (n.state === 'hit') w += clamp(1 - Math.abs(n.delta) / (CFG.win * 2.2), .3, 1);
     });
@@ -516,9 +579,16 @@
     var kb = kbGeom, song = ses.song;
 
     // 小节线 / 拍线
-    for (var b = Math.floor(beat) - 1; b < beat + look; b++) {
+    // 循环模式：只画区间内的拍位，并用 loopPos 换算成「当前这一遍」的相对位置，
+    // 这样练到区间末尾时画面能无缝卷回区间开头。
+    var bStart = Math.floor(beat) - 1, bEnd = beat + look;
+    var inRegion = ses.loop && beat >= ses.loopStart;
+    if (inRegion) { bStart = ses.loopStart; bEnd = ses.loopEnd; }
+    for (var b = bStart; b < bEnd; b++) {
       if (b < 0) continue;
-      var y = line - (b - beat) * unit;
+      var pb = inRegion ? ses.loopPos(b, beat) : b;
+      var y = line - (pb - beat) * unit;
+      if (y < -10 || y > H + 10) continue;
       var bar = b % song.beatsPerBar === 0;
       g.strokeStyle = bar ? (cssVar('--accent') + '55') : (cssVar('--line') || '#e8dcc4');
       g.lineWidth = bar ? 1.6 : 1;
@@ -543,7 +613,8 @@
     function drawNote(n, hand) {
       var pct = pctMap[n.midi];
       if (pct == null) return;
-      var y2 = line - (n.beat - beat) * unit;
+      var nb = (ses.loop && beat >= ses.loopStart) ? ses.loopPos(n.beat, beat) : n.beat;
+      var y2 = line - (nb - beat) * unit;
       var h2 = Math.max(n.dur * unit, 14), top = y2 - h2;
       if (y2 < -20 || top > H + 20) return;
       var x = pct2px(pct, kb, W);
@@ -556,13 +627,18 @@
       g.fill(); g.globalAlpha = 1;
       if (n.state === 'hit') { g.fillStyle = '#fff'; g.font = '700 12px system-ui,sans-serif'; g.fillText('√', x - 4, top + 13); }
       else if (n.state === 'bad') { g.fillStyle = '#fff'; g.font = '700 11px system-ui,sans-serif'; g.fillText('×', x - 3, top + 13); }
+      // 指法标注（1=拇指 … 5=小指）
+      if (CFG.finger && n.finger && !hand) {
+        g.fillStyle = cssVar('--sub') || '#6d5c46'; g.font = '700 10px system-ui,sans-serif';
+        g.textAlign = 'center'; g.fillText(String(n.finger), x, top - 3); g.textAlign = 'left';
+      }
       if (!n.state && Math.abs(n.beat - beat) * ses.ms < CFG.win * 1.4) {
         g.strokeStyle = cssVar('--ink'); g.lineWidth = 2;
         g.beginPath(); g.roundRect ? g.roundRect(x - bw / 2 - 2, top - 2, bw + 4, h2 + 4, 6) : g.rect(x - bw / 2 - 2, top - 2, bw + 4, h2 + 4);
         g.stroke();
       }
     }
-    ses.lh.forEach(function (n) { if (CFG.lh) drawNote({ beat:n.beat, dur:n.dur, midi:n.midi, state:'' }, true); });
+    ses.lh.forEach(function (n) { if (CFG.lh) drawNote({ beat:n.beat, dur:n.dur, midi:n.midi, finger:n.finger, state:'' }, true); });
     ses.notes.forEach(function (n) { drawNote(n, false); });
     // 判定线
     g.fillStyle = (cssVar('--accent') + '33'); g.fillRect(0, line - 10, W, 18);
@@ -584,13 +660,29 @@
   }
   function previewSession() {
     var song = Songs.songs[CFG.songIdx];
-    return { song: song, mode: 'proficient',
-      notes: song.rhNotes.map(function (n) { return { beat:n.beat, dur:n.dur, midi:n.midi, state:'' }; }),
+    var s = { song: song, mode: 'proficient',
+      notes: song.rhNotes.map(function (n) { return { beat:n.beat, dur:n.dur, midi:n.midi, finger:n.finger || 0, state:'' }; }),
       lh: song.lhNotes, beat: function () { return -1; } };
+    // 开启 A–B 循环时，预览也只显示循环区间（与实际练习范围一致）
+    if (CFG.abOn) {
+      var bars = song.bars || Math.ceil(song.beats / song.beatsPerBar);
+      var a = clamp(CFG.abA | 0, 1, bars), b = clamp(CFG.abB | 0, a, bars);
+      if (b > a) {
+        var from = (a - 1) * song.beatsPerBar, to = Math.min(b * song.beatsPerBar, song.beats);
+        s.notes = s.notes.filter(function (n) { return n.beat >= from && n.beat < to; });
+        s.lh = song.lhNotes.filter(function (n) { return n.beat >= from && n.beat < to; });
+        s.loop = true; s.loopStart = from; s.loopEnd = to;
+      }
+    }
+    return s;
   }
   function drawStaff() {
     var s = ses && ses.mode === 'proficient' ? ses : previewSession();
-    var c = $('#scoreCanvas'), W = staffWidth(s.song), H = 192;
+    // 循环模式：谱面只画循环区间
+    var bOff = s.loop ? s.loopStart : 0;
+    var bEnd = s.loop ? s.loopEnd : s.song.beats;
+    var c = $('#scoreCanvas');
+    var W = Math.ceil(SC.x0 + (bEnd - bOff) * SC.pxPerBeat + 60), H = 192;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     c.style.width = W + 'px'; c.style.height = H + 'px';
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -622,8 +714,8 @@
 
     // 小节线与小节号
     var bpb = s.song.beatsPerBar;
-    for (var b = 0; b <= s.song.beats; b += bpb) {
-      var x = SC.x0 + b * SC.pxPerBeat;
+    for (var b = bOff; b <= bEnd; b += bpb) {
+      var x = SC.x0 + (b - bOff) * SC.pxPerBeat;
       g.strokeStyle = ink; g.lineWidth = 1.4;
       g.beginPath(); g.moveTo(x, SC.treTop); g.lineTo(x, SC.basTop + 4 * SC.ls); g.stroke();
       g.fillStyle = sub; g.font = '10px system-ui,sans-serif';
@@ -634,7 +726,7 @@
       if (hand && !CFG.lh) return;
       var clef = hand ? 'bass' : 'treble';
       var y = staffY(n.midi, clef);
-      var x = SC.x0 + n.beat * SC.pxPerBeat + 8;
+      var x = SC.x0 + (n.beat - bOff) * SC.pxPerBeat + 8;
       var state = hand ? '' : s.notes[idx].state;
       var col = state === 'hit' ? cssVar('--ok') : state === 'bad' ? cssVar('--bad') :
         state === 'skip' ? sub : ink;
@@ -658,6 +750,13 @@
       var up = y > (top + 2 * SC.ls);
       g.beginPath(); g.moveTo(x + (up ? 4.5 : -4.5), y);
       g.lineTo(x + (up ? 4.5 : -4.5), up ? y - 23 : y + 23); g.stroke();
+      // 指法标注（1=拇指 … 5=小指）：标在符干的反侧，避免被符干压住
+      if (CFG.finger && n.finger && !hand) {
+        g.fillStyle = acc; g.font = '700 10px system-ui,sans-serif';
+        g.textAlign = 'center';
+        g.fillText(String(n.finger), x, up ? y + 13 : y - 9);
+        g.textAlign = 'left';
+      }
       if (state === 'hit') { g.fillStyle = cssVar('--ok'); g.font = '700 10px system-ui,sans-serif'; g.fillText('√', x - 3, y - 26); }
       else if (state === 'bad') { g.fillStyle = cssVar('--bad'); g.font = '700 10px system-ui,sans-serif'; g.fillText('×', x - 3, y - 26); }
     }
@@ -666,7 +765,7 @@
     // 播放头（仅开始后显示）
     var beat = s.beat(performance.now());
     if (beat >= 0) {
-      var px = SC.x0 + beat * SC.pxPerBeat;
+      var px = SC.x0 + (beat - bOff) * SC.pxPerBeat;
       g.strokeStyle = cssVar('--bad'); g.lineWidth = 1.8;
       g.beginPath(); g.moveTo(px, 4); g.lineTo(px, H - 4); g.stroke();
       g.fillStyle = cssVar('--bad'); g.beginPath(); g.arc(px, 8, 3.5, 0, 6.284); g.fill();
@@ -683,7 +782,9 @@
     var o = sizeCanvas(canvas), g = o.g, W = o.w, H = o.h;
     var padL = 42, padR = 12, padT = 12, padB = 22;
     g.fillStyle = cssVar('--card') || '#fffdf8'; g.fillRect(0, 0, W, H);
-    var mel = song.rhNotes;
+    var mel = (s.notes && s.notes.length) ? s.notes : song.rhNotes;
+    // 循环模式：横轴只覆盖循环区间
+    var bOff = s.loop ? s.loopStart : 0;
     var pmin = 1e9, pmax = -1e9;
     mel.forEach(function (n) { pmin = Math.min(pmin, n.midi); pmax = Math.max(pmax, n.midi); });
     // 游离音不参与折线与音域计算，单独用灰点标出
@@ -691,9 +792,9 @@
     var strays = s.log.filter(function (l) { return l.kind === 'stray'; });
     played.forEach(function (l) { pmin = Math.min(pmin, l.midi); pmax = Math.max(pmax, l.midi); });
     pmin -= 2; pmax += 2;
-    var T = song.beats;
+    var T = s.loop ? (s.loopEnd - s.loopStart) : song.beats;
     var iw = Math.max(W - padL - padR, 20), ih = Math.max(H - padT - padB, 60);
-    function X(b) { return padL + clamp(b / T, 0, 1) * iw; }
+    function X(b) { return padL + clamp((b - bOff) / T, 0, 1) * iw; }
     function Y(p) { return padT + (1 - (p - pmin) / Math.max(pmax - pmin, 1)) * ih; }
     function atMel(b) {
       var f = null;
@@ -709,8 +810,8 @@
     var tstep = Math.max(1, Math.round(T / 8));
     for (var b = 0; b <= T; b += tstep) {
       g.strokeStyle = cssVar('--line'); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(X(b), padT); g.lineTo(X(b), padT + ih); g.stroke();
-      g.fillStyle = cssVar('--sub'); g.fillText(String(b) + '拍', X(b) + 2, H - 6);
+      g.beginPath(); g.moveTo(X(b + bOff), padT); g.lineTo(X(b + bOff), padT + ih); g.stroke();
+      g.fillStyle = cssVar('--sub'); g.fillText(String(b + bOff) + '拍', X(b + bOff) + 2, H - 6);
     }
     for (var c = Math.ceil(pmin / 12) * 12; c <= pmax; c += 12) {
       g.strokeStyle = (cssVar('--accent') + '55'); g.lineWidth = 1;
@@ -743,7 +844,7 @@
       g.fillStyle = cssVar('--ok'); g.beginPath(); g.arc(X(n.beat), Y(n.midi), 3, 0, 6.284); g.fill();
     });
     // 播放头
-    var cb = s.run ? clamp(s.beat(performance.now()), 0, T) : null;
+    var cb = s.run ? clamp(s.beat(performance.now()) - bOff, 0, T) : null;
     if (cb != null) {
       g.strokeStyle = cssVar('--accent'); g.lineWidth = 1.6;
       g.beginPath(); g.moveTo(X(cb), padT - 4); g.lineTo(X(cb), padT + ih + 4); g.stroke();
@@ -811,6 +912,8 @@
   }
   function togglePause() { if (ses && ses.paused) resumeGame(); else pauseGame(); }
   function stopSession(mode, label) {
+    // 循环练习：点「停止」视为这一轮练习结束，收尾并出成绩单
+    if (ses && ses.run && ses.loop && (ses.s.hit + ses.s.bad) > 0) { endGame(); return; }
     stopGame();
     ses = null;
     setStatus(mode === 'advanced' ? $('#advStatus') : $('#proStatus'), label);
@@ -844,17 +947,22 @@
     // 暂停：画面与判定全部冻结（拍位在恢复时整体后移，音符不会被误判漏弹）
     if (ses.paused) { state.raf = requestAnimationFrame(loop); return; }
 
+    // A–B 循环：检测到拍位回卷（从区间末尾跳回区间开头）时收尾这一遍
+    if (ses.loop && ses.prevBeat != null && beat < ses.prevBeat - 0.01) onLoopWrap(now, beat);
+    ses.prevBeat = ses.beat(now);
+
     // 预备拍（吸气拍）：正式开弹前先给一小节节拍器，孩子才接得上
-    if (ses.countIn > 0 && beat < 0) {
-      var ci = Math.ceil(beat);
+    // 循环模式下预备拍紧挨着循环区间的起点（countFrom = 区间起点 - 预备拍数）
+    if (ses.countIn > 0 && beat < ses.startBeat) {
+      var ci = Math.ceil(beat - ses.countFrom);
       if (ci > ses.countBeat) {
         ses.countBeat = ci;
-        Audio.click(ci % ses.song.beatsPerBar === 0);
-        setStatus(statusEl, '预备 ' + (ses.countIn + ci + 1) + ' / ' + ses.countIn);
+        Audio.click(ci === ses.countIn - 1);
+        setStatus(statusEl, '预备 ' + Math.max(1, ses.countIn - ci) + ' / ' + ses.countIn);
       }
-    } else if (beat >= 0 && !ses.started) {
+    } else if (beat >= ses.startBeat && !ses.started) {
       ses.started = true;
-      setStatus(statusEl, '弹奏中…');
+      setStatus(statusEl, ses.loop ? ('第 1 遍 · 弹奏中…') : '弹奏中…');
     }
     // 节拍器
     if (beat >= 0 && beat < ses.song.beats && Math.floor(beat) > ses.lastBeat) {
@@ -885,12 +993,16 @@
     // 超时漏弹
     var winBeat = ses.winSec / (ses.ms / 1000);
     ses.notes.forEach(function (n) {
-      if (!n.state && beat > n.beat + winBeat) { n.state = 'skip'; ses.s.skip++; ses.s.combo = 0; updateHud(); }
+      if (!n.state && beat > n.beat + winBeat) {
+        n.state = 'skip'; ses.s.skip++; ses.lap.skip++; ses.s.combo = 0; updateHud();
+      }
     });
     if (ses.mode === 'advanced') {
       fall();
       var cur = ses.notes.find(function (n) { return !n.state && Math.abs(n.beat - beat) <= winBeat; });
-      $('#advBadge').textContent = beat < 0 ? '准备…' : (cur ? '下一个：' + Songs.noteName(cur.midi) + ' · ' + Songs.jianpu(cur.midi) : '继续');
+      $('#advBadge').textContent = beat < ses.startBeat ? '准备…' :
+        (cur ? '下一个：' + Songs.noteName(cur.midi) + ' · ' + Songs.jianpu(cur.midi) :
+         (ses.loop ? '第 ' + (ses.lapIdx + 1) + ' 遍 · 速度 ' + ses.tempo + '%' : '继续'));
       if (cur && CFG.advKeyHint) hintKey(cur.midi, true);
     } else {
       drawStaff();
@@ -899,29 +1011,376 @@
     if (now > ses.doneAt()) { endGame(); return; }
     state.raf = requestAnimationFrame(loop);
   }
+  // A–B 循环回卷：结算这一遍 → 清空区间内音符状态 → （可选）自动提速 → 进入下一遍
+  function onLoopWrap(now, beat) {
+    var s = ses;
+    s.laps.push({ hit:s.lap.hit, bad:s.lap.bad, skip:s.lap.skip,
+                  acc: s.lap.hit + s.lap.bad ? Math.round(s.lap.hit / (s.lap.hit + s.lap.bad) * 100) : 0 });
+    s.lapIdx++;
+    s.lap = { hit:0, bad:0, skip:0 };
+    s.log = [];
+    // 区间内音符回到未判定状态，下一遍可以重新弹
+    s.notes.forEach(function (n) { n.state = ''; n.delta = 0; n.hitAt = null; n.demoed = false; });
+    // 自动提速：每练完一遍加快一点点；改速度时保持拍位连续（重设 t0）
+    if (CFG.abStep > 0 && s.tempo < 120) {
+      var oldBeat = beat;
+      s.tempo = Math.min(120, s.tempo + CFG.abStep);
+      s.ms = 60000 / (s.song.bpm * s.tempo / 100);
+      s.t0 = now - oldBeat * s.ms;
+    }
+    var msg = '第 ' + (s.lapIdx + 1) + ' 遍';
+    if (CFG.abStep > 0) msg += ' · 速度 ' + s.tempo + '%';
+    setStatus(s.mode === 'advanced' ? $('#advStatus') : $('#proStatus'), msg, 'ok');
+    toast(msg, 'ok');
+    updateHud();
+  }
   function endGame() {
     var s = ses, mode = s.mode;
     stopGame();
-    var st = s.s, total = s.song.rhNotes.length;
+    var st = s.s;
+    var total = (s.notes && s.notes.length) || 1;
     var acc = total ? Math.round(st.hit / total * 100) : 0;
     var ovl = overlap(s);
-    setStatus(mode === 'advanced' ? $('#advStatus') : $('#proStatus'), '完成', 'ok');
+    // 循环练习：每一遍的准确率
+    var laps = s.laps || [];
+    var lapAccs = laps.map(function (l) { return l.acc; });
+    var bestLap = lapAccs.length ? Math.max.apply(null, lapAccs) : 0;
+    var avgLap = lapAccs.length ? Math.round(lapAccs.reduce(function (a, b) { return a + b; }, 0) / lapAccs.length) : acc;
+    var loopCnt = laps.length + (s.lap && (s.lap.hit + s.lap.bad) ? 1 : 0);
+    setStatus(mode === 'advanced' ? $('#advStatus') : $('#proStatus'),
+      s.loop ? ('完成 · 共练 ' + loopCnt + ' 遍') : '完成', 'ok');
     drawCurve($('#mainChart'), s, s.song);
     $('#matchRate').textContent = ovl + '%（命中 ' + st.hit + '/' + total + '）';
     $('#chartCard').classList.add('show');
     // 成绩单
-    $('#rpTitle').textContent = '《' + s.song.name + '》演奏报告';
-    $('#rpAcc').textContent = acc + '%';
-    $('#rpOvl').textContent = ovl + '%';
+    $('#rpTitle').textContent = '《' + s.song.name + '》' + (s.loop ? '循环练习报告' : '演奏报告');
+    setReportLabels(s.loop);
+    $('#rpAcc').textContent = (s.loop ? avgLap : acc) + '%';
+    $('#rpOvl').textContent = (s.loop ? bestLap : ovl) + '%';
     $('#rpHit').textContent = st.hit;
     $('#rpBad').textContent = st.bad;
     $('#rpSkip').textContent = st.skip;
     $('#rpDev').textContent = st.hit ? Math.round(st.sumAbs / st.hit) + 'ms' : '—';
-    $('#rpGrade').textContent = ovl >= 95 ? '🏆 评级 S · 行云流水' : ovl >= 85 ? '⭐ 评级 A · 弹得很稳' :
-      ovl >= 70 ? '👍 评级 B · 再练会更顺' : ovl >= 50 ? '💪 评级 C · 继续加油' : '🌱 评级 D · 慢慢来，先跟弹练熟';
+    var g = s.loop ? bestLap : ovl;
+    $('#rpGrade').textContent = g >= 95 ? '🏆 评级 S · 行云流水' : g >= 85 ? '⭐ 评级 A · 弹得很稳' :
+      g >= 70 ? '👍 评级 B · 再练会更顺' : g >= 50 ? '💪 评级 C · 继续加油' : '🌱 评级 D · 慢慢来，先跟弹练熟';
+    // 循环补充说明
+    var extra = $('#rpExtra');
+    if (s.loop) {
+      extra.style.display = '';
+      extra.textContent = '循环区间：第 ' + CFG.abA + ' – ' + CFG.abB + ' 小节 · 共练 ' + loopCnt +
+        ' 遍 · 最佳一遍准确率 ' + bestLap + '%' + (CFG.abStep > 0 ? ' · 当前速度 ' + s.tempo + '%' : '');
+    } else extra.style.display = 'none';
     $('#report').classList.add('show');
     drawCurve($('#rpChart'), s, s.song);
+    // 存档到练习档案
+    var wrong = {};
+    Object.keys(s.wrongMap || {}).forEach(function (m) {
+      wrong[nameOf(+m).replace('#', '♯')] = s.wrongMap[m];
+    });
+    lastSession = s;
+    pushHistory({
+      t: Date.now(), id: s.song.id, name: s.song.name, mode: mode,
+      hit: st.hit, bad: st.bad, skip: st.skip, acc: s.loop ? avgLap : acc, ovl: ovl,
+      dev: st.hit ? Math.round(st.sumAbs / st.hit) : 0,
+      laps: loopCnt, ab: s.loop ? (CFG.abA + '-' + CFG.abB) : '', wrong: wrong,
+      ms: Math.max(0, Math.round(performance.now() - (s.t0Wall || performance.now())))
+    });
   }
+  // 成绩单标签随模式切换（普通演奏 / 循环练习含义不同）
+  function setReportLabels(isLoop) {
+    var m = isLoop
+      ? ['平均准确率', '最佳准确率', '累计命中 √', '累计错音 ×', '累计漏弹', '平均偏差']
+      : ['准确率', '旋律重合度', '命中 √', '错音 ×', '漏弹', '平均偏差'];
+    ['rpAccL', 'rpOvlL', 'rpHitL', 'rpBadL', 'rpSkipL', 'rpDevL'].forEach(function (id, i) {
+      var el = $('#' + id); if (el) el.textContent = m[i];
+    });
+  }
+
+  /* ============================================================
+   * 练习档案：localStorage 存档 + 统计 + 错音排行 + 图片导出
+   * ============================================================ */
+  var HIST_KEY = 'piano_history_v1';
+  function loadHistory() {
+    try {
+      var h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      return Array.isArray(h) ? h : [];
+    } catch (e) { return []; }
+  }
+  function pushHistory(rec) {
+    var h = loadHistory();
+    h.unshift(rec);
+    if (h.length > 300) h.length = 300;
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(h)); } catch (e) {}
+    return h;
+  }
+  function histStats(h) {
+    var st = { n:h.length, totalMs:0, accSum:0, ovlSum:0, best:0, songs:{}, wrong:{} };
+    h.forEach(function (r) {
+      st.totalMs += (r.ms || 0);
+      st.accSum += (r.acc || 0);
+      st.ovlSum += (r.ovl || 0);
+      if ((r.ovl || 0) > st.best) st.best = r.ovl;
+      var s = st.songs[r.id] || (st.songs[r.id] = { name:r.name, n:0, best:0, last:0 });
+      s.n++; s.last = r.t;
+      if ((r.ovl || 0) > s.best) s.best = r.ovl;
+      Object.keys(r.wrong || {}).forEach(function (k) { st.wrong[k] = (st.wrong[k] || 0) + r.wrong[k]; });
+    });
+    st.avgAcc = h.length ? Math.round(st.accSum / h.length) : 0;
+    st.avgOvl = h.length ? Math.round(st.ovlSum / h.length) : 0;
+    return st;
+  }
+  function fmtDur(ms) {
+    var m = Math.round(ms / 60000);
+    if (m < 1) return Math.max(1, Math.round(ms / 1000)) + ' 秒';
+    return m + ' 分钟';
+  }
+  function fmtDate(t) {
+    var d = new Date(t);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  // ---------- 档案面板渲染 ----------
+  function renderArchive() {
+    var h = loadHistory(), st = histStats(h);
+    var box = $('#archBody');
+    if (!box) return;
+    if (!h.length) {
+      box.innerHTML = '<p class="hint" style="padding:18px 4px">还没有练习记录。完成一次跟弹（进阶 / 熟练）后，这里会自动生成练习档案：</p>' +
+        '<ul class="hint" style="padding-left:20px;line-height:2">' +
+        '<li>累计练习次数、时长、平均准确率</li><li>每首曲目的练习次数与最好成绩</li>' +
+        '<li>错音排行：最常弹错的音</li><li>一键导出成绩图片（PNG）</li></ul>';
+      return;
+    }
+    // 最近 10 次准确率柱状图
+    var recent = h.slice(0, 10).reverse();
+    var bars = recent.map(function (r) {
+      var v = clamp(r.acc || 0, 0, 100);
+      return '<div class="hb" title="' + fmtDate(r.t) + ' ' + r.name + ' ' + v + '%">' +
+        '<i style="height:' + Math.max(4, v) + '%"></i><span>' + v + '</span></div>';
+    }).join('');
+    // 曲目统计
+    var songRows = Object.keys(st.songs).map(function (k) { return st.songs[k]; })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 8).map(function (s) {
+        return '<tr><td>' + s.name + '</td><td>' + s.n + ' 次</td><td>' + s.best + '%</td><td>' + fmtDate(s.last) + '</td></tr>';
+      }).join('');
+    // 错音排行
+    var wrongRows = Object.keys(st.wrong).map(function (k) { return { k:k, n:st.wrong[k] }; })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 8).map(function (w, i) {
+        return '<tr><td>' + (i + 1) + '</td><td><b>' + w.k + '</b></td><td>' + w.n + ' 次</td></tr>';
+      }).join('');
+    box.innerHTML =
+      '<div class="arch-grid">' +
+        '<div><b>' + st.n + '</b><span>练习次数</span></div>' +
+        '<div><b>' + fmtDur(st.totalMs) + '</b><span>累计时长</span></div>' +
+        '<div><b>' + st.avgAcc + '%</b><span>平均准确率</span></div>' +
+        '<div><b>' + st.best + '%</b><span>最好重合度</span></div>' +
+      '</div>' +
+      '<h4 class="arch-h">最近 ' + recent.length + ' 次准确率</h4>' +
+      '<div class="hist-bars">' + bars + '</div>' +
+      '<h4 class="arch-h">曲目统计</h4>' +
+      '<table class="arch-t"><thead><tr><th>曲目</th><th>次数</th><th>最佳</th><th>最近</th></tr></thead><tbody>' + songRows + '</tbody></table>' +
+      '<h4 class="arch-h">错音排行（最常弹错的音）</h4>' +
+      (wrongRows ? '<table class="arch-t"><thead><tr><th>#</th><th>音</th><th>次数</th></tr></thead><tbody>' + wrongRows + '</tbody></table>'
+                 : '<p class="hint">暂时没有弹错的音，很棒！</p>');
+  }
+  // ---------- 图片导出 ----------
+  function downloadCanvas(canvas, filename) {
+    var finish = function (url, revoke) {
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); if (revoke) URL.revokeObjectURL(url); }, 2000);
+      toast('已导出：' + filename, 'ok');
+    };
+    try {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { toast('导出失败，请更换浏览器重试', 'bad'); return; }
+          finish(URL.createObjectURL(blob), true);
+        }, 'image/png');
+      } else {
+        finish(canvas.toDataURL('image/png'), false);
+      }
+    } catch (e) { toast('导出失败：' + (e && e.message ? e.message : e), 'bad'); }
+  }
+  var EXP = { bg:'#fffdf8', card:'#f6f1e7', ink:'#3b3024', sub:'#6d5c46', accent:'#8a5d22',
+              line:'#e8dcc4', ok:'#1f7d48', bad:'#b03a2b' };
+  function expFont(g, size, bold) { g.font = (bold ? '700 ' : '400 ') + size + 'px system-ui,-apple-system,"Microsoft YaHei",sans-serif'; }
+  function expBox(g, x, y, w, h, label, value) {
+    g.fillStyle = EXP.card; g.strokeStyle = EXP.line; g.lineWidth = 1;
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 12) : g.rect(x, y, w, h);
+    g.fill(); g.stroke();
+    expFont(g, 30, true); g.fillStyle = EXP.accent; g.textAlign = 'center';
+    g.fillText(value, x + w / 2, y + 52);
+    expFont(g, 15, false); g.fillStyle = EXP.sub;
+    g.fillText(label, x + w / 2, y + 78);
+    g.textAlign = 'left';
+  }
+  // 导出「本次成绩」图片
+  function buildSessionPng() {
+    var s = ses || lastSession;
+    if (!s) { toast('还没有可导出的成绩', 'bad'); return null; }
+    var st = s.s, total = (s.notes && s.notes.length) || 1;
+    var acc = total ? Math.round(st.hit / total * 100) : 0;
+    var ovl = overlap(s);
+    var lapAccs = (s.laps || []).map(function (l) { return l.acc; });
+    var bestLap = lapAccs.length ? Math.max.apply(null, lapAccs) : 0;
+    var avgLap = lapAccs.length ? Math.round(lapAccs.reduce(function (a, b) { return a + b; }, 0) / lapAccs.length) : acc;
+    var W = 900, H = 1080;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = EXP.bg; g.fillRect(0, 0, W, H);
+    // 标题
+    g.fillStyle = EXP.accent; expFont(g, 34, true); g.textAlign = 'center';
+    g.fillText('《' + s.song.name + '》' + (s.loop ? '循环练习报告' : '演奏报告'), W / 2, 66);
+    expFont(g, 16, false); g.fillStyle = EXP.sub;
+    g.fillText('钢琴练习 · 少儿学习　|　' + fmtDate(Date.now()) + (s.loop ? ('　|　第 ' + CFG.abA + '–' + CFG.abB + ' 小节循环') : ''), W / 2, 96);
+    g.textAlign = 'left';
+    // 数据格
+    var bw = 250, gap = 25, bx = (W - bw * 3 - gap * 2) / 2, by = 130;
+    expBox(g, bx, by, bw, 96, '准确率', (s.loop ? avgLap : acc) + '%');
+    expBox(g, bx + bw + gap, by, bw, 96, s.loop ? '最佳准确率' : '旋律重合度', (s.loop ? bestLap : ovl) + '%');
+    expBox(g, bx + (bw + gap) * 2, by, bw, 96, '命中 √', String(st.hit));
+    expBox(g, bx, by + 116, bw, 96, '错音 ×', String(st.bad));
+    expBox(g, bx + bw + gap, by + 116, bw, 96, '漏弹', String(st.skip));
+    expBox(g, bx + (bw + gap) * 2, by + 116, bw, 96, '平均偏差', st.hit ? Math.round(st.sumAbs / st.hit) + 'ms' : '—');
+    // 曲线
+    var cx = 60, cy = by + 250, cw = W - 120, ch = 330;
+    g.fillStyle = EXP.card; g.strokeStyle = EXP.line; g.lineWidth = 1;
+    g.beginPath(); g.roundRect ? g.roundRect(cx, cy, cw, ch, 14) : g.rect(cx, cy, cw, ch); g.fill(); g.stroke();
+    drawExportCurve(g, s, cx, cy, cw, ch);
+    expFont(g, 16, false); g.fillStyle = EXP.sub; g.textAlign = 'center';
+    g.fillText('乐谱应弹（棕线） vs 实际弹奏（红虚线）', cx + cw / 2, cy + ch + 28);
+    g.textAlign = 'left';
+    // 评级
+    var gr = s.loop ? bestLap : ovl;
+    var grade = gr >= 95 ? '🏆 S · 行云流水' : gr >= 85 ? '⭐ A · 弹得很稳' : gr >= 70 ? '👍 B · 再练会更顺' :
+      gr >= 50 ? '💪 C · 继续加油' : '🌱 D · 慢慢来，先跟弹练熟';
+    expFont(g, 24, true); g.fillStyle = EXP.accent; g.textAlign = 'center';
+    g.fillText('评级 ' + grade, W / 2, cy + ch + 72);
+    expFont(g, 14, false); g.fillStyle = EXP.sub;
+    g.fillText('由「钢琴练习 · 少儿学习」生成', W / 2, H - 34);
+    g.textAlign = 'left';
+    return cv;
+  }
+  function exportSessionPng() {
+    var cv = buildSessionPng();
+    if (!cv) return;
+    downloadCanvas(cv, '钢琴练习-' + (ses || lastSession).song.name + '-' + Date.now() + '.png');
+  }
+  // 简化的曲线对比（固定配色，便于分享到微信等）
+  function drawExportCurve(g, s, x, y, w, h) {
+    var mel = (s.notes && s.notes.length) ? s.notes : s.song.rhNotes;
+    var bOff = s.loop ? s.loopStart : 0;
+    var T = s.loop ? (s.loopEnd - s.loopStart) : s.song.beats;
+    var played = (s.log || []).filter(function (l) { return l.kind !== 'stray'; });
+    var pmin = 1e9, pmax = -1e9;
+    mel.forEach(function (n) { pmin = Math.min(pmin, n.midi); pmax = Math.max(pmax, n.midi); });
+    played.forEach(function (l) { pmin = Math.min(pmin, l.midi); pmax = Math.max(pmax, l.midi); });
+    if (pmax < pmin) return;
+    pmin -= 2; pmax += 2;
+    var padL = 46, padR = 14, padT = 16, padB = 26;
+    var iw = w - padL - padR, ih = h - padT - padB;
+    function X(b) { return x + padL + clamp((b - bOff) / T, 0, 1) * iw; }
+    function Y(p) { return y + padT + (1 - (p - pmin) / Math.max(pmax - pmin, 1)) * ih; }
+    // 网格
+    for (var c = Math.ceil(pmin / 12) * 12; c <= pmax; c += 12) {
+      g.strokeStyle = EXP.accent + '33'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x + padL, Y(c)); g.lineTo(x + padL + iw, Y(c)); g.stroke();
+      expFont(g, 12, false); g.fillStyle = EXP.accent;
+      g.fillText('C' + (c / 12 - 1), x + 8, Y(c) + 4);
+    }
+    function poly(pts, color, wdt, dash) {
+      if (!pts.length) return;
+      g.strokeStyle = color; g.lineWidth = wdt; g.setLineDash(dash || []);
+      g.beginPath();
+      pts.forEach(function (p, i) { if (i === 0) g.moveTo(X(p.beat), Y(p.midi)); else g.lineTo(X(p.beat), Y(p.midi)); });
+      g.stroke(); g.setLineDash([]);
+    }
+    poly(mel.map(function (n) { return { beat:n.beat, midi:n.midi }; }), EXP.ink, 2.4, null);
+    poly(played.map(function (l) { return { beat:l.beat, midi:l.midi }; }), EXP.bad, 2, [6, 4]);
+    s.notes.forEach(function (n) {
+      if (n.state !== 'hit') return;
+      g.fillStyle = EXP.ok; g.beginPath(); g.arc(X(n.beat), Y(n.midi), 3.4, 0, 6.284); g.fill();
+    });
+    var cb = s.run ? clamp(s.beat(performance.now()) - bOff, 0, T) : null;
+    if (cb != null) {
+      g.strokeStyle = EXP.accent; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(X(cb + bOff), y + padT - 4); g.lineTo(X(cb + bOff), y + padT + ih + 4); g.stroke();
+    }
+  }
+  // 导出「练习档案」图片
+  function buildHistoryPng() {
+    var h = loadHistory();
+    if (!h.length) { toast('还没有练习记录', 'bad'); return null; }
+    var st = histStats(h);
+    var W = 900, rows = Math.min(h.length, 12);
+    var H = 780 + rows * 34;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = EXP.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = EXP.accent; expFont(g, 34, true); g.textAlign = 'center';
+    g.fillText('练习档案', W / 2, 62);
+    expFont(g, 16, false); g.fillStyle = EXP.sub;
+    g.fillText('钢琴练习 · 少儿学习　|　统计截至 ' + fmtDate(Date.now()), W / 2, 92);
+    g.textAlign = 'left';
+    var bw = 190, gap = 20, bx = (W - bw * 4 - gap * 3) / 2, by = 120;
+    expBox(g, bx, by, bw, 92, '练习次数', String(st.n));
+    expBox(g, bx + bw + gap, by, bw, 92, '累计时长', fmtDur(st.totalMs));
+    expBox(g, bx + (bw + gap) * 2, by, bw, 92, '平均准确率', st.avgAcc + '%');
+    expBox(g, bx + (bw + gap) * 3, by, bw, 92, '最好重合度', st.best + '%');
+    // 最近记录表
+    var ty = by + 140;
+    g.fillStyle = EXP.ink; expFont(g, 20, true); g.fillText('最近练习记录', 60, ty);
+    ty += 16;
+    g.strokeStyle = EXP.line; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(60, ty); g.lineTo(W - 60, ty); g.stroke();
+    ty += 30;
+    expFont(g, 15, false); g.fillStyle = EXP.sub;
+    g.fillText('时间', 60, ty); g.fillText('曲目', 250, ty); g.fillText('模式', 560, ty);
+    g.fillText('准确率', 640, ty); g.fillText('命中', 730, ty); g.fillText('错音', 810, ty);
+    ty += 10;
+    h.slice(0, rows).forEach(function (r) {
+      ty += 30;
+      expFont(g, 15, false); g.fillStyle = EXP.ink;
+      g.fillText(fmtDate(r.t), 60, ty);
+      g.fillText(r.name, 250, ty);
+      g.fillText(r.mode === 'advanced' ? '进阶' : '熟练', 560, ty);
+      g.fillText((r.acc || 0) + '%', 640, ty);
+      g.fillText(String(r.hit || 0), 730, ty);
+      g.fillText(String(r.bad || 0), 810, ty);
+      g.strokeStyle = EXP.line;
+      g.beginPath(); g.moveTo(60, ty + 10); g.lineTo(W - 60, ty + 10); g.stroke();
+    });
+    // 错音排行
+    var wrongRows = Object.keys(st.wrong).map(function (k) { return { k:k, n:st.wrong[k] }; })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
+    if (wrongRows.length) {
+      ty += 54;
+      g.fillStyle = EXP.ink; expFont(g, 20, true); g.fillText('错音排行', 60, ty);
+      ty += 30;
+      wrongRows.forEach(function (w, i) {
+        expFont(g, 15, false); g.fillStyle = EXP.ink;
+        g.fillText((i + 1) + '.  ' + w.k, 60, ty);
+        g.fillStyle = EXP.bad; g.fillText(w.n + ' 次', 220, ty);
+        ty += 26;
+      });
+    }
+    expFont(g, 14, false); g.fillStyle = EXP.sub; g.textAlign = 'center';
+    g.fillText('由「钢琴练习 · 少儿学习」生成', W / 2, H - 30);
+    g.textAlign = 'left';
+    return cv;
+  }
+  function exportHistoryPng() {
+    var cv = buildHistoryPng();
+    if (!cv) return;
+    downloadCanvas(cv, '钢琴练习档案-' + Date.now() + '.png');
+  }
+  // 记住最近一次会话，便于结算弹窗关闭后仍可导出成绩图片
+  var lastSession = null;
   var state = { raf: 0 };
 
   // ---------- 曲目选择：类型 chip + 曲目 chip 同一容器横排 ----------
@@ -1015,6 +1474,8 @@
     CFG.mode = mode; save();
     $$('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
     $$('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + mode); });
+    // A–B 循环只对进阶 / 熟练有意义，初级模式下隐藏入口
+    $('#abBtn').style.display = mode === 'basic' ? 'none' : '';
     $('#chartCard').classList.remove('show');
     // 延音按模式切换：初级默认关，进阶 / 熟练默认开；
     // 用户手动改过的档位会按模式各自记住，这里恢复当前模式记住的值
@@ -1182,6 +1643,12 @@
   $('#countIn').addEventListener('change', function () {
     CFG.countIn = this.checked; save();
   });
+  $('#fingerShow').addEventListener('change', function () {
+    CFG.finger = this.checked; save();
+    drawStaff();
+    if (ses && ses.mode === 'advanced') fall();
+  });
+  $('#rpExport').addEventListener('click', exportSessionPng);
   $('#midiBtn').addEventListener('click', function () {
     Audio.connectMidi().then(function (r) {
       if (!r.ok) {
@@ -1201,6 +1668,87 @@
   $('#report').addEventListener('click', function (e) { if (e.target === this) closeReport(); });
   $('#rpAgain').addEventListener('click', function () { closeReport(); startGame(CFG.mode === 'advanced' ? 'advanced' : 'proficient'); });
 
+  // ---------- A–B 循环设置 ----------
+  var abModal = $('#abModal');
+  function currentBars() {
+    var song = Songs.songs[CFG.songIdx] || Songs.songs[0];
+    return song.bars || Math.ceil(song.beats / song.beatsPerBar);
+  }
+  function openAbModal() {
+    var bars = currentBars();
+    var a = clamp(CFG.abA | 0, 1, bars), b = clamp(CFG.abB | 0, a, bars);
+    $('#abOn').checked = !!CFG.abOn;
+    $('#abA').max = bars; $('#abB').max = bars;
+    $('#abA').value = a; $('#abB').value = b;
+    $('#abAVal').textContent = '第 ' + a + ' 小节';
+    $('#abBVal').textContent = '第 ' + b + ' 小节';
+    $$('#abStepSeg button').forEach(function (bt) { bt.classList.toggle('on', +bt.dataset.step === (CFG.abStep | 0)); });
+    $('#abInfo').textContent = '当前曲目《' + (Songs.songs[CFG.songIdx] || Songs.songs[0]).name +
+      '》共 ' + bars + ' 小节。开启后只反复练这个区间，练到末尾自动跳回开头。';
+    abModal.classList.add('show');
+    syncAbBtn();
+  }
+  function closeAbModal() { abModal.classList.remove('show'); }
+  function syncAbBtn() {
+    var b = $('#abBtn');
+    if (!b) return;
+    if (CFG.abOn) {
+      b.classList.add('on');
+      b.textContent = '🔁 循环 ' + CFG.abA + '–' + CFG.abB;
+      b.title = 'A–B 循环练习已开启：只练第 ' + CFG.abA + ' 到第 ' + CFG.abB + ' 小节' +
+        (CFG.abStep > 0 ? '，每练完一遍自动提速 ' + CFG.abStep + '%' : '');
+    } else {
+      b.classList.remove('on');
+      b.textContent = '🔁 循环';
+      b.title = 'A–B 循环练习（只反复练选定的小节）';
+    }
+  }
+  $('#abBtn').addEventListener('click', openAbModal);
+  $('#abClose').addEventListener('click', closeAbModal);
+  $('#abOk').addEventListener('click', closeAbModal);
+  abModal.addEventListener('click', function (e) { if (e.target === abModal) closeAbModal(); });
+  $('#abOn').addEventListener('change', function () {
+    CFG.abOn = this.checked; save(); syncAbBtn();
+    if (CFG.abOn && CFG.abB <= CFG.abA) { CFG.abB = Math.min(currentBars(), CFG.abA + 1); $('#abB').value = CFG.abB; }
+  });
+  $('#abA').addEventListener('input', function () {
+    var a = clamp(+this.value, 1, currentBars());
+    CFG.abA = a; save();
+    if (CFG.abB <= a) { CFG.abB = Math.min(currentBars(), a + 1); $('#abB').value = CFG.abB; }
+    $('#abAVal').textContent = '第 ' + a + ' 小节';
+    $('#abBVal').textContent = '第 ' + CFG.abB + ' 小节';
+    syncAbBtn();
+  });
+  $('#abB').addEventListener('input', function () {
+    var b = clamp(+this.value, CFG.abA, currentBars());
+    CFG.abB = b; save();
+    $('#abBVal').textContent = '第 ' + b + ' 小节';
+    syncAbBtn();
+  });
+  $('#abStepSeg').addEventListener('click', function (e) {
+    var bt = e.target.closest('button[data-step]'); if (!bt) return;
+    CFG.abStep = +bt.dataset.step; save();
+    $$('#abStepSeg button').forEach(function (x) { x.classList.toggle('on', x === bt); });
+    syncAbBtn();
+  });
+
+  // ---------- 练习档案 ----------
+  var archModal = $('#archModal');
+  function openArchModal() { renderArchive(); archModal.classList.add('show'); }
+  function closeArchModal() { archModal.classList.remove('show'); }
+  $('#archBtn').addEventListener('click', openArchModal);
+  $('#archClose').addEventListener('click', closeArchModal);
+  $('#archOk').addEventListener('click', closeArchModal);
+  archModal.addEventListener('click', function (e) { if (e.target === archModal) closeArchModal(); });
+  $('#archExportOne').addEventListener('click', exportSessionPng);
+  $('#archExportAll').addEventListener('click', exportHistoryPng);
+  $('#archClear').addEventListener('click', function () {
+    if (!loadHistory().length) { toast('暂无记录', 'ok'); return; }
+    if (!confirm('确定要清空全部练习记录吗？此操作不可撤销。')) return;
+    try { localStorage.removeItem(HIST_KEY); } catch (e) {}
+    renderArchive(); toast('已清空练习记录', 'ok');
+  });
+
   // ---------- 配置同步 ----------
   function syncUI() {
     $$('#rangeSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.range === CFG.range); });
@@ -1214,6 +1762,8 @@
     $('#judgeLat').value = CFG.latency || 0;
     $('#latVal').textContent = (CFG.latency > 0 ? '+' : '') + (CFG.latency || 0) + 'ms';
     if ($('#countIn')) $('#countIn').checked = !!CFG.countIn;
+    if ($('#fingerShow')) $('#fingerShow').checked = !!CFG.finger;
+    syncAbBtn();
   }
   function applyAllCfg() {
     applyTheme();
@@ -1283,7 +1833,15 @@
       judge: judge,
       audio: Audio,
       start: startGame,
-      stop: stopGame
+      stop: stopGame,
+      history: loadHistory,
+      buildSessionPng: buildSessionPng,
+      buildHistoryPng: buildHistoryPng,
+      setAb: function (a, b, on, step) {
+        CFG.abA = a; CFG.abB = b; CFG.abOn = (on === undefined ? true : !!on);
+        if (step != null) CFG.abStep = step;
+        save(); syncAbBtn();
+      }
     };
   }
 
