@@ -8,6 +8,8 @@
 
   var ctx = null, master = null, dry = null, wet = null, conv = null;
   var voices = {}, held = {}, soundOn = true, pedal = false;
+  var ctxFailed = false;
+  var MAX_VOICES = 16;            // 最大复音数，超出时抢掉最早的发声，避免低端设备卡死
   var config = { volume: 80, reverb: 22, timbre: 'grand' };
   var noiseBuf = null;
   var midiCb = null, midiAccess = null, midiInputs = [], pedalCb = null;
@@ -39,9 +41,10 @@
 
   function ensureCtx() {
     if (ctx) return ctx;
+    if (ctxFailed) return null;
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try { ctx = new AC(); } catch (e) { return null; }
+    if (!AC) { ctxFailed = true; return null; }
+    try { ctx = new AC(); } catch (e) { ctxFailed = true; return null; }
     master = ctx.createGain();
     master.gain.value = config.volume / 100 * 0.8;
     var comp = ctx.createDynamicsCompressor();
@@ -92,6 +95,14 @@
     // 同音重按：先彻底释放旧发声与被踏板挂起的残留，避免有音符永远停不下来
     if (held[midi]) { kill(midi, held[midi], .08); delete held[midi]; }
     noteOff(midi, true);
+    // 复音上限：超出的最早发声直接掐掉（低端设备不会因为长按堆积而卡死）
+    var ids = Object.keys(voices);
+    if (ids.length >= MAX_VOICES) {
+      var oldest = ids[0];
+      for (var vi = 1; vi < ids.length; vi++) if (+ids[vi] < +oldest) oldest = ids[vi];
+      kill(+oldest, voices[oldest], .05);
+      delete voices[oldest];
+    }
     var t = c.currentTime + .001;
     var P = TIMBRES[config.timbre] || TIMBRES.grand;
     var f = midiToFreq(midi);
@@ -231,6 +242,7 @@
       return { pedal: pedal, voices: Object.keys(voices).length,
                held: Object.keys(held).length, demoTimers: Object.keys(demoTimers).length };
     },
-    supported: !!(window.AudioContext || window.webkitAudioContext)
+    supported: !!(window.AudioContext || window.webkitAudioContext),
+    failed: function () { return ctxFailed; }
   };
 })();
