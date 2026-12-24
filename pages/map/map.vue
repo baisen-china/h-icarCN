@@ -70,8 +70,8 @@ export default {
       all: [],
       medals: {},
       currentYear: new Date().getFullYear(),
-      center: { lat: 35, lng: 104 },
-      zoom: 12,
+      center: { lat: 29.56, lng: 106.55 },
+      zoom: 13,
       mpMarkers: [],
       err: '',
       displayList: [],
@@ -182,7 +182,21 @@ export default {
         const el = document.getElementById('bmap')
         if (!el) return
         const map = new BMap.Map(el)
-        map.centerAndZoom(new BMap.Point(104, 35), 5)
+        // 初始直接定位到已标注区域，避免先显示全国视野再逐条地理编码，等 8 秒才跳到重庆
+        let initPt = null
+        if (this.focusId) {
+          const fm = this.all.find(x => String(x.id) === String(this.focusId))
+          if (fm && fm.latitude != null && fm.longitude != null) {
+            initPt = new BMap.Point(+fm.longitude, +fm.latitude)
+          }
+        }
+        if (!initPt) {
+          const known = this.all.filter(m => m.latitude != null && m.longitude != null)
+          if (known.length) {
+            initPt = new BMap.Point(+known[0].longitude, +known[0].latitude)
+          }
+        }
+        map.centerAndZoom(initPt || new BMap.Point(106.55, 29.56), initPt ? 14 : 12)
         map.enableScrollWheelZoom(true)
         // 收放尺：缩放控件（+/- 按钮）
         try {

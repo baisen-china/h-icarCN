@@ -1,5 +1,14 @@
 <template>
   <view class="page">
+    <!-- 加载骨架：避免接口返回前闪现「无图 / 年份未知 / 0 赞」占位 -->
+    <view class="loading-box" v-if="loading">
+      <view class="sk sk-hero"></view>
+      <view class="sk sk-line"></view>
+      <view class="sk sk-line short"></view>
+      <view class="sk sk-line"></view>
+      <text class="loading-tip">正在加载井盖档案…</text>
+    </view>
+    <block v-else>
     <image v-if="item.image_url" :src="item.image_url" mode="widthFix" class="hero" @error="onImgError" />
     <view v-else class="hero hero-empty">无图</view>
 
@@ -61,6 +70,7 @@
       <button class="comment-btn" @click="goComment">我要留言</button>
     </view>
     <!-- #endif -->
+    </block>
   </view>
 </template>
 
@@ -84,6 +94,7 @@ export default {
   data() {
     return {
       id: null,
+      loading: true,
       item: {},
       comments: [],
       topLevelCount: 0,
@@ -106,6 +117,8 @@ export default {
       return formatBeijing(t)
     },
     async load() {
+      this.loading = true
+      try {
       const { data } = await supabase.from('manholes').select('*').eq('id', this.id).single()
       if (data) {
         this.item = data
@@ -141,6 +154,9 @@ export default {
 
       // 有坐标且为 H5 时，渲染详情页小地图
       this.$nextTick(() => this.initDetailMap())
+      } finally {
+        this.loading = false
+      }
     },
     // 详情页小地图（仅 H5 可用；百度 BD-09 坐标系，与存储坐标系一致）
     async initDetailMap() {
@@ -286,4 +302,11 @@ export default {
   position: fixed; left: 16px; right: 16px; bottom: 16px;
   background: #1989fa; color: #fff; border-radius: 24px;
 }
+.loading-box { padding: 14px; background: #fff; min-height: 420px; }
+.sk { background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%); background-size: 200% 100%; animation: sk-shimmer 1.4s ease-in-out infinite; border-radius: 8px; margin-bottom: 12px; }
+.sk-hero { width: 100%; height: 220px; }
+.sk-line { height: 16px; width: 90%; }
+.sk-line.short { width: 55%; }
+.loading-tip { display: block; text-align: center; color: #94a3b8; font-size: 13px; margin-top: 16px; }
+@keyframes sk-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 </style>

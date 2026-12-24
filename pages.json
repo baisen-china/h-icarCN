@@ -57,7 +57,7 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "排名",
+        "text": "首页",
         "iconPath": "static/tab-rank.png",
         "selectedIconPath": "static/tab-rank-active.png"
       }

@@ -56,6 +56,7 @@
       </view>
 
       <button class="submit" :loading="uploading" @click="submit">上传</button>
+      <text class="audit-tip">提交后需经审核，通过后才会在首页公开显示。</text>
     </view>
   </view>
 </template>
@@ -220,4 +221,5 @@ input { border: 1px solid #eee; border-radius: 8px; padding: 10px; font-size: 15
 .placeholder { color: #999; }
 .picker-val { border: 1px solid #eee; border-radius: 8px; padding: 10px; }
 .submit { background: #1989fa; color: #fff; border-radius: 8px; margin-top: 10px; }
+.audit-tip { display: block; text-align: center; font-size: 12px; color: #94a3b8; margin-top: 10px; line-height: 1.5; }
 </style>

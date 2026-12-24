@@ -22,6 +22,9 @@
   var STYLE_ID = 'home-enhance-style';
   var IMG_PROXY = 'https://wsrv.nl/?w=800&q=75&output=jpg&url=';
   var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
+  var rowMap = {};       // id -> 井盖行数据（用于本地排行）
+  var likeMap = {};      // id -> 点赞数（点赞榜）
+  var rankMode = 'latest';
   var commentMap = {};   // id -> 跟帖数
   var nativeMode = false; // 新编译产物已原生包含跟帖/详情/两列，此时只补话术块
 
@@ -48,6 +51,12 @@
     '.he-brand .he-brand-about{display:inline-block;margin-top:8px;font-size:13px;color:#1989fa;text-decoration:none;}',
     '.he-brand .he-brand-about:hover{color:#0a6ed1;}',
     '.he-poem{margin:2px 2px 12px;padding:8px 14px;background:linear-gradient(135deg,#f8fbff,#eef4ff);border:1px solid #e2ecfb;border-radius:12px;height:130px !important;max-height:130px !important;min-height:130px !important;overflow:hidden !important;position:relative;display:block !important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent);}',
+    // 移动端压缩诗框（约 3 行）提升首屏信息密度；底部留白兼容全面屏安全区
+    '@media (max-width: 767px){',
+    '  .he-poem{height:72px !important;max-height:72px !important;min-height:72px !important;}',
+    '  .page{padding-bottom:calc(70px + env(safe-area-inset-bottom)) !important;}',
+    '  .filter .picker{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '}',
         // 关键：track 必须是块级元素。document.createElement('view') 造出的未知元素默认 display:inline，
     // 而不可替换的行内元素按 CSS 规范不接受 transform —— 数值在变但画面不动。
     // 平移距离用 --poem-cycle 变量（运行时按「一个循环」的真实高度测量）：诗写 2 遍，一个循环走 2 次诗文。
@@ -81,7 +90,20 @@
     /* 首页：品牌块顶替原生导航栏（「沉默的井盖」小标题原本所在的位置） */
     'body.he-home .uni-page-head{display:none !important;}',
     'body.he-home uni-page-wrapper{margin-top:0 !important;padding-top:0 !important;}',
-    'body.he-home .he-brand{margin:14px 2px 8px !important;}'
+    'body.he-home .he-brand{margin:14px 2px 8px !important;}',
+    /* 首页排行快捷开关（tabBar「排名」改名「首页」后的替代入口） */
+    '.rank-switch{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;}',
+    '.rank-tip{font-size:12px;color:#64748b;flex:none;}',
+    '.rank-chip{flex:1;min-width:0;text-align:center;font-size:13px;padding:7px 4px;border-radius:8px;background:#fff;color:#475569;white-space:nowrap;cursor:pointer;}',
+    '.rank-chip.on{background:#1989fa;color:#fff;font-weight:700;}',
+    /* 详情页加载骨架：覆盖空数据占位，接口返回后移除 */
+    '#he-detail-loading{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2000;background:#f5f5f5;padding:14px;}',
+    '#he-detail-loading .he-sk{background:linear-gradient(90deg,#e6ecf3 25%,#f8fafc 50%,#e6ecf3 75%);background-size:200% 100%;animation:he-sk 1.4s ease-in-out infinite;border-radius:8px;margin-bottom:12px;}',
+    '#he-detail-loading .he-sk.hero{height:220px;}',
+    '#he-detail-loading .he-sk.line{height:16px;width:90%;}',
+    '#he-detail-loading .he-sk.short{width:55%;}',
+    '#he-detail-loading .he-tip{text-align:center;color:#94a3b8;font-size:13px;margin-top:16px;}',
+    '@keyframes he-sk{from{background-position:200% 0}to{background-position:-200% 0}}'
   ].join('');
 
   // ---- 图片压缩：在数据层把 Supabase 原图 URL 改走 wsrv.nl 代理 ----
@@ -116,6 +138,7 @@
       // manholes 列表查询：带 id 和 province/city 字段
       if (url.indexOf('/manholes?') >= 0 && rows[0].id != null && rows[0].province != null) {
         items = rows.map(function (r) { return r.id; });
+        rows.forEach(function (r) { rowMap[r.id] = r; });
         decorate();
       }
     } catch (e) {}
@@ -208,7 +231,10 @@
     if (!cards.length) return false;
     // 新产物卡片已原生带 .he-bar / 友链区，标记原生模式并跳过重复装饰
     if (list.querySelector('.he-bar')) nativeMode = true;
-    if (nativeMode) return true;
+    for (var c = 0; c < cards.length; c++) {
+      if (items[c] != null) cards[c].setAttribute('data-he-id', items[c]);
+    }
+    if (nativeMode) { applyRank(); return true; }
 
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
@@ -235,7 +261,78 @@
       info.appendChild(bar);
     }
     refreshCounts();
+    applyRank();
     return true;
+  }
+
+  // ---- 首页排行快捷开关：最老 / 点赞 / 最新 ----
+  function fetchLikes(cb) {
+    if (Object.keys(likeMap).length) return cb();
+    fetch(SB + 'rpc/get_like_counts', {
+      method: 'POST', headers: Object.assign(headers(), { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_ids: items })
+    }).then(function (r) { return r.json(); }).then(function (rows) {
+      (rows || []).forEach(function (r) { likeMap[r.manhole_id] = Number(r.cnt) || 0; });
+      cb();
+    }).catch(cb);
+  }
+  function applyRank() {
+    if (rankMode === 'latest') return;
+    var list = document.querySelector('.page > .list') || document.querySelector('.list');
+    if (!list) return;
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.card'));
+    if (!cards.length) return;
+    var order = items.slice();
+    if (rankMode === 'oldest') {
+      order.sort(function (a, b) { return (rowMap[a] && rowMap[a].install_year || 9999) - (rowMap[b] && rowMap[b].install_year || 9999); });
+    } else if (rankMode === 'likes') {
+      order.sort(function (a, b) { return (likeMap[b] || 0) - (likeMap[a] || 0) || (rowMap[a] && rowMap[a].install_year || 9999) - (rowMap[b] && rowMap[b].install_year || 9999); });
+    }
+    var byId = {};
+    cards.forEach(function (c) { if (c.getAttribute('data-he-id') != null) byId[c.getAttribute('data-he-id')] = c; });
+    order.forEach(function (id) { if (byId[id]) list.appendChild(byId[id]); });
+  }
+  function syncRankLabel() {
+    var pickers = document.querySelectorAll('.filter .picker');
+    if (pickers.length >= 3) {
+      var label = { latest: '最近上传', oldest: '最老优先', likes: '点赞最多' }[rankMode];
+      if (label) pickers[2].textContent = label;
+    }
+    var chips = document.querySelectorAll('.rank-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].className = 'rank-chip' + (chips[i].getAttribute('data-rank') === rankMode ? ' on' : '');
+    }
+  }
+  function applyRankBar() {
+    if (document.getElementById('he-rank')) return;
+    var filter = document.querySelector('.filter');
+    if (!filter || !filter.parentNode) return;
+    var bar = document.createElement('view');
+    bar.id = 'he-rank';
+    bar.className = 'rank-switch';
+    var tip = document.createElement('text'); tip.className = 'rank-tip'; tip.textContent = '🏆 排行';
+    bar.appendChild(tip);
+    [['oldest', '🕰️ 最老'], ['likes', '👍 点赞'], ['latest', '🆕 最新']].forEach(function (p) {
+      var chip = document.createElement('text');
+      chip.className = 'rank-chip';
+      chip.setAttribute('data-rank', p[0]);
+      chip.textContent = p[1];
+      chip.addEventListener('click', function () {
+        rankMode = p[0];
+        if (rankMode === 'likes') fetchLikes(function () { applyRank(); });
+        else applyRank();
+        syncRankLabel();
+      });
+      bar.appendChild(chip);
+    });
+    filter.parentNode.insertBefore(bar, filter.nextSibling);
+    syncRankLabel();
+  }
+  function syncTabbarText() {
+    var labels = document.querySelectorAll('.uni-tabbar__label');
+    for (var i = 0; i < labels.length; i++) {
+      if (labels[i].textContent.trim() === '排名') labels[i].textContent = '首页';
+    }
   }
 
   // ---- 品牌文案：改标题 + 品牌块顶替首页顶部导航栏 ----
@@ -475,13 +572,51 @@
     if (uniPage && brand.parentNode !== uniPage) uniPage.insertBefore(brand, uniPage.firstChild);
   }
 
+  // ---- 详情页加载骨架：接口返回前遮住「无图 / 年份未知 / 0 赞」占位 ----
+  function syncDetailLoading() {
+    var h = location.hash || '';
+    var isDetail = h.indexOf('#/pages/detail/detail') >= 0;
+    var box = document.getElementById('he-detail-loading');
+    if (!isDetail) { if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+    var title = document.querySelector('.meta-box .title');
+    var ready = title && title.textContent.replace(/[\s📍👑🥈🥉]/g, '').length > 2;
+    if (ready) { if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+    if (!box) {
+      box = document.createElement('view');
+      box.id = 'he-detail-loading';
+      box.innerHTML = '<view class="he-sk hero"></view><view class="he-sk line"></view><view class="he-sk line short"></view><view class="he-sk line"></view><text class="he-tip">正在加载井盖档案…</text>';
+      (document.body || document.documentElement).appendChild(box);
+    }
+  }
+
+  // ---- 地图初始视野：跳过 8 秒全国视野，直接定位到已标注区域 ----
+  function hookBMapCenter() {
+    if (window.__heBMapHooked || !window.BMap || !window.BMap.Map || !window.BMap.Map.prototype) return;
+    window.__heBMapHooked = true;
+    var orig = window.BMap.Map.prototype.centerAndZoom;
+    if (typeof orig !== 'function') return;
+    window.BMap.Map.prototype.centerAndZoom = function (pt, zoom) {
+      if (pt && typeof pt.lng === 'number' && pt.lng === 104 && pt.lat === 35 && zoom === 5) {
+        return orig.call(this, new window.BMap.Point(106.55, 29.56), 14);
+      }
+      return orig.apply(this, arguments);
+    };
+  }
+
   function start() {
     hookFetch();
     hookXHR();
     addStyle();
     syncHomeMode();
+    syncTabbarText();
+    syncDetailLoading();
+    hookBMapCenter();
     if (window.addEventListener) {
-      window.addEventListener('hashchange', syncHomeMode);
+      window.addEventListener('hashchange', function () {
+        syncHomeMode();
+        syncTabbarText();
+        syncDetailLoading();
+      });
     }
     var n = 0;
     var brandDone = false;
@@ -489,6 +624,10 @@
     var t = setInterval(function () {
       if (!brandDone && applyBrand()) brandDone = true;
       if (!poemDone && applyPoem()) poemDone = true;
+      syncTabbarText();
+      applyRankBar();
+      syncDetailLoading();
+      hookBMapCenter();
       repositionBrand();
       arrangeTopbar();
       var done = decorate();
@@ -509,6 +648,9 @@
       });
     }
     setInterval(arrangeTopbar, 1000);
+    setInterval(syncTabbarText, 1000);
+    setInterval(syncDetailLoading, 150);
+    setInterval(hookBMapCenter, 300);
     // 详情页大图适配：独立长期轮询（详情页无 brand/poem，主轮询会提前结束）
     fitDetailHero();
     setInterval(fitDetailHero, 300);

@@ -36,6 +36,16 @@
       </picker>
     </view>
 
+    <!-- 首页排行快捷开关（H5）：最老 / 点赞 / 最新，与筛选栏排序联动 -->
+    <!-- #ifdef H5 -->
+    <view class="rank-switch">
+      <text class="rank-tip">🏆 排行</text>
+      <text class="rank-chip" :class="{ on: sort === 'age_desc' }" @click="setSort('age_desc', '最老优先')">🕰️ 最老</text>
+      <text class="rank-chip" :class="{ on: sort === 'likes_desc' }" @click="setSort('likes_desc', '点赞最多')">👍 点赞</text>
+      <text class="rank-chip" :class="{ on: sort === 'created' }" @click="setSort('created', '最近上传')">🆕 最新</text>
+    </view>
+    <!-- #endif -->
+
     <!-- 列表 -->
     <view class="list" v-if="visibleList.length">
       <view class="card" v-for="item in visibleList" :key="item.id" @click="goDetail(item)">
@@ -120,7 +130,7 @@ export default {
       years: ['全部年份'],
       year: '',
       sort: 'created',
-      sortOptions: ['最老优先', '最新优先', '最近上传'],
+      sortOptions: ['最老优先', '最新优先', '点赞最多', '最近上传'],
       sortLabel: '最近上传',
       currentYear: new Date().getFullYear(),
       visitCount: 0,
@@ -143,11 +153,20 @@ export default {
   computed: {
     visibleList() {
       const k = this.keyword.trim().toLowerCase()
-      if (!k) return this.list
-      return this.list.filter(function (m) {
-        return [m.province, m.city, m.district, m.material, m.inscription, m.install_year]
-          .filter(Boolean).join(' ').toLowerCase().indexOf(k) !== -1
-      })
+      let rows = k
+        ? this.list.filter(function (m) {
+            return [m.province, m.city, m.district, m.material, m.inscription, m.install_year]
+              .filter(Boolean).join(' ').toLowerCase().indexOf(k) !== -1
+          })
+        : this.list
+      // 点赞榜按实时点赞数本地排序，点赞数返回后自动重排
+      if (this.sort === 'likes_desc') {
+        const counts = this.likeCounts
+        rows = rows.slice().sort(function (a, b) {
+          return (Number(counts[b.id]) || 0) - (Number(counts[a.id]) || 0)
+        })
+      }
+      return rows
     },
     stats() {
       const years = this.list.map(function (m) { return m.install_year }).filter(Boolean)
@@ -254,9 +273,14 @@ export default {
     },
     onSortChange(e) {
       this.sortLabel = this.sortOptions[e.detail.value]
-      const map = { '最老优先': 'age_desc', '最新优先': 'age_asc', '最近上传': 'created' }
-      this.sort = map[this.sortLabel]
-      this.loadList()
+      const map = { '最老优先': 'age_desc', '最新优先': 'age_asc', '点赞最多': 'likes_desc', '最近上传': 'created' }
+      this.setSort(map[this.sortLabel], this.sortLabel)
+    },
+    setSort(s, label) {
+      this.sort = s
+      this.sortLabel = label
+      // 点赞排序只需要本地重排，无需重新请求服务端
+      if (s !== 'likes_desc') this.loadList()
     },
     goDetail(item) {
       uni.navigateTo({ url: '/pages/detail/detail?id=' + item.id })
@@ -323,7 +347,11 @@ export default {
 .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .mapbtn { background: #1989fa; color: #fff; border: none; border-radius: 16px; font-size: 13px; padding: 4px 12px; margin: 0; line-height: 1.8; }
 .filter { display: flex; gap: 10px; margin-bottom: 12px; }
-.picker { flex: 1; background: #fff; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; }
+.picker { flex: 1; min-width: 0; background: #fff; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-switch { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; }
+.rank-tip { font-size: 12px; color: #64748b; flex: none; }
+.rank-chip { flex: 1; min-width: 0; text-align: center; font-size: 13px; padding: 7px 4px; border-radius: 8px; background: #fff; color: #475569; white-space: nowrap; }
+.rank-chip.on { background: #1989fa; color: #fff; font-weight: bold; }
 /* 小程序核心功能：数据概览 + 搜索 */
 .dash { display: flex; gap: 8px; margin-bottom: 10px; }
 .dash-item { flex: 1; min-width: 0; background: #fff; border-radius: 10px; padding: 10px 4px; text-align: center; display: flex; flex-direction: column; }
