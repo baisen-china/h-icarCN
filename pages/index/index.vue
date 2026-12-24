@@ -17,7 +17,8 @@
       <view class="dash-item"><text class="dash-num">{{ stats.newest }}</text><text class="dash-label">最新年份</text></view>
     </view>
     <view class="search-box">
-      <input class="search-input" v-model="keyword" placeholder="搜索省份 / 区县 / 铭文 / 年份" confirm-type="search" />
+      <text class="search-icon">🔍</text>
+      <input class="search-input" v-model="keyword" placeholder="搜索省份 / 材质 / 年份 / 铭文" placeholder-class="search-placeholder" confirm-type="search" />
       <text class="search-clear" v-if="keyword" @click="keyword = ''">✕</text>
     </view>
     <!-- #endif -->
@@ -328,8 +329,11 @@ export default {
 .dash-item { flex: 1; min-width: 0; background: #fff; border-radius: 10px; padding: 10px 4px; text-align: center; display: flex; flex-direction: column; }
 .dash-num { font-size: 16px; font-weight: bold; color: #1989fa; line-height: 1.2; }
 .dash-label { font-size: 10px; color: #999; margin-top: 4px; }
-.search-box { position: relative; margin-bottom: 10px; }
-.search-input { width: 100%; box-sizing: border-box; background: #fff; border-radius: 8px; padding: 14px 36px 14px 14px; font-size: 15px; }
+/* 微信小程序原生 input 必须给显式 height + line-height，仅用上下 padding 会把占位文字裁切 */
+.search-box { position: relative; display: flex; align-items: center; height: 44px; box-sizing: border-box; padding: 0 36px 0 12px; background: #fff; border-radius: 8px; margin-bottom: 10px; }
+.search-icon { font-size: 15px; line-height: 44px; margin-right: 6px; flex: none; }
+.search-input { flex: 1; min-width: 0; height: 44px; line-height: 44px; padding: 0; background: transparent; font-size: 15px; color: #333; }
+.search-placeholder { color: #9ca3af; font-size: 14px; line-height: 44px; }
 .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px; padding: 0 4px; }
 .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 12px; display: flex; }
 .thumb { width: 100px; height: 100px; flex-shrink: 0; }
