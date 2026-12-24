@@ -215,7 +215,7 @@ export default {
       const { data } = await q.limit(200)
       const usingFallback = !data || !data.length
       if (usingFallback) {
-        console.warn('[list] Supabase 未返回数据，已使用本地兜底数据；请检查小程序 request 合法域名是否配置 etxxigwpnhjjbebybdoz.supabase.co')
+        console.warn('[list] Supabase 未返回数据，已使用本地兜底数据；请检查网络连接或 request 合法域名')
       }
       let rows = usingFallback ? FALLBACK_MANHOLES.slice() : data
       if (usingFallback) {

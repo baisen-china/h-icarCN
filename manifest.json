@@ -2,8 +2,8 @@
     "name" : "manhole-app",
     "appid" : "__UNI__13CD7E5",
     "description" : "沉默的井盖，默默支撑起城市大街小巷车辆行人的平安出行",
-    "versionName" : "1.0.17",
-    "versionCode" : "117",
+    "versionName" : "1.0.18",
+    "versionCode" : "118",
     /* 快应用特有相关 */
     "quickapp" : {},
     /* 小程序特有相关 */

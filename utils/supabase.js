@@ -1,18 +1,17 @@
-import { createClient } from '@supabase/supabase-js'
 // #ifdef MP-WEIXIN
-// 小程序端没有 fetch / AbortController，需在创建 client 前装载适配层
-import { mpFetch } from '@/utils/mpPolyfill.js'
+// 小程序真机不提供可写的 URL/Headers/fetch 全局对象，@supabase/supabase-js
+// 会在 createClient 阶段抛错并静默降级为空客户端（列表全 0 赞、访问量 0）。
+// 小程序端统一使用基于 uni.request 的 REST 客户端，彻底绕开浏览器 API 依赖。
+import { supabase as mpSupabase } from './mpSupabase.js'
+export const supabase = mpSupabase
 // #endif
+
+// #ifndef MP-WEIXIN
+import { createClient } from '@supabase/supabase-js'
 
 const SUPABASE_URL = 'https://etxxigwpnhjjbebybdoz.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-'
 
-/**
- * 降级客户端：小程序真机若因 URL/fetch 等环境差异导致 createClient 抛错，
- * 不能让异常冒泡到 app.js（否则整页空白、所有页面未注册）。
- * 这里提供一个"空操作但可链式调用"的替身，保证 App 正常启动、页面正常显示，
- * 数据相关功能暂时返回空结果，不影响界面框架与本地功能。
- */
 function makeFallbackClient() {
   const emptyResult = { data: [], error: null, count: 0, status: 200, statusText: 'OK' }
   const noop = () => Promise.resolve(emptyResult)
@@ -52,15 +51,7 @@ function makeFallbackClient() {
 
 function safeCreateClient() {
   try {
-    // #ifdef MP-WEIXIN
-    return createClient(SUPABASE_URL, SUPABASE_KEY, {
-      global: { fetch: mpFetch },
-      auth: { persistSession: false, autoRefreshToken: false }
-    })
-    // #endif
-    // #ifndef MP-WEIXIN
     return createClient(SUPABASE_URL, SUPABASE_KEY)
-    // #endif
   } catch (e) {
     console.warn('[supabase] createClient 失败，已启用降级客户端：', e && e.message)
     return makeFallbackClient()
@@ -68,6 +59,7 @@ function safeCreateClient() {
 }
 
 export const supabase = safeCreateClient()
+// #endif
 
 // 生成终端唯一ID
 export function getDeviceId() {
