@@ -43,6 +43,16 @@ scripts/qrcode/
 scripts/png_dec.js
 scripts/debug_qr.js
 
+# 笔顺页依赖的 hanzi-writer.min.js 必须随站点发布（放在 dist/ 规则之后以覆盖它）
+!docs/bishun/node_modules/
+!docs/bishun/node_modules/hanzi-writer/
+!docs/bishun/node_modules/hanzi-writer/dist/
+!docs/bishun/node_modules/hanzi-writer/dist/hanzi-writer.min.js
+!deploy/bishun/node_modules/
+!deploy/bishun/node_modules/hanzi-writer/
+!deploy/bishun/node_modules/hanzi-writer/dist/
+!deploy/bishun/node_modules/hanzi-writer/dist/hanzi-writer.min.js
+
 # ===== 本地素材归档（10个工具的原始HTML+书籍PDF，体积大，不入库）=====
 友情链接/
 .sync_backup_path
