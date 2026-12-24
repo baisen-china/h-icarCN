@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 	<head>
 		<script src="/track.js" async></script>
+		<!-- 旧 H5 产物兼容：App.vue 的 onLaunch 等为裸调用，须在主模块前占位，避免 ReferenceError -->
+		<script>['onLaunch','onAppShow','onAppHide','onExit','onLastPageBackPress'].forEach(function(n){if(typeof window[n]==='undefined')window[n]=function(){};});</script>
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<link rel="stylesheet" href="/assets/uni.df611a74.css">
 
