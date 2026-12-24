@@ -74,7 +74,7 @@
     </view>
     <view class="empty" v-else>暂无数据</view>
 
-    <view class="visit">🌐 累计访问 {{ visitCount }} 次</view>
+    <view class="visit">🌐 累计访问 {{ visitError ? '—' : visitCount + ' 次' }}</view>
 
     <!-- 关于我们入口 -->
     <view class="about" @click="goAbout">
@@ -134,6 +134,7 @@ export default {
       sortLabel: '最近上传',
       currentYear: new Date().getFullYear(),
       visitCount: 0,
+      visitError: false,
       likeCounts: {},
       commentCounts: {},
       // #ifdef H5
@@ -213,6 +214,9 @@ export default {
       }
       const { data } = await q.limit(200)
       const usingFallback = !data || !data.length
+      if (usingFallback) {
+        console.warn('[list] Supabase 未返回数据，已使用本地兜底数据；请检查小程序 request 合法域名是否配置 etxxigwpnhjjbebybdoz.supabase.co')
+      }
       let rows = usingFallback ? FALLBACK_MANHOLES.slice() : data
       if (usingFallback) {
         // 审核环境/未配合法域名时，Supabase 返回空；用本地已审核数据兜底，
@@ -326,16 +330,24 @@ export default {
         if (ts && now - ts < WINDOW) {
           // 5 分钟内已计过，只读不增
           const r = await supabase.rpc('get_visit', { p_page: 'home' })
+          if (r.error) console.warn('[visit] get_visit 失败：', r.error.message)
           data = r.data
         } else {
           // 超过窗口，计一次并刷新时间戳
           const r = await supabase.rpc('bump_visit', { p_page: 'home' })
+          if (r.error) console.warn('[visit] bump_visit 失败：', r.error.message)
           data = r.data
           if (r.error == null) uni.setStorageSync(key, String(now))
         }
-        if (data != null) this.visitCount = Number(data)
+        if (data != null) {
+          this.visitCount = Number(data)
+          this.visitError = false
+        } else {
+          this.visitError = true
+        }
       } catch (e) {
-        // 表/RPC 未建好时静默失败，不影响主页其余功能
+        console.warn('[visit] 访问量请求异常：', e && e.message)
+        this.visitError = true
       }
     }
   }
