@@ -2,7 +2,7 @@
  * 0) 品牌文案：标题「井盖龙虎榜」→「沉默的井盖」，并在列表上方加一段话术
  * 1) 电脑端（>=768px）井盖列表两列显示，移动端保持一列
  * 2) 每个井盖卡片追加「💬 跟帖 N」和「查看详情 →」链接
- * 3) 图片走 wsrv.nl 代理缩至 800px/q75（Supabase Storage 变换参数在此项目无效）
+ * 3) 存量图片改用本站 /images/manholes/ 压缩图（800px/q76），新图回退 wsrv.nl 代理
  * 4) 详情页留言区加底部留白，避免「我要留言」浮层盖住最后一条
  * 通过拦截 Supabase 的 manholes 查询响应拿到当前列表 id 顺序（与 DOM 卡片一一对应，
  * 筛选/排序后同样准确），再单独统计 comments 表跟帖数。
@@ -21,6 +21,16 @@
   var KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-';
   var STYLE_ID = 'home-enhance-style';
   var IMG_PROXY = 'https://wsrv.nl/?w=800&q=75&output=jpg&url=';
+  var LOCAL_IMG_BASE = 'https://h-icar.cn/images/manholes/';
+  // 已迁到 GitHub Pages 的压缩图（80 倍降耗，不再消耗 Supabase egress）
+  var LOCAL_IMG_FILES = {
+    'm_1793524426103_qnoqockggr.jpeg': 1, 'm_1793525956702_snfafj95g6.jpeg': 1,
+    'm_1793526240849_z9zayppsg6.jpeg': 1, 'm_1793526494223_8s45s9aodvm.jpeg': 1,
+    'm_1793526855749_rplt13c4rtc.jpeg': 1, 'm_1793527854851_jurq89a9qx.jpeg': 1,
+    'm_1793580369997_ll2wl3fn8d.jpeg': 1, 'm_1793666663737_1et4oluh7ifh.jpeg': 1,
+    'm_1793696323864_enzuyqvjoe.jpeg': 1, 'm_1794143438194_jyqa8ltie.jpeg': 1,
+    'm_1796257618768_tgmxywwuxue.jpeg': 1, 'm_1796344950535_cffgcxcq2zr.jpeg': 1
+  };
   var items = [];        // 当前列表 id 顺序，与 DOM 卡片一致
   var rowMap = {};       // id -> 井盖行数据（用于本地排行）
   var likeMap = {};      // id -> 点赞数（点赞榜）
@@ -106,13 +116,15 @@
     '@keyframes he-sk{from{background-position:200% 0}to{background-position:-200% 0}}'
   ].join('');
 
-  // ---- 图片压缩：在数据层把 Supabase 原图 URL 改走 wsrv.nl 代理 ----
+  // ---- 图片降耗：存量走本站压缩图，其余走 wsrv.nl 代理 ----
   // Supabase Storage 的 ?width=&quality= 变换在本项目未生效（实测返回原图），
   // 因此在 fetch/XHR 响应文本里直接替换 image_url，让组件拿到干净的小图地址。
   var IMG_RE = /https:\/\/etxxigwpnhjjbebybdoz\.supabase\.co\/storage\/v1\/object\/public\/manhole-images\/[^"\\]+/g;
   function rewriteImageUrls(text) {
     if (!text || text.indexOf('manhole-images') < 0) return text;
     return text.replace(IMG_RE, function (m) {
+      var fn = m.split('/').pop();
+      if (LOCAL_IMG_FILES[fn]) return LOCAL_IMG_BASE + fn;
       return IMG_PROXY + encodeURIComponent(m);
     });
   }

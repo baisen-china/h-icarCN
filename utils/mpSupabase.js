@@ -12,6 +12,29 @@
 
 const BASE = 'https://etxxigwpnhjjbebybdoz.supabase.co'
 const KEY = 'sb_publishable_T1_-nzc4lAerAdUEY00ReA_LS38yxV-'
+const LOCAL_IMG_BASE = 'https://h-icar.cn/images/manholes/'
+// 已迁到 GitHub Pages 的压缩图（单行 5MB -> 0.2MB，避免消耗 Supabase 5GB egress 免费额度）
+const LOCAL_IMG_FILES = {
+  'm_1793524426103_qnoqockggr.jpeg': 1, 'm_1793525956702_snfafj95g6.jpeg': 1,
+  'm_1793526240849_z9zayppsg6.jpeg': 1, 'm_1793526494223_8s45s9aodvm.jpeg': 1,
+  'm_1793526855749_rplt13c4rtc.jpeg': 1, 'm_1793527854851_jurq89a9qx.jpeg': 1,
+  'm_1793580369997_ll2wl3fn8d.jpeg': 1, 'm_1793666663737_1et4oluh7ifh.jpeg': 1,
+  'm_1793696323864_enzuyqvjoe.jpeg': 1, 'm_1794143438194_jyqa8ltie.jpeg': 1,
+  'm_1796257618768_tgmxywwuxue.jpeg': 1, 'm_1796344950535_cffgcxcq2zr.jpeg': 1
+}
+
+function rewriteManholeImages(data) {
+  if (!data) return
+  const list = Array.isArray(data) ? data : [data]
+  list.forEach(row => {
+    if (!row || typeof row !== 'object' || !row.image_url) return
+    const fn = String(row.image_url).split('/').pop()
+    if (LOCAL_IMG_FILES[fn]) {
+      row.__sbImageUrl = row.image_url
+      row.image_url = LOCAL_IMG_BASE + fn
+    }
+  })
+}
 
 /** 常规 filter 值：PostgREST 直接接受裸值，不能加引号（eq."approved" 会匹配不到） */
 function plainVal(v) {
@@ -130,7 +153,10 @@ function createQuery(table) {
       }
       if (!prefer) prefer = 'return=representation'
     }
-    return rawRequest(method, path, { data, accept, prefer, header })
+    return rawRequest(method, path, { data, accept, prefer, header }).then(res => {
+      if (table === 'manholes' && res && res.data) rewriteManholeImages(res.data)
+      return res
+    })
   }
 
   const q = {

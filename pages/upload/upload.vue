@@ -101,6 +101,26 @@ async function pathToBytes(path) {
   // #endif
 }
 
+// 上传前压缩：手机原图动辄 3~6MB，12 张就接近 60MB，会迅速耗尽 Supabase 5GB 出口带宽
+async function compressImage(path) {
+  const run = (opts) => new Promise((resolve, reject) => {
+    uni.compressImage(Object.assign({ src: path }, opts, {
+      success: (r) => resolve((r && r.tempFilePath) || path),
+      fail: reject
+    }))
+  })
+  try {
+    return await run({ quality: 78, compressedWidth: 1200 })
+  } catch (e) {
+    try {
+      return await run({ quality: 78 })
+    } catch (e2) {
+      console.warn('[upload] 压缩失败，回退原图：', e2 && e2.errMsg)
+      return path
+    }
+  }
+}
+
 export default {
   data() {
     return {
@@ -161,11 +181,13 @@ export default {
 
       this.uploading = true
       try {
-        // 1. 读取图片二进制
-        const bytes = await pathToBytes(this.imagePath)
-        const ext = (this.imagePath.split('.').pop() || 'jpg').toLowerCase()
+        // 1. 压缩后读取图片二进制
+        const compressedPath = await compressImage(this.imagePath)
+        const bytes = await pathToBytes(compressedPath)
+        const ext = (compressedPath.split('.').pop() || 'jpg').toLowerCase()
         const fileExt = ['png','jpg','jpeg','gif','webp'].includes(ext) ? ext.replace('jpg', 'jpeg') : 'jpeg'
         const fileName = `m_${Date.now()}_${Math.random().toString(36).slice(2)}.${fileExt}`
+        console.log('[upload] 图片已压缩，上传体积约', Math.round(bytes.length / 1024), 'KB')
 
         // 2. 上传图片
         const { error: upErr } = await supabase.storage

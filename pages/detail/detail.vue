@@ -241,6 +241,10 @@ export default {
     },
     // #endif
     onImgError() {
+      if (this.item.__sbImageUrl && this.item.image_url !== this.item.__sbImageUrl) {
+        this.item.image_url = this.item.__sbImageUrl
+        return
+      }
       this.item.image_url = ''
     },
     async doLike() {

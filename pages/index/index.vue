@@ -302,6 +302,11 @@ export default {
       // 小程序端已移除工具拾遗入口，保留该方法仅为 H5 共用代码兼容。
     },
     onImgError(item) {
+      // 本站图片域名未加入 downloadFile 白名单时，回退到已压缩的 Supabase 原图
+      if (item.__sbImageUrl && item.image_url !== item.__sbImageUrl) {
+        item.image_url = item.__sbImageUrl
+        return
+      }
       item.image_url = ''
     },
     likedToday(id) {
