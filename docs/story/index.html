@@ -281,6 +281,10 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .reading .ch.cur{color:var(--cur-fg);text-shadow:var(--cur-shadow);background:var(--cur-bg);
   transform:scale(1.16);box-shadow:var(--cur-glow);position:relative;z-index:2}
 .pinyin-on.reading .ch.cur::before{color:#fff8e8}
+/* 暂停态：正在读的那个字保持高亮，一眼看清停在哪里 */
+.paused .ch.cur{color:var(--cur-fg);text-shadow:var(--cur-shadow);background:var(--cur-bg);
+  transform:scale(1.16);box-shadow:var(--cur-glow);position:relative;z-index:2}
+.pinyin-on.paused .ch.cur::before{color:#fff8e8}
 
 /* ===== 大字三行跟读模式 ===== */
 .teleprompter{--tp-line-h:92px;position:relative;margin:10px 34px 8px;height:calc(var(--tp-line-h)*3);
@@ -296,6 +300,7 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
   padding:0 22px 10px;font-size:42px;line-height:1.1}
 .tp-line .ch,.tp-measure .ch{white-space:pre}
 .big-mode .reading .ch.cur{transform:scale(1.1)}
+.big-mode .paused .ch.cur{transform:scale(1.1)}
 
 /* 小启示 */
 .moral-box{margin:12px 34px 18px;padding:14px 18px;border-radius:18px;
@@ -524,7 +529,7 @@ function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }c
 const rec = {
   cat: load(K.cat, "all"), keyword:"", favOnly:false,
   list: STORIES.slice(), idx:0, story:null,
-  playing:false, gen:0, segIdx:0,
+  playing:false, gen:0, segIdx:0, finished:false,
   chars:[], segments:[], progIdx:-1, timers:[],
   timer:null, keep:null,
   pinyinOn:load(K.pinyin,true), hlOn:load(K.highlight,true), autoNext:load(K.auto,true),
@@ -785,7 +790,8 @@ function renderStory(){
     wc.appendChild(card);
   });
   $("progressFill").style.width="0%";
-  rec.segIdx=0; rec.progIdx=-1;
+  rec.segIdx=0; rec.progIdx=-1; rec.finished=false;
+  $("paper").classList.remove("paused");
   syncPlayBtn();
   updateStats();
 }
@@ -803,12 +809,14 @@ function selectStory(i, autoPlay){
 
 /* ===== 进度高亮 ===== */
 function clearMarks(){
+  rec.finished=false;
   rec.chars.forEach(el=>el.classList.remove("read","cur"));
   rec.progIdx=-1;
   $("progressFill").style.width="0%";
   if(rec.mode==="big") updateTeleprompterPos(true);
 }
 function setProgress(k){
+  if(rec.finished) return;
   if(k===rec.progIdx) return;
   const chars=rec.chars;
   if(k<rec.progIdx){ clearMarks(); }
@@ -828,6 +836,7 @@ function setProgress(k){
   }
 }
 function finishMarks(){
+  rec.finished=true;
   rec.chars.forEach(el=>{ el.classList.remove("cur"); el.classList.add("read"); });
   rec.progIdx=rec.chars.length;
   $("progressFill").style.width="100%";
@@ -837,7 +846,7 @@ function finishMarks(){
 /* ===== 播放 ===== */
 /* 听完标记：整篇都读完了 */
 function isFinished(){
-  return !!(rec.chars.length && rec.progIdx>=rec.chars.length);
+  return !!rec.finished;
 }
 /* 是否存在可续播的位置（已开始但没读完） */
 function canResume(){
@@ -866,6 +875,7 @@ function startPlay(){
   rec.playing=true;
   rec.segIdx=si;
   $("paper").classList.add("reading");
+  $("paper").classList.remove("paused");
   syncPlayBtn();
   if(resuming){
     /* 续播：保留已读标记，只把当前字重新点亮 */
@@ -882,7 +892,14 @@ function stopPlay(){
   stopSpeech(); clearTimers();
   rec.playing=false;
   $("paper").classList.remove("reading");
-  if(rec.chars.length) rec.chars.forEach(el=>el.classList.remove("cur"));
+  /* 暂停：保留「正在读的那个字」的高亮状态，方便看清停在哪里；整篇听完则不留 */
+  if(rec.chars.length){
+    rec.chars.forEach(el=>el.classList.remove("cur"));
+    if(rec.hlOn && canResume() && rec.progIdx>=0 && rec.progIdx<rec.chars.length){
+      rec.chars[rec.progIdx].classList.add("cur");
+      $("paper").classList.add("paused");
+    }
+  }
   syncPlayBtn();
 }
 function silentSegment(seg, g, estMs, onDone){
@@ -1032,7 +1049,8 @@ $("pinyinChk").onchange=e=>{
   hidePop();
 };
 $("highlightChk").checked=rec.hlOn;
-$("highlightChk").onchange=e=>{ rec.hlOn=e.target.checked; save(K.hl,rec.hlOn); $("paper").classList.toggle("reading", rec.playing && rec.hlOn); };
+$("highlightChk").onchange=e=>{ rec.hlOn=e.target.checked; save(K.hl,rec.hlOn); $("paper").classList.toggle("reading", rec.playing && rec.hlOn);
+  $("paper").classList.toggle("paused", !rec.playing && rec.hlOn && canResume() && rec.progIdx>=0 && rec.progIdx<rec.chars.length); };
 $("autoNextChk").checked=rec.autoNext;
 $("autoNextChk").onchange=e=>{ rec.autoNext=e.target.checked; save(K.auto,rec.autoNext); };
 $("speedSel").value=String(rec.speed);
