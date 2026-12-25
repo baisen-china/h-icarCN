@@ -1,0 +1,4 @@
+# 换行符策略（避免 Windows 下 clone 后脚本被检出成 CRLF 而无法执行）
+*.sh   text eol=lf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
