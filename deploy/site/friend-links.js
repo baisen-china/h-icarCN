@@ -4,7 +4,7 @@
  *
  * 作用：在 H5 首页底部工具拾遗区按「少儿学习 / 信息查询 / 工具 / 游戏」四类
  *       分组展示全部 18 个入口（每行三个）：
- *   少儿学习：少儿学诗词 / 全唐诗 / 宋词·花间集·南唐二主 / 幼儿加减法练习 / 汉字笔顺学习 / 钢琴练习 / 3D 世界地球仪 / 3D 太阳系 / 三字经全篇 / 百家姓 / 天干地支甲子 / 元素周期表 / 读书角
+ *   少儿学习：少儿学诗词 / 全唐诗 / 宋词·花间集·南唐二主 / 幼儿加减法练习 / 汉字笔顺学习 / 少儿故事屋 / 钢琴练习 / 3D 世界地球仪 / 3D 太阳系 / 三字经全篇 / 百家姓 / 天干地支甲子 / 元素周期表 / 读书角
  *   信息查询：全国车牌号查询表 / 全国县级行政区查询 / 中华万年历 / 二十四节气
  *   工具：进销存系统
  *   游戏：码头枪战 / 雷霆空战
@@ -30,6 +30,7 @@
         { icon: '🎼', title: '宋词·花间集·南唐二主', sub: '21591 首 · 诵读 · 搜索', href: '/songci/' },
         { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' },
         { icon: '✍️', title: '汉字笔顺学习', sub: '任意汉字 · 笔画动画', href: '/bishun/' },
+        { icon: '🏠', title: '少儿故事屋', sub: '少儿课外阅读 · 蒙学经典', href: '/story/' },
         { icon: '🎹', title: '钢琴练习', sub: '初级 / 进阶 / 熟练 · 跟弹', href: '/piano/' },
         { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
         { icon: '☀️', title: '3D 太阳系', sub: '太阳系模拟 · 行星轨道', href: '/sun/' },
@@ -185,10 +186,21 @@
   }
 
   var patched = false;
+
+  // 线上跑的是旧 H5 编译产物，底部标题仍是「🔗 友情链接」。
+  // 源码 pages/index/index.vue 已改成「🔗 工具拾遗」，这里同步把旧产物里的文案改掉，
+  // 免得下次重编前一直挂着旧名。标题是静态文本，Vue 不会重新 patch，替换安全。
+  function fixHeading() {
+    var h = document.querySelector('.friend-heading');
+    if (h && h.textContent.indexOf('友情链接') >= 0) {
+      h.textContent = h.textContent.replace('友情链接', '工具拾遗');
+    }
+  }
+
   function tryInject() {
     if (patched) return true;
     // 已经注入过（无论是本脚本还是上一次注入的产物）
-    if (document.querySelector('.fl-groups')) return true;
+    if (document.querySelector('.fl-groups')) { fixHeading(); return true; }
 
     // 路径 1：新版产物有原生 .friend-section / .friend-grid
     var nativeGrid = document.querySelector('.friend-grid');
@@ -205,6 +217,7 @@
         nativeGrid.parentNode.insertBefore(groups, nativeGrid);
         nativeGrid.style.display = 'none';
       }
+      fixHeading();
       patched = true;
       return true;
     }
@@ -214,6 +227,7 @@
     if (old && old.parentNode) {
       addStyle();
       old.parentNode.replaceChild(buildGroups(null), old);
+      fixHeading();
       patched = true;
       return true;
     }

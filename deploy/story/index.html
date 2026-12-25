@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script src="/track.js" async></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>少儿故事屋 · 工具拾遗</title>
+<meta name="description" content="少儿故事屋：少儿学诗词、全唐诗、宋词花间集、三字经、百家姓、读书角等少儿课外阅读入口，一个屋檐下全都有。">
+<style>
+  :root{--bg:#fff7ec;--card:#ffffff;--ink:#4a3b28;--sub:#a08a6b;--accent:#f08a3c;--accent2:#ffd9a8;--line:#f2e3cd;--shadow:0 3px 14px rgba(150,100,40,.10)}
+  body.dark{--bg:#1d1a15;--card:#292520;--ink:#f0e3cd;--sub:#b09a7c;--accent:#f5a55c;--accent2:#4a3a26;--line:#3b342a;--shadow:0 3px 14px rgba(0,0,0,.4)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',serif;padding:22px 16px 56px;transition:background .2s,color .2s}
+  .wrap{max-width:860px;margin:0 auto}
+  header{text-align:center;margin:14px 0 8px}
+  .roof{font-size:44px;line-height:1}
+  h1{font-size:26px;margin:6px 0 8px;letter-spacing:.06em}
+  .subtitle{color:var(--sub);font-size:13px;margin:0;line-height:1.7}
+  .group-label{display:inline-flex;align-items:center;gap:6px;margin:20px 0 12px;padding:5px 14px;border-radius:999px;background:var(--accent2);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;padding:16px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+  .card:hover{transform:translateY(-3px)}
+  .card:active{transform:scale(.97)}
+  .card .ico{font-size:34px;line-height:1}
+  .card .t{font-size:15px;font-weight:700;line-height:1.35}
+  .card .s{font-size:11px;color:var(--sub);line-height:1.4}
+  .tip{margin:24px 4px 0;padding:14px 16px;background:var(--card);border:1px dashed var(--line);border-radius:14px;color:var(--sub);font-size:12.5px;line-height:1.8;text-align:center}
+  .toolbar{display:flex;justify-content:center;gap:8px;margin:16px 0 4px}
+  .toolbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+  .toolbar button:active{transform:scale(.96)}
+  .back-home{position:fixed;top:14px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;box-shadow:var(--shadow);border:1px solid var(--line);line-height:1}
+  .back-home:active{transform:scale(.95)}
+  @media(max-width:600px){body{padding:18px 12px 48px}h1{font-size:22px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card{min-height:118px}.card .ico{font-size:30px}.back-home{top:10px;right:10px;padding:7px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<a class="back-home" href="/" aria-label="返回首页">&larr; 返回首页</a>
+<div class="wrap">
+  <header>
+    <div class="roof">🏠</div>
+    <h1>少儿故事屋</h1>
+    <p class="subtitle">诗词、蒙学、故事——孩子课外阅读的那些书和课文，都在这间屋子里。</p>
+  </header>
+
+  <div class="toolbar">
+    <button id="themeBtn">🌙 夜间</button>
+  </div>
+
+  <div class="group-label">📚 少儿课外阅读</div>
+  <div class="grid">
+    <a class="card" href="/tangshi/">
+      <span class="ico">📖</span>
+      <span class="t">少儿学诗词</span>
+      <span class="s">经典诗词 · 离线可用</span>
+    </a>
+    <a class="card" href="/quantangshi/">
+      <span class="ico">📜</span>
+      <span class="t">全唐诗</span>
+      <span class="s">57603 首 · 诵读 · 搜索</span>
+    </a>
+    <a class="card" href="/songci/">
+      <span class="ico">🎼</span>
+      <span class="t">宋词·花间集·南唐二主</span>
+      <span class="s">21591 首 · 诵读 · 搜索</span>
+    </a>
+    <a class="card" href="/sanzijing/">
+      <span class="ico">🧧</span>
+      <span class="t">三字经全篇</span>
+      <span class="s">传统蒙学 · 全文分段</span>
+    </a>
+    <a class="card" href="/baijiaxing/">
+      <span class="ico">👨‍👩‍👧‍👦</span>
+      <span class="t">百家姓</span>
+      <span class="s">504 姓 · 拼音 · 朗读 · 搜索</span>
+    </a>
+    <a class="card" href="/books/">
+      <span class="ico">📚</span>
+      <span class="t">读书角</span>
+      <span class="s">44 本中英文经典 · 在线阅读</span>
+    </a>
+  </div>
+
+  <p class="tip">每个入口都能直接打开阅读，遇到不认识的字可以点拼音听读音。<br>建议每天读一小段，读完记得回来看看井盖有没有更新。</p>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    btn.addEventListener('click', function () {
+      document.body.classList.toggle('dark');
+      this.textContent = document.body.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间';
+    });
+  })();
+</script>
+</body>
+</html>
