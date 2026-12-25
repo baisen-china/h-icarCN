@@ -227,7 +227,10 @@ body.night .story-card.active{background:linear-gradient(100deg,#3d352c,var(--pa
   box-shadow:var(--shadow);position:relative;overflow-y:auto;overflow-x:hidden;
   scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent;
   background-image:radial-gradient(var(--paper-dot) 1px,transparent 1px);background-size:22px 22px;
-  transition:background .35s,border-color .35s}
+  transition:background .35s,border-color .35s;
+  display:flex;flex-direction:column}
+/* 纸面竖排：正文区吃掉剩余高度，翻页栏贴在纸面底部 */
+.stage-inner>*{flex:0 0 auto}
 .tape{position:absolute;top:-10px;width:92px;height:26px;background:var(--tape-a);
   border-radius:3px;transform:rotate(-4deg);z-index:3;box-shadow:0 2px 5px rgba(0,0,0,.06);transition:background .35s}
 .tape.l{left:24px}.tape.r{right:24px;transform:rotate(4deg);background:var(--tape-b)}
@@ -262,7 +265,8 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .view-tip{font-size:11.5px;color:var(--ink-mute2)}
 
 /* 逐字注音正文 */
-.story-body{padding:18px 34px 8px;font-size:23px;line-height:1.35}
+.story-body{flex:1 0 auto;min-height:340px;margin:0;
+  padding:18px 34px 8px;font-size:23px;line-height:1.35;overflow-wrap:anywhere}
 .story-body p{margin:0 0 16px;color:var(--ink-body);transition:color .35s}
 .ch{display:inline;transition:color .16s linear,transform .16s,text-shadow .16s;border-radius:8px;cursor:pointer}
 .pinyin-on .ch{display:inline-grid;grid-auto-flow:row;justify-items:center;align-items:end;vertical-align:bottom;
@@ -286,18 +290,19 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
   transform:scale(1.16);box-shadow:var(--cur-glow);position:relative;z-index:2}
 .pinyin-on.paused .ch.cur::before{color:#fff8e8}
 
-/* ===== 大字三行跟读模式 ===== */
-.teleprompter{--tp-line-h:92px;position:relative;margin:10px 34px 8px;height:calc(var(--tp-line-h)*3);
+/* ===== 大字跟读模式（文字框加高：行高加大、字号放大，便于远处观看）===== */
+.teleprompter{--tp-line-h:124px;position:relative;margin:10px 34px 8px;box-sizing:border-box;
+  width:calc(100% - 68px);height:calc(var(--tp-line-h)*3);
   overflow:hidden;border-radius:18px;background:var(--tp-bg);
   border:2px solid var(--tp-line);box-shadow:var(--tp-glow);transition:background .35s,border-color .35s}
 .teleprompter::before,.teleprompter::after{content:"";position:absolute;left:0;right:0;height:16px;z-index:4;pointer-events:none}
 .teleprompter::before{top:0;background:var(--tp-fade-top)}
 .teleprompter::after{bottom:0;background:var(--tp-fade-bot)}
 .tp-track{position:absolute;left:0;right:0;top:0;transition:transform .42s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.tp-line{height:var(--tp-line-h);display:flex;align-items:flex-end;padding:0 22px 10px;font-size:42px;line-height:1.1;white-space:nowrap}
+.tp-line{height:var(--tp-line-h);display:flex;align-items:flex-end;padding:0 24px 12px;font-size:56px;line-height:1.05;white-space:nowrap}
 .tp-line.tp-blank{visibility:hidden}
 .tp-measure{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none;
-  padding:0 22px 10px;font-size:42px;line-height:1.1}
+  padding:0 24px 12px;font-size:56px;line-height:1.05}
 .tp-line .ch,.tp-measure .ch{white-space:pre}
 .big-mode .reading .ch.cur{transform:scale(1.1)}
 .big-mode .paused .ch.cur{transform:scale(1.1)}
@@ -319,11 +324,17 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .wc-char{font-size:30px;font-weight:800;color:var(--words-char);line-height:1}
 .wc-py{font-size:12px;color:var(--py);font-weight:700;margin-bottom:2px}
 .wc-mean{font-size:11.5px;color:var(--ink-mean);line-height:1.25}
-.story-foot{display:flex;justify-content:space-between;gap:12px;padding:0 34px 22px}
-.story-foot button{border:2px solid var(--line-foot);background:var(--panel);border-radius:14px;padding:10px 18px;
+/* 底部翻页栏：上一篇 — 播放控制坞（居中、与翻页键等高）— 下一篇 */
+.story-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  padding:0 34px 22px;--foot-h:44px}
+.story-foot #prevBtn{justify-self:start}
+.story-foot #nextBtn{justify-self:end}
+.story-foot .dock{height:var(--foot-h);min-width:0;max-width:100%}
+.story-foot>button{border:2px solid var(--line-foot);background:var(--panel);border-radius:14px;padding:0 20px;
+  height:var(--foot-h);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
   font-size:14px;font-weight:700;color:var(--ink-foot);cursor:pointer;font-family:inherit;transition:.18s}
-.story-foot button:hover{background:#fff6e5;border-color:#ffca7a;transform:translateY(-2px)}
-body.night .story-foot button:hover{background:#3d362f;border-color:#8a6a3a}
+.story-foot>button:hover{background:#fff6e5;border-color:#ffca7a;transform:translateY(-2px)}
+body.night .story-foot>button:hover{background:#3d362f;border-color:#8a6a3a}
 
 /* ===== 顶栏播放控制坞（与统计胶囊同高） ===== */
 .dock{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;justify-content:center;flex:none;
@@ -370,13 +381,12 @@ body.night .speed-wrap select{background:#3d362f}
 .empty{text-align:center;padding:60px 20px;color:var(--ink-mute);font-size:15px}
 @media(max-width:1200px){
   .brand .sub{display:none}
-  .dock{gap:7px;padding:6px 9px}
+  .dock{gap:7px;padding:0 9px}
   .dock-toggle{font-size:12px}
 }
 @media(max-width:960px){
   .topbar{flex-wrap:wrap;padding:8px 12px;row-gap:8px}
   .top-right{width:100%;flex-wrap:wrap;justify-content:flex-end}
-  .dock{order:3;width:100%;flex-wrap:wrap;gap:8px;height:auto;padding:6px 10px}
   .drawer-btn{display:block;order:1}
   .sidebar{position:fixed;left:10px;top:10px;bottom:14px;z-index:20;width:min(340px,calc(100vw - 20px));
     transform:translateX(-115%);transition:transform .25s ease}
@@ -386,14 +396,23 @@ body.night .speed-wrap select{background:#3d362f}
   .story-head{padding:20px 18px 12px}
   .story-icon{width:56px;height:56px;font-size:32px}
   .story-title{font-size:24px}
-  .story-body{padding:14px 18px 6px;font-size:20px}
+  .story-body{padding:14px 18px 6px;font-size:20px;min-height:280px}
   .viewbar{padding:10px 18px 0}
   .view-tip{display:none}
-  .teleprompter{--tp-line-h:74px;margin-left:18px;margin-right:18px}
-  .tp-line,.tp-measure{font-size:30px;padding-left:14px;padding-right:14px}
+  .teleprompter{--tp-line-h:104px;width:calc(100% - 36px);margin-left:18px;margin-right:18px}
+  .tp-line,.tp-measure{font-size:40px;padding-left:16px;padding-right:16px}
   .moral-box,.words-box{margin-left:18px;margin-right:18px}
-  .story-foot{padding-left:18px;padding-right:18px}
+  /* 翻页栏保持 上一篇 — 控制坞（居中、等高）— 下一篇，只把控件字号收小 */
+  .story-foot{--foot-h:40px;gap:8px;padding:0 18px 18px}
+  .dock{gap:6px;padding:0 8px}
+  .play-main{font-size:12px;padding:0 10px;height:22px}
+  .dock-toggle,.speed-wrap{font-size:11.5px}
   .stat-pill{font-size:11.5px;padding:6px 10px}
+}
+/* 手机竖屏：一行放不下 → 翻页键一行、控制坞在下方整行居中（高度自适应）*/
+@media(max-width:680px){
+  .story-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+  .story-foot .dock{order:3;flex:1 1 100%;height:auto;max-width:none;padding:6px 10px;flex-wrap:wrap;gap:8px}
 }
 .home-link{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;
   background:var(--panel-rgba);border:1px solid var(--line-2);color:var(--ink-soft);font-size:13px;font-weight:700;
@@ -424,22 +443,6 @@ body.night .speed-wrap select{background:#3d362f}
     <span class="sub">听故事 · 认生字 · 学道理</span>
   </div>
   <div class="top-right">
-    <div class="dock">
-      <button class="play-main" id="playBtn">▶ 开始听故事</button>
-      <div class="dock-sep"></div>
-      <label class="dock-toggle"><input type="checkbox" id="pinyinChk" checked /> 逐字拼音</label>
-      <label class="dock-toggle"><input type="checkbox" id="highlightChk" checked /> 跟着亮</label>
-      <label class="dock-toggle"><input type="checkbox" id="autoNextChk" checked /> 自动连播</label>
-      <label class="speed-wrap">语速
-        <select id="speedSel">
-          <option value="0.68">慢慢听 🐢</option>
-          <option value="0.82" selected>刚刚好 😊</option>
-          <option value="1.0">快一点 🐇</option>
-        </select>
-      </label>
-      <div class="dock-sep"></div>
-      <label class="dock-toggle"><input type="checkbox" id="nightChk" /> 🌙 夜间</label>
-    </div>
     <span class="stat-pill">⭐ 认识 <b id="learnedCount">0</b> 字</span>
     <span class="stat-pill" id="finishedStat">✅ 听完 <b id="finishedCount">0</b> / <span id="totalCount">40</span> 篇</span>
     <button class="drawer-btn" id="drawerBtn">📖 故事书架</button>
@@ -494,7 +497,24 @@ body.night .speed-wrap select{background:#3d362f}
         <div class="word-cards" id="wordCards"></div>
       </div>
       <div class="story-foot">
+        
         <button id="prevBtn">⏮ 上一篇</button>
+        <div class="dock">
+          <button class="play-main" id="playBtn">▶ 开始听故事</button>
+          <div class="dock-sep"></div>
+          <label class="dock-toggle"><input type="checkbox" id="pinyinChk" checked /> 逐字拼音</label>
+          <label class="dock-toggle"><input type="checkbox" id="highlightChk" checked /> 跟着亮</label>
+          <label class="dock-toggle"><input type="checkbox" id="autoNextChk" checked /> 自动连播</label>
+          <label class="speed-wrap">语速
+            <select id="speedSel">
+              <option value="0.68">慢慢听 🐢</option>
+              <option value="0.82" selected>刚刚好 😊</option>
+              <option value="1.0">快一点 🐇</option>
+            </select>
+          </label>
+          <div class="dock-sep"></div>
+          <label class="dock-toggle"><input type="checkbox" id="nightChk" /> 🌙 夜间</label>
+        </div>
         <button id="nextBtn">下一篇 ⏭</button>
       </div>
     </div>
@@ -783,6 +803,26 @@ function buildTeleprompter(){
       cur.push(s);
       prevRight=r.right;
     });
+    // 纠偏：大字行是 flex 排版，实际渲染宽度可能与测量值有偏差，行末会被裁掉 1-2 个字。
+    // 这里按每行实际宽度累加，超出可用宽度（含 16px 安全带）就把行末的字顺延到下一行。
+    (function fixOverflow(){
+      const mcs=getComputedStyle(measure);
+      const avail=measure.getBoundingClientRect().width
+                  - (parseFloat(mcs.paddingLeft)||0) - (parseFloat(mcs.paddingRight)||0) - 16;
+      if(!(avail>0)) return;
+      const gs=groups.filter(g=>g && g.length);
+      for(let gi=0; gi<gs.length; gi++){
+        let acc=0;
+        for(const s of gs[gi]) acc += s.getBoundingClientRect().width;
+        while(acc>avail && gs[gi].length>1){
+          const w=gs[gi][gs[gi].length-1].getBoundingClientRect().width;
+          const ch=gs[gi].pop();
+          acc-=w;
+          if(!gs[gi+1]) gs[gi+1]=[];
+          gs[gi+1].unshift(ch);
+        }
+      }
+    })();
     groups.forEach(g=>{
       const line=document.createElement("div");
       line.className="tp-line";
