@@ -303,7 +303,7 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .tp-line.tp-blank{visibility:hidden}
 .tp-measure{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none;
   padding:0 24px 12px;font-size:56px;line-height:1.05}
-.tp-line .ch,.tp-measure .ch{white-space:pre}
+.tp-line .ch,.tp-measure .ch{white-space:pre;flex:0 0 auto}
 .big-mode .reading .ch.cur{transform:scale(1.1)}
 .big-mode .paused .ch.cur{transform:scale(1.1)}
 
@@ -314,7 +314,7 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .moral-text{flex:1;font-size:18px;line-height:1.7;color:var(--ink-moral);transition:color .35s}
 
 /* 生字小课堂 */
-.words-box{margin:0 34px 22px;padding:14px 18px 16px;background:var(--words-bg);border:2px solid var(--words-line);border-radius:18px;transition:background .35s,border-color .35s}
+.words-box{margin:0 34px 12px;padding:14px 18px 16px;background:var(--words-bg);border:2px solid var(--words-line);border-radius:18px;transition:background .35s,border-color .35s}
 .words-head{font-size:15px;font-weight:800;color:var(--words-head);display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .words-head span{font-size:11.5px;font-weight:500;color:var(--words-sub)}
 .word-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -324,9 +324,13 @@ body.night .fav-btn.on{background:#4a2f36;border-color:#c9738a}
 .wc-char{font-size:30px;font-weight:800;color:var(--words-char);line-height:1}
 .wc-py{font-size:12px;color:var(--py);font-weight:700;margin-bottom:2px}
 .wc-mean{font-size:11.5px;color:var(--ink-mean);line-height:1.25}
-/* 底部翻页栏：上一篇 — 播放控制坞（居中、与翻页键等高）— 下一篇 */
+/* 底部翻页栏：上一篇 — 播放控制坞（居中、与翻页键等高）— 下一篇
+   吸底固定：大字模式内容超高时，翻页与播放控件始终停在纸面可视底部，无需先向下滚动 */
 .story-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
-  padding:0 34px 22px;--foot-h:44px}
+  padding:0 34px 12px;--foot-h:44px;
+  position:sticky;bottom:0;z-index:6;margin-top:auto;background:var(--paper);
+  border-radius:0 0 24px 24px;box-shadow:0 -8px 16px -12px rgba(120,86,40,.32);
+  transition:background .35s}
 .story-foot #prevBtn{justify-self:start}
 .story-foot #nextBtn{justify-self:end}
 .story-foot .dock{height:var(--foot-h);min-width:0;max-width:100%}
@@ -403,7 +407,7 @@ body.night .speed-wrap select{background:#3d362f}
   .tp-line,.tp-measure{font-size:40px;padding-left:16px;padding-right:16px}
   .moral-box,.words-box{margin-left:18px;margin-right:18px}
   /* 翻页栏保持 上一篇 — 控制坞（居中、等高）— 下一篇，只把控件字号收小 */
-  .story-foot{--foot-h:40px;gap:8px;padding:0 18px 18px}
+  .story-foot{--foot-h:40px;gap:8px;padding:0 18px 12px}
   .dock{gap:6px;padding:0 8px}
   .play-main{font-size:12px;padding:0 10px;height:22px}
   .dock-toggle,.speed-wrap{font-size:11.5px}
@@ -414,6 +418,18 @@ body.night .speed-wrap select{background:#3d362f}
   .story-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
   .story-foot .dock{order:3;flex:1 1 100%;height:auto;max-width:none;padding:6px 10px;flex-wrap:wrap;gap:8px}
 }
+/* ---- 自适应紧凑：纸面不够高时逐级收紧（由 fitStage() 打 class，字号不变） ---- */
+.stage-inner.fit-tight .story-head{padding-top:18px;padding-bottom:10px}
+.stage-inner.fit-tight .viewbar{padding-bottom:6px}
+.stage-inner.fit-tight .teleprompter{--tp-line-h:112px;margin-top:6px;margin-bottom:6px}
+.stage-inner.fit-tight .story-body{padding-top:12px;min-height:240px}
+.stage-inner.fit-tight .moral-box{margin-top:8px;margin-bottom:10px;padding-top:10px;padding-bottom:10px}
+.stage-inner.fit-tight .words-box{padding-top:10px;padding-bottom:10px}
+.stage-inner.fit-tighter .teleprompter{--tp-line-h:100px}
+.stage-inner.fit-tighter .story-head{padding-top:12px;padding-bottom:8px}
+.stage-inner.fit-tighter .moral-box{margin-bottom:8px}
+.stage-inner.fit-tighter .words-box{margin-bottom:8px;padding-top:8px;padding-bottom:8px}
+.stage-inner.fit-tighter .story-foot{padding-bottom:8px}
 .home-link{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;
   background:var(--panel-rgba);border:1px solid var(--line-2);color:var(--ink-soft);font-size:13px;font-weight:700;
   text-decoration:none;white-space:nowrap;transition:transform .12s,color .2s,background .2s}
@@ -778,9 +794,11 @@ function renderAnnotated(container, text, pyArr, inChars){
     container.appendChild(makeCharSpan(chars[i], py, inChars));
   }
 }
-/* 大字两行：把正文的字按实际宽度排成视觉行，读到哪一行，那一行就在第二行 */
+/* 大字两行：按每个字的**实际渲染宽度**贪心分行，读到哪一行，那一行就在最下面一行。
+   不依赖测量容器的自动折行再事后搬迁——首次直接进大字模式时布局/字体可能尚未定稿，
+   两段式分行会把行末 1-2 个字留在框外看不见。 */
 function buildTeleprompter(){
-  const track=$("tpTrack"), measure=$("tpMeasure");
+  const track=$("tpTrack"), measure=$("tpMeasure"), box=$("teleprompter");
   track.innerHTML="";
   // 顶部留两行空白，保证当前读到的第一句落在第三行（最下面一行）
   for(let i=0;i<2;i++){
@@ -789,53 +807,76 @@ function buildTeleprompter(){
     track.appendChild(blank);
   }
   rec.charLine=new Map();
-  let lineIdx=0;
+  // 可用宽度 = 显示框内容宽 - .tp-line 左右内边距(24*2) - 安全余量(10)
+  const avail=box.clientWidth - 48 - 10;
+  if(!(avail>20) || !box.clientHeight){ setTimeout(buildTeleprompter, 60); return; }
+  const groups=[];
   Array.from($("storyBody").children).forEach(p=>{
     const spans=Array.from(p.children);
+    if(!spans.length) return;
+    // 放进与 .tp-line 同字体同字号的测量容器，逐字量出真实宽度
     measure.innerHTML="";
     spans.forEach(s=>measure.appendChild(s));
-    const groups=[];
-    let prevRight=-1, cur=null;
-    spans.forEach(s=>{
-      const r=s.getBoundingClientRect();
-      // 换行时左边界会回退；用横坐标分组，避免标点与汉字基线不同被误判成新行
-      if(!cur || r.left < prevRight - 2){ cur=[]; groups.push(cur); }
-      cur.push(s);
-      prevRight=r.right;
+    const widths=spans.map(s=>s.getBoundingClientRect().width);
+    let cur=[], acc=0;
+    spans.forEach((s,i)=>{
+      if(cur.length && acc+widths[i]>avail){ groups.push(cur); cur=[]; acc=0; }
+      cur.push(s); acc+=widths[i];
     });
-    // 纠偏：大字行是 flex 排版，实际渲染宽度可能与测量值有偏差，行末会被裁掉 1-2 个字。
-    // 这里按每行实际宽度累加，超出可用宽度（含 16px 安全带）就把行末的字顺延到下一行。
-    (function fixOverflow(){
-      const mcs=getComputedStyle(measure);
-      const avail=measure.getBoundingClientRect().width
-                  - (parseFloat(mcs.paddingLeft)||0) - (parseFloat(mcs.paddingRight)||0) - 16;
-      if(!(avail>0)) return;
-      const gs=groups.filter(g=>g && g.length);
-      for(let gi=0; gi<gs.length; gi++){
-        let acc=0;
-        for(const s of gs[gi]) acc += s.getBoundingClientRect().width;
-        while(acc>avail && gs[gi].length>1){
-          const w=gs[gi][gs[gi].length-1].getBoundingClientRect().width;
-          const ch=gs[gi].pop();
-          acc-=w;
-          if(!gs[gi+1]) gs[gi+1]=[];
-          gs[gi+1].unshift(ch);
-        }
-      }
-    })();
-    groups.forEach(g=>{
-      const line=document.createElement("div");
-      line.className="tp-line";
-      g.forEach(s=>{ line.appendChild(s); rec.charLine.set(s,lineIdx); });
-      track.appendChild(line);
-      lineIdx++;
-    });
+    if(cur.length) groups.push(cur);
   });
   measure.innerHTML="";
+  let lineIdx=0;
+  groups.forEach(g=>{
+    const line=document.createElement("div");
+    line.className="tp-line";
+    g.forEach(s=>{ line.appendChild(s); rec.charLine.set(s,lineIdx); });
+    track.appendChild(line);
+    lineIdx++;
+  });
   rec.tpLines=lineIdx;
   const first=track.querySelector(".tp-line:not(.tp-blank)");
   rec.lineH=first?first.getBoundingClientRect().height:92;
   updateTeleprompterPos(true);
+  // 字体/布局定稿后再按真实宽度纠一次（只把超出的字顺延到下一行，不改字号）
+  const fix=()=>{ if(rec.mode==="big"){ reflowTeleprompter(); updateTeleprompterPos(true); } };
+  requestAnimationFrame(fix);
+  setTimeout(fix,60);
+  setTimeout(fix,360);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fix);
+}
+/* 渲染后纠偏：按**真实渲染宽度**把超出框的行末字顺延到下一行。
+   大字行是 flex 排版，之前只在测量元素里估算宽度，首次打开/字体变化时会估偏，
+   行末 1-2 个字被框裁掉。这里直接量每一行已排好的字，超了就移走，可反复执行。 */
+function reflowTeleprompter(){
+  if(rec.mode!=="big") return;
+  const track=$("tpTrack");
+  const lines=[...track.querySelectorAll(".tp-line")];
+  let moved=0;
+  const sumOf=line=>{ let w=0; for(const c of line.children) w+=c.getBoundingClientRect().width; return w; };
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(line.classList.contains("tp-blank")) continue;
+    const cs=getComputedStyle(line);
+    const avail=line.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+    if(!(avail>20)) continue;                      // 还没排好版，跳过，等下一次调用
+    while(line.children.length>1 && sumOf(line)>avail-10 && moved<2000){
+      let next=lines[i+1];
+      if(!next){ next=document.createElement("div"); next.className="tp-line"; track.appendChild(next); lines.push(next); }
+      next.insertBefore(line.lastElementChild, next.firstChild);
+      moved++;
+    }
+  }
+  // 行号重排（charLine 用的是「非空行」的序号，前面两条空白行不占号）
+  let ci=-1;
+  lines.forEach(l=>{
+    if(l.classList.contains("tp-blank")) return;
+    ci++;
+    for(const c of l.children) rec.charLine.set(c, ci);
+  });
+  rec.tpLines=Math.max(0,ci+1);
+  const first=track.querySelector(".tp-line:not(.tp-blank)");
+  if(first) rec.lineH=first.getBoundingClientRect().height;
 }
 function updateTeleprompterPos(instant){
   if(rec.mode!=="big" || !rec.tpLines) return;
@@ -973,6 +1014,19 @@ function renderStory(){
   $("paper").classList.remove("paused");
   syncPlayBtn();
   updateStats();
+  fitStage();
+}
+/* 自适应紧凑：纸面内容比可视区高时，逐级收紧间距，避免翻页栏要滚一下才露出来。
+   窗口越高越不会触发，触发后只是把空白/行距压一点，字号不变。 */
+function fitStage(){
+  const si=document.querySelector(".stage-inner");
+  if(!si) return;
+  si.classList.remove("fit-tight","fit-tighter");
+  if(si.scrollHeight-si.clientHeight>1){
+    si.classList.add("fit-tight");
+    if(si.scrollHeight-si.clientHeight>1) si.classList.add("fit-tighter");
+  }
+  if(rec.mode==="big") reflowTeleprompter();
 }
 
 function selectStory(i, autoPlay){
@@ -1370,7 +1424,8 @@ const lastId=load(K.last,null);
 const initial=STORIES.findIndex(s=>s.id===lastId);
 rec.idx=initial>=0?initial:0;
 rec.story=STORIES[rec.idx];
-renderStory(); renderList(); updateStats(); syncLayout();
+/* syncLayout 会设置 .app 的 paddingRight，直接决定大字显示框宽度，必须先于 renderStory 分行 */
+syncLayout(); renderStory(); renderList(); updateStats();
 })();
 </script>
   <!-- 离线缓存：首次访问后本地缓存，断网可用；改页面内容时更新 sw.js 的 CACHE 号 -->
