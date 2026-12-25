@@ -37,7 +37,7 @@ mkdir -p "$DST/earth"
 rm -rf "$DST/earth"/*
 cp -r deploy/. "$DST/earth"/
 # 这几个页面单独发布到根路径，不重复放进 earth 子目录
-rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/leidian" "$DST/earth/tangshi" "$DST/earth/sanzijing" "$DST/earth/bishun" "$DST/earth/baijiaxing" "$DST/earth/ganzhi" "$DST/earth/element" "$DST/earth/quantangshi" "$DST/earth/songci" "$DST/earth/math" "$DST/earth/piano" "$DST/earth/download"
+rm -rf "$DST/earth/game" "$DST/earth/plates" "$DST/earth/calendar" "$DST/earth/solar" "$DST/earth/jxc" "$DST/earth/leidian" "$DST/earth/tangshi" "$DST/earth/sanzijing" "$DST/earth/bishun" "$DST/earth/baijiaxing" "$DST/earth/ganzhi" "$DST/earth/element" "$DST/earth/quantangshi" "$DST/earth/songci" "$DST/earth/math" "$DST/earth/piano" "$DST/earth/download" "$DST/earth/story"
 
 echo "正在复制车牌查询页 deploy/plates → $DST/plates ..."
 mkdir -p "$DST/plates"

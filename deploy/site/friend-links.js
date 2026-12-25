@@ -30,7 +30,7 @@
         { icon: '🎼', title: '宋词·花间集·南唐二主', sub: '21591 首 · 诵读 · 搜索', href: '/songci/' },
         { icon: '🧮', title: '幼儿加减法练习', sub: '口算启蒙 · 小朋友专用', href: '/math/' },
         { icon: '✍️', title: '汉字笔顺学习', sub: '任意汉字 · 笔画动画', href: '/bishun/' },
-        { icon: '🏠', title: '少儿故事屋', sub: '少儿课外阅读 · 蒙学经典', href: '/story/' },
+        { icon: '🏠', title: '少儿故事屋', sub: '成语故事 · 拼音注音 · 认生字', href: '/story/' },
         { icon: '🎹', title: '钢琴练习', sub: '初级 / 进阶 / 熟练 · 跟弹', href: '/piano/' },
         { icon: '🌍', title: '3D 世界地球仪', sub: '旋转地球 · 各国首都', href: '/earth/' },
         { icon: '☀️', title: '3D 太阳系', sub: '太阳系模拟 · 行星轨道', href: '/sun/' },
