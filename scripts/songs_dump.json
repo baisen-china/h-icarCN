@@ -1,0 +1,7515 @@
+[
+ {
+  "id": "scale-c",
+  "name": "C 大调音阶",
+  "cat": "基础练习 · 童谣",
+  "bpm": 84,
+  "beatsPerBar": 4,
+  "beats": 40,
+  "bars": 10,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 14,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 15,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 77
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 30,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 31,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 79
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 62
+   }
+  ]
+ },
+ {
+  "id": "arp-c",
+  "name": "主和弦分解",
+  "cat": "基础练习 · 童谣",
+  "bpm": 76,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 14,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 15,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 30,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 31,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 46,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 47,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 59
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 60,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 61,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 62,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 63,
+    "dur": 1,
+    "midi": 72
+   }
+  ]
+ },
+ {
+  "id": "twinkle",
+  "name": "小星星",
+  "cat": "基础练习 · 童谣",
+  "bpm": 96,
+  "beatsPerBar": 4,
+  "beats": 80,
+  "bars": 20,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 60,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 61,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 62,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 62
+   }
+  ]
+ },
+ {
+  "id": "mary",
+  "name": "玛丽有只小羔羊",
+  "cat": "基础练习 · 童谣",
+  "bpm": 92,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 10,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 28,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 50,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 58,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "twotigers",
+  "name": "两只老虎",
+  "cat": "基础练习 · 童谣",
+  "bpm": 104,
+  "beatsPerBar": 4,
+  "beats": 88,
+  "bars": 22,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 10,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 16,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 16.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 17,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 17.5,
+    "dur": 0.5,
+    "midi": 65
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 22,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 22.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 23,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 23.5,
+    "dur": 0.5,
+    "midi": 65
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 34,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 50,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 52,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 52.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 53,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 53.5,
+    "dur": 0.5,
+    "midi": 65
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 58,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 58.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 59,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 59.5,
+    "dur": 0.5,
+    "midi": 65
+   },
+   {
+    "beat": 60,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 61,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 66,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 55
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 72,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 76,
+    "dur": 2,
+    "midi": 65
+   },
+   {
+    "beat": 78,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 79,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 80,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 84,
+    "dur": 4,
+    "midi": 62
+   }
+  ]
+ },
+ {
+  "id": "moli",
+  "name": "茉莉花",
+  "cat": "基础练习 · 童谣",
+  "bpm": 88,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "D",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 20,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 50,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 52,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 60,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 61,
+    "dur": 1,
+    "midi": 66
+   },
+   {
+    "beat": 62,
+    "dur": 2,
+    "midi": 69
+   }
+  ]
+ },
+ {
+  "id": "songbie",
+  "name": "送别",
+  "cat": "基础练习 · 童谣",
+  "bpm": 72,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 4,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 12,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 20,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 36,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 52,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "huaxiao",
+  "name": "划小船",
+  "cat": "基础练习 · 童谣",
+  "bpm": 92,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 12,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 14,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 15,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 46,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 47,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "ode",
+  "name": "欢乐颂",
+  "cat": "入门旋律",
+  "bpm": 100,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 12,
+    "dur": 1.5,
+    "midi": 64
+   },
+   {
+    "beat": 13.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 28,
+    "dur": 1.5,
+    "midi": 62
+   },
+   {
+    "beat": 29.5,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 44,
+    "dur": 1.5,
+    "midi": 64
+   },
+   {
+    "beat": 45.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 60,
+    "dur": 1.5,
+    "midi": 62
+   },
+   {
+    "beat": 61.5,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 62,
+    "dur": 2,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "birthday",
+  "name": "生日快乐",
+  "cat": "入门旋律",
+  "bpm": 96,
+  "beatsPerBar": 3,
+  "beats": 48,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 0.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 4.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 6,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 6.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 9,
+    "dur": 1.5,
+    "midi": 74
+   },
+   {
+    "beat": 10.5,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 12,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 12.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 79
+   },
+   {
+    "beat": 14,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 15,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 0.5,
+    "midi": 77
+   },
+   {
+    "beat": 18.5,
+    "dur": 0.5,
+    "midi": 77
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 21,
+    "dur": 1.5,
+    "midi": 74
+   },
+   {
+    "beat": 22.5,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 24,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 24.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 27,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 28.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 30,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 30.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 31,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 33,
+    "dur": 1.5,
+    "midi": 74
+   },
+   {
+    "beat": 34.5,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 36,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 36.5,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 79
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 42,
+    "dur": 0.5,
+    "midi": 77
+   },
+   {
+    "beat": 42.5,
+    "dur": 0.5,
+    "midi": 77
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 45,
+    "dur": 1.5,
+    "midi": 74
+   },
+   {
+    "beat": 46.5,
+    "dur": 1.5,
+    "midi": 72
+   }
+  ]
+ },
+ {
+  "id": "jingle",
+  "name": "铃儿响叮当",
+  "cat": "入门旋律",
+  "bpm": 116,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 2,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 12,
+    "dur": 4,
+    "midi": 64
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 28,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 44,
+    "dur": 4,
+    "midi": 64
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 60,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 62,
+    "dur": 2,
+    "midi": 67
+   }
+  ]
+ },
+ {
+  "id": "laputa",
+  "name": "天空之城",
+  "cat": "入门旋律",
+  "bpm": 84,
+  "beatsPerBar": 4,
+  "beats": 64,
+  "bars": 16,
+  "key": "A小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 2,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 3.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 10,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 11.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 77
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 18,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 19.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 26,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 27.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 28,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 29,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 30,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 32,
+    "dur": 1.5,
+    "midi": 76
+   },
+   {
+    "beat": 33.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 36,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 40,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 41.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 50,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 51.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 58,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 59.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 60,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 61,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 62,
+    "dur": 2,
+    "midi": 76
+   }
+  ]
+ },
+ {
+  "id": "elise",
+  "name": "致爱丽丝",
+  "cat": "经典钢琴曲",
+  "bpm": 112,
+  "beatsPerBar": 3,
+  "beats": 51,
+  "bars": 17,
+  "key": "A小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 0.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 1,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 1.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 2,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 2.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 3,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 3.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 4,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 6,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 6.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 7,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 7.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 9.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 10,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 10.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 12,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 12.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 13,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 13.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 14,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 14.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 15,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 15.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 16,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 16.5,
+    "dur": 1.5,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 18.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 19,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 19.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 20,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 20.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 21,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 21.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 22,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 24,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 24.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 25,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 25.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 26,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 26.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 27,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 27.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 28,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 30,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 30.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 31,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 31.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 33.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 34,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 34.5,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 36,
+    "dur": 0.5,
+    "midi": 60
+   },
+   {
+    "beat": 36.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 37,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 37.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 38,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 38.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 39,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 39.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 40,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 40.5,
+    "dur": 1.5,
+    "midi": 69
+   },
+   {
+    "beat": 42,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 42.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 43,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 43.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 44,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 44.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 45,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 45.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 46,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 1.5,
+    "midi": 69
+   },
+   {
+    "beat": 49.5,
+    "dur": 1.5,
+    "midi": 61
+   }
+  ]
+ },
+ {
+  "id": "canon",
+  "name": "卡农",
+  "cat": "经典钢琴曲",
+  "bpm": 72,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "D",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 2,
+    "midi": 81
+   },
+   {
+    "beat": 2,
+    "dur": 2,
+    "midi": 78
+   },
+   {
+    "beat": 4,
+    "dur": 2,
+    "midi": 79
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 8,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 10,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 12,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 16,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 18,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 20,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 24,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 26,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 28,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 32,
+    "dur": 2,
+    "midi": 81
+   },
+   {
+    "beat": 34,
+    "dur": 2,
+    "midi": 78
+   },
+   {
+    "beat": 36,
+    "dur": 2,
+    "midi": 79
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 40,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 42,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 2,
+    "midi": 71
+   },
+   {
+    "beat": 50,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 52,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 56,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 58,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 60,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 64,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 66,
+    "dur": 2,
+    "midi": 78
+   },
+   {
+    "beat": 68,
+    "dur": 2,
+    "midi": 81
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 72,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 74,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 76,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 78
+   },
+   {
+    "beat": 80,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 82,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 84,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 86,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 88,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 90,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 69
+   }
+  ]
+ },
+ {
+  "id": "moonlight",
+  "name": "月光奏鸣曲",
+  "cat": "经典钢琴曲",
+  "bpm": 66,
+  "beatsPerBar": 3,
+  "beats": 78,
+  "bars": 26,
+  "key": "C#小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 3,
+    "midi": 68
+   },
+   {
+    "beat": 3,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 3.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 4,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 4.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 5.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 6,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 6.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 7,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 7.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 8,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 8.5,
+    "dur": 0.5,
+    "midi": 63
+   },
+   {
+    "beat": 9,
+    "dur": 3,
+    "midi": 61
+   },
+   {
+    "beat": 12,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 12.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 13,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 13.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 14,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 14.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 15,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 18.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 19,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 19.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 20,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 20.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 21,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 24,
+    "dur": 3,
+    "midi": 68
+   },
+   {
+    "beat": 27,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 27.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 28,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 28.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 29,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 29.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 30,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 30.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 31,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 31.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 32,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 32.5,
+    "dur": 0.5,
+    "midi": 63
+   },
+   {
+    "beat": 33,
+    "dur": 3,
+    "midi": 61
+   },
+   {
+    "beat": 36,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 36.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 37,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 37.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 38,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 38.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 39,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 42,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 42.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 43,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 43.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 44,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 44.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 45,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 3,
+    "midi": 68
+   },
+   {
+    "beat": 51,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 51.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 52,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 52.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 53,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 53.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 54,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 54.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 55,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 55.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 56,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 56.5,
+    "dur": 0.5,
+    "midi": 63
+   },
+   {
+    "beat": 57,
+    "dur": 3,
+    "midi": 61
+   },
+   {
+    "beat": 60,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 60.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 61,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 61.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 62,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 62.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 63,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 66,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 66.5,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 67,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 67.5,
+    "dur": 0.5,
+    "midi": 75
+   },
+   {
+    "beat": 68,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 68.5,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 69,
+    "dur": 3,
+    "midi": 69
+   },
+   {
+    "beat": 72,
+    "dur": 3,
+    "midi": 73
+   },
+   {
+    "beat": 75,
+    "dur": 3,
+    "midi": 68
+   }
+  ]
+ },
+ {
+  "id": "turkish",
+  "name": "土耳其进行曲",
+  "cat": "经典钢琴曲",
+  "bpm": 112,
+  "beatsPerBar": 2,
+  "beats": 40,
+  "bars": 20,
+  "key": "A小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 0.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 1,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 1.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 2,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 4,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 4.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 5,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 5.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 8,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 8.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 9,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 9.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 10,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 12,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 12.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 13,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 13.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 14,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 14.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 15,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 16,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 16.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 17,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 17.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 20,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 20.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 21,
+    "dur": 0.5,
+    "midi": 68
+   },
+   {
+    "beat": 21.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 24,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 24.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 25,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 25.5,
+    "dur": 0.5,
+    "midi": 72
+   },
+   {
+    "beat": 26,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 28,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 28.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 29,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 29.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 30,
+    "dur": 0.5,
+    "midi": 73
+   },
+   {
+    "beat": 30.5,
+    "dur": 0.5,
+    "midi": 74
+   },
+   {
+    "beat": 31,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 32,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 34,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 36,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 69
+   }
+  ]
+ },
+ {
+  "id": "air-g",
+  "name": "G 弦上的咏叹调",
+  "cat": "经典钢琴曲",
+  "bpm": 70,
+  "beatsPerBar": 4,
+  "beats": 72,
+  "bars": 18,
+  "key": "D",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 3,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 3.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 4,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 8,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 11,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 11.5,
+    "dur": 0.5,
+    "midi": 61
+   },
+   {
+    "beat": 12,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 16,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 19,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 19.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 20,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 27,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 27.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 64
+   },
+   {
+    "beat": 32,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 35,
+    "dur": 0.5,
+    "midi": 67
+   },
+   {
+    "beat": 35.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 36,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 39,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 39.5,
+    "dur": 0.5,
+    "midi": 61
+   },
+   {
+    "beat": 40,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 43,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 43.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 44,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 47,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 47.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 48,
+    "dur": 2,
+    "midi": 55
+   },
+   {
+    "beat": 51,
+    "dur": 0.5,
+    "midi": 54
+   },
+   {
+    "beat": 51.5,
+    "dur": 0.5,
+    "midi": 52
+   },
+   {
+    "beat": 52,
+    "dur": 2,
+    "midi": 50
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 57
+   },
+   {
+    "beat": 56,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 59.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 62
+   },
+   {
+    "beat": 64,
+    "dur": 4,
+    "midi": 69
+   },
+   {
+    "beat": 68,
+    "dur": 4,
+    "midi": 74
+   }
+  ]
+ },
+ {
+  "id": "swanlake",
+  "name": "天鹅湖",
+  "cat": "经典钢琴曲",
+  "bpm": 84,
+  "beatsPerBar": 4,
+  "beats": 104,
+  "bars": 26,
+  "key": "B小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 3,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 3.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 4,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 7,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 7.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 8,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 11,
+    "dur": 0.5,
+    "midi": 61
+   },
+   {
+    "beat": 11.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 12,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 16,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 19,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 19.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 20,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 23,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 23.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 24,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 27,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 27.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 71
+   },
+   {
+    "beat": 32,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 34,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 36,
+    "dur": 4,
+    "midi": 74
+   },
+   {
+    "beat": 40,
+    "dur": 2,
+    "midi": 73
+   },
+   {
+    "beat": 42,
+    "dur": 2,
+    "midi": 76
+   },
+   {
+    "beat": 44,
+    "dur": 4,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 51,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 51.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 52,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 55,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 55.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 56,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 0.5,
+    "midi": 61
+   },
+   {
+    "beat": 59.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 60,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 64,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 67,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 67.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 68,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 71,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 71.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 72,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 75,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 75.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 76,
+    "dur": 4,
+    "midi": 71
+   },
+   {
+    "beat": 80,
+    "dur": 2,
+    "midi": 66
+   },
+   {
+    "beat": 83,
+    "dur": 0.5,
+    "midi": 71
+   },
+   {
+    "beat": 83.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 84,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 87,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 87.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 88,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 91,
+    "dur": 0.5,
+    "midi": 61
+   },
+   {
+    "beat": 91.5,
+    "dur": 0.5,
+    "midi": 62
+   },
+   {
+    "beat": 92,
+    "dur": 2,
+    "midi": 59
+   },
+   {
+    "beat": 96,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 98,
+    "dur": 2,
+    "midi": 78
+   },
+   {
+    "beat": 100,
+    "dur": 4,
+    "midi": 71
+   }
+  ]
+ },
+ {
+  "id": "gymnopadie",
+  "name": "裸体舞曲 No.1",
+  "cat": "经典钢琴曲",
+  "bpm": 68,
+  "beatsPerBar": 3,
+  "beats": 75,
+  "bars": 25,
+  "key": "D",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1.5,
+    "midi": 78
+   },
+   {
+    "beat": 2.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 3,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 6,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 8.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 9,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 12,
+    "dur": 1.5,
+    "midi": 66
+   },
+   {
+    "beat": 14.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 15,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 18,
+    "dur": 1.5,
+    "midi": 64
+   },
+   {
+    "beat": 20.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 21,
+    "dur": 3,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 1.5,
+    "midi": 69
+   },
+   {
+    "beat": 27,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 30,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 33,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 36,
+    "dur": 1.5,
+    "midi": 72
+   },
+   {
+    "beat": 39,
+    "dur": 2,
+    "midi": 77
+   },
+   {
+    "beat": 42,
+    "dur": 1.5,
+    "midi": 76
+   },
+   {
+    "beat": 45,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 48,
+    "dur": 1.5,
+    "midi": 78
+   },
+   {
+    "beat": 50.5,
+    "dur": 0.5,
+    "midi": 76
+   },
+   {
+    "beat": 51,
+    "dur": 2,
+    "midi": 74
+   },
+   {
+    "beat": 54,
+    "dur": 1.5,
+    "midi": 71
+   },
+   {
+    "beat": 56.5,
+    "dur": 0.5,
+    "midi": 69
+   },
+   {
+    "beat": 57,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 60,
+    "dur": 1.5,
+    "midi": 66
+   },
+   {
+    "beat": 62.5,
+    "dur": 0.5,
+    "midi": 64
+   },
+   {
+    "beat": 63,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 66,
+    "dur": 1.5,
+    "midi": 64
+   },
+   {
+    "beat": 68.5,
+    "dur": 0.5,
+    "midi": 66
+   },
+   {
+    "beat": 69,
+    "dur": 3,
+    "midi": 62
+   },
+   {
+    "beat": 72,
+    "dur": 3,
+    "midi": 62
+   }
+  ]
+ },
+ {
+  "id": "qingtian",
+  "name": "晴天",
+  "cat": "流行音乐",
+  "bpm": 92,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 62
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 70,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 71,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 80,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 81,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 84,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 85,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 86,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 87,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 88,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 89,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 90,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 91,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "daoxiang",
+  "name": "稻香",
+  "cat": "流行音乐",
+  "bpm": 100,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 80,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 81,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 84,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 85,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 86,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 87,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 88,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 89,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 90,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 91,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 60
+   }
+  ]
+ },
+ {
+  "id": "pingfan",
+  "name": "平凡之路",
+  "cat": "流行音乐",
+  "bpm": 84,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 64
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 62
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 80,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 81,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 84,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 85,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 86,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 88,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 89,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 90,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 91,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 64
+   }
+  ]
+ },
+ {
+  "id": "qifeng",
+  "name": "起风了",
+  "cat": "流行音乐",
+  "bpm": 88,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "A小",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 6,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 22,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 62
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 38,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 40,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 41,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 42,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 43,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 54,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 55,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 69
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 70,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 57
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 62
+   },
+   {
+    "beat": 80,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 81,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 84,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 85,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 86,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 88,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 89,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 90,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 91,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 62
+   }
+  ]
+ },
+ {
+  "id": "yede",
+  "name": "夜的钢琴曲五",
+  "cat": "流行音乐",
+  "bpm": 72,
+  "beatsPerBar": 4,
+  "beats": 96,
+  "bars": 24,
+  "key": "C",
+  "rh": [
+   {
+    "beat": 0,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 1,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 2,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 3,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 4,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 5,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 6,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 7,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 8,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 9,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 10,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 11,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 12,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 13,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 14,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 16,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 17,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 18,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 19,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 20,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 21,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 22,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 23,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 24,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 25,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 26,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 27,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 28,
+    "dur": 4,
+    "midi": 64
+   },
+   {
+    "beat": 32,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 33,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 34,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 35,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 36,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 37,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 38,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 39,
+    "dur": 1,
+    "midi": 71
+   },
+   {
+    "beat": 40,
+    "dur": 2,
+    "midi": 72
+   },
+   {
+    "beat": 42,
+    "dur": 2,
+    "midi": 69
+   },
+   {
+    "beat": 44,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 45,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 46,
+    "dur": 2,
+    "midi": 67
+   },
+   {
+    "beat": 48,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 49,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 50,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 51,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 52,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 53,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 54,
+    "dur": 2,
+    "midi": 64
+   },
+   {
+    "beat": 56,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 57,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 58,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 59,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 60,
+    "dur": 4,
+    "midi": 60
+   },
+   {
+    "beat": 64,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 65,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 66,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 67,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 68,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 69,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 70,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 71,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 72,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 73,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 74,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 75,
+    "dur": 1,
+    "midi": 60
+   },
+   {
+    "beat": 76,
+    "dur": 1,
+    "midi": 62
+   },
+   {
+    "beat": 77,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 78,
+    "dur": 2,
+    "midi": 60
+   },
+   {
+    "beat": 80,
+    "dur": 1,
+    "midi": 76
+   },
+   {
+    "beat": 81,
+    "dur": 1,
+    "midi": 74
+   },
+   {
+    "beat": 82,
+    "dur": 1,
+    "midi": 72
+   },
+   {
+    "beat": 83,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 84,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 85,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 86,
+    "dur": 1,
+    "midi": 64
+   },
+   {
+    "beat": 87,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 88,
+    "dur": 1,
+    "midi": 65
+   },
+   {
+    "beat": 89,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 90,
+    "dur": 1,
+    "midi": 69
+   },
+   {
+    "beat": 91,
+    "dur": 1,
+    "midi": 67
+   },
+   {
+    "beat": 92,
+    "dur": 4,
+    "midi": 64
+   }
+  ]
+ }
+]

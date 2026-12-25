@@ -56,3 +56,13 @@ scripts/debug_qr.js
 # ===== 本地素材归档（10个工具的原始HTML+书籍PDF，体积大，不入库）=====
 友情链接/
 .sync_backup_path
+
+# ===== 调试/临时产物（2026-12-25 补齐，之前会让 git status 长期挂着 2000+ 项）=====
+.tmp-chrome-*/
+.tmp_*
+.backup-*/
+.backup-*.html
+.loomy-attachments/
+验证截图/
+upload-*.json
+supabase/.temp/
