@@ -785,6 +785,8 @@ function renderStory(){
     wc.appendChild(card);
   });
   $("progressFill").style.width="0%";
+  rec.segIdx=0; rec.progIdx=-1;
+  syncPlayBtn();
   updateStats();
 }
 
@@ -833,22 +835,55 @@ function finishMarks(){
 }
 
 /* ===== 播放 ===== */
+/* 听完标记：整篇都读完了 */
+function isFinished(){
+  return !!(rec.chars.length && rec.progIdx>=rec.chars.length);
+}
+/* 是否存在可续播的位置（已开始但没读完） */
+function canResume(){
+  if(!rec.story || !rec.chars.length) return false;
+  if(rec.progIdx<0 || rec.progIdx>=rec.chars.length) return false;
+  if(rec.segIdx<0 || rec.segIdx>=rec.segments.length) return false;
+  return true;
+}
+/* 按钮文案：播放中 → 暂停；听完 → 重新听；暂停在中间 → 继续听；否则 → 开始听 */
+function syncPlayBtn(){
+  $("playBtn").textContent = rec.playing ? "⏸ 暂停一下"
+    : isFinished() ? "▶ 重新听故事"
+    : canResume() ? "▶ 继续听故事"
+    : "▶ 开始听故事";
+}
 function startPlay(){
   if(!rec.story) return;
+  /* 续播位置：当前段 + 段内已读字数（暂停后接着往下听，而不是从头再来） */
+  let si=rec.segIdx, off=0, resuming=false;
+  if(canResume()){
+    off=Math.max(0, rec.progIdx - rec.segments[si].start);
+    while(si<rec.segments.length && off>=Array.from(rec.segments[si].text).length){ si++; off=0; }
+    resuming = si<rec.segments.length;
+  }
   bumpGen(); clearTimers();
   rec.playing=true;
+  rec.segIdx=si;
   $("paper").classList.add("reading");
-  $("playBtn").textContent="⏸ 暂停一下";
-  rec.segIdx=0;
-  clearMarks();
-  playSegment();
+  syncPlayBtn();
+  if(resuming){
+    /* 续播：保留已读标记，只把当前字重新点亮 */
+    if(rec.progIdx>=0 && rec.progIdx<rec.chars.length) rec.chars[rec.progIdx].classList.add("cur");
+    if(rec.mode==="big") updateTeleprompterPos();
+    playSegment(off);
+  }else{
+    rec.segIdx=0;
+    clearMarks();
+    playSegment();
+  }
 }
 function stopPlay(){
   stopSpeech(); clearTimers();
   rec.playing=false;
   $("paper").classList.remove("reading");
-  $("playBtn").textContent="▶ 开始听故事";
   if(rec.chars.length) rec.chars.forEach(el=>el.classList.remove("cur"));
+  syncPlayBtn();
 }
 function silentSegment(seg, g, estMs, onDone){
   if(g!==rec.gen || !rec.playing) return;
@@ -861,11 +896,15 @@ function silentSegment(seg, g, estMs, onDone){
   },70);
   later(onDone, estMs);
 }
-function playSegment(){
+function playSegment(offset){
   if(!rec.playing || rec.segIdx>=rec.segments.length){
     onStoryDone(); return;
   }
-  const seg=rec.segments[rec.segIdx], g=rec.gen;
+  const raw=rec.segments[rec.segIdx], g=rec.gen;
+  /* 续播时把本段已读部分裁掉，起点同步后移，播报/跟读进度才对得上 */
+  const full=Array.from(raw.text);
+  const off=Math.max(0, Math.min(offset||0, full.length));
+  const seg = off ? {text: full.slice(off).join(""), start: raw.start+off} : raw;
   const segText=seg.text, segLen=Array.from(segText).length;
   const estMs=Math.max(850, segLen*190/rec.speed);
   let done=false;
@@ -1057,6 +1096,14 @@ rec.idx=initial>=0?initial:0;
 rec.story=STORIES[rec.idx];
 renderStory(); renderList(); updateStats(); syncLayout();
 })();
+</script>
+  <!-- 离线缓存：首次访问后本地缓存，断网可用；改页面内容时更新 sw.js 的 CACHE 号 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
