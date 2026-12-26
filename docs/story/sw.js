@@ -4,7 +4,7 @@
  * 全部内嵌在 index.html 里，没有额外数据文件要缓存）。
  * 维护提示：若修改了页面内容，请把 CACHE 版本号 +1 以强制更新缓存。
  */
-var CACHE = 'story-v3';
+var CACHE = 'story-v4';
 var CORE = [
   './', './index.html', '/favicon.ico'
 ];
