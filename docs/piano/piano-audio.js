@@ -7,9 +7,12 @@
   'use strict';
 
   var ctx = null, master = null, dry = null, wet = null, conv = null;
-  var voices = {}, held = {}, soundOn = true, pedal = false;
+  var voices = {}, held = {}, heldTimers = {}, soundOn = true, pedal = false;
   var ctxFailed = false;
   var MAX_VOICES = 16;            // 最大复音数，超出时抢掉最早的发声，避免低端设备卡死
+  var MAX_HELD = 16;              // 延音挂起音符上限，避免长时间连弹不断叠加
+  var HELD_TTL = 4.5;             // 延音挂起后自然衰减等待（秒），到点后平滑淡出
+  var HELD_FADE = 1.1;            // 自然衰减淡出时长（秒）
   var config = { volume: 80, reverb: 22, timbre: 'grand' };
   var noiseBuf = null;
   var midiCb = null, midiAccess = null, midiInputs = [], pedalCb = null;
@@ -79,11 +82,42 @@
     } catch (e) {}
   }
 
+  function clearHeldTimer(midi) {
+    if (heldTimers[midi]) { clearTimeout(heldTimers[midi]); delete heldTimers[midi]; }
+  }
+  function dropHeld(midi, rel) {
+    var v = held[midi];
+    if (!v) return;
+    clearHeldTimer(midi);
+    delete held[midi];
+    kill(midi, v, rel);
+  }
+  // 延音踏板相当于持续踩住，但真钢琴松键后琴弦会自然衰减：
+  // 挂起 HELD_TTL 秒后平滑淡出并停止振荡器，避免「一直响不停」与 held 无限堆积
+  function scheduleHeldRelease(midi, v) {
+    clearHeldTimer(midi);
+    heldTimers[midi] = setTimeout(function () {
+      delete heldTimers[midi];
+      if (held[midi] === v) dropHeld(midi, HELD_FADE);
+    }, HELD_TTL * 1000);
+  }
+  function evictOldestHeld() {
+    var ids = Object.keys(held);
+    if (ids.length < MAX_HELD) return;
+    var oldest = ids[0];
+    for (var i = 1; i < ids.length; i++) if (+ids[i] < +oldest) oldest = ids[i];
+    dropHeld(+oldest, .12);
+  }
   function noteOff(midi, immediate) {
     var v = voices[midi];
     if (!v) return;
     delete voices[midi];
-    if (pedal && !immediate) { held[midi] = v; return; }
+    if (pedal && !immediate) {
+      evictOldestHeld();
+      held[midi] = v;
+      scheduleHeldRelease(midi, v);
+      return;
+    }
     kill(midi, v, immediate ? .06 : null);
   }
 
@@ -93,7 +127,7 @@
     if (!c) return;
     resume();
     // 同音重按：先彻底释放旧发声与被踏板挂起的残留，避免有音符永远停不下来
-    if (held[midi]) { kill(midi, held[midi], .08); delete held[midi]; }
+    if (held[midi]) dropHeld(midi, .08);
     noteOff(midi, true);
     // 复音上限：超出的最早发声直接掐掉（低端设备不会因为长按堆积而卡死）
     var ids = Object.keys(voices);
@@ -144,13 +178,15 @@
     demoTimers = {};
     Object.keys(voices).forEach(function (k) { kill(+k, voices[k], .06); });
     voices = {};
-    Object.keys(held).forEach(function (k) { kill(+k, held[k], .06); });
+    Object.keys(held).forEach(function (k) { dropHeld(+k, .06); });
+    Object.keys(heldTimers).forEach(clearHeldTimer);
     held = {};
   }
   function pedalOn() { pedal = true; }
   function pedalOff() {
     pedal = false;
-    Object.keys(held).forEach(function (k) { kill(+k, held[k], .25); delete held[k]; });
+    Object.keys(held).forEach(function (k) { dropHeld(+k, .25); });
+    Object.keys(heldTimers).forEach(clearHeldTimer);
   }
   // 统一入口：设置踏板并通知外部（外部踏板 / MIDI 输入时界面与记忆同步）
   function setPedal(on) {
@@ -240,7 +276,8 @@
     timbres: Object.keys(TIMBRES),
     debugState: function () {
       return { pedal: pedal, voices: Object.keys(voices).length,
-               held: Object.keys(held).length, demoTimers: Object.keys(demoTimers).length };
+               held: Object.keys(held).length, heldTimers: Object.keys(heldTimers).length,
+               demoTimers: Object.keys(demoTimers).length };
     },
     supported: !!(window.AudioContext || window.webkitAudioContext),
     failed: function () { return ctxFailed; }
