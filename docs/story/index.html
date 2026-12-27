@@ -778,10 +778,13 @@ function applyFilter(){
 function renderList(){
   const wrap=$("storyList"); wrap.innerHTML="";
   if(!rec.list.length){ wrap.innerHTML='<div class="empty">🐣 这里还没有故事<br />换个分类或关键词试试吧</div>'; return; }
+  /* DocumentFragment 一次入树 + 事件委托：303 张卡片不再每张单独绑定 onclick */
+  const frag=document.createDocumentFragment();
   rec.list.forEach((s,i)=>{
     const c=CAT_MAP[s.cat];
     const card=document.createElement("div");
     card.className="story-card"+(i===rec.idx?" active":"");
+    card.dataset.i=i;
     card.style.setProperty("--c",c.color);
     card.style.setProperty("--bg",c.color+"22");
     const done=rec.done.has(s.id), fav=rec.favs.has(s.id);
@@ -791,11 +794,27 @@ function renderList(){
       +'<div class="sc-teaser">'+s.teaser+'</div>'
       +'<div class="sc-tags"><span class="sc-tag">'+c.name+'</span><span class="sc-tag">'+("★".repeat(s.level))+'</span></div>'
       +'</div><div class="sc-play">▶</div>';
-    card.onclick=()=>{ selectStory(i,true); $("sidebar").classList.remove("open"); };
-    wrap.appendChild(card);
+    frag.appendChild(card);
   });
+  wrap.appendChild(frag);
+  if(!wrap.dataset.bound){
+    wrap.dataset.bound="1";
+    wrap.addEventListener("click",e=>{
+      const card=e.target.closest(".story-card");
+      if(!card) return;
+      selectStory(+card.dataset.i,true);
+      $("sidebar").classList.remove("open");
+    });
+  }
   const act=wrap.querySelector(".story-card.active");
-  if(act) act.scrollIntoView({block:"nearest", behavior:"smooth"});
+  if(act) act.scrollIntoView({block:"nearest"});
+}
+/* 切篇只改 active 类，不重建 303 张卡片（之前每次切篇都要 300~500ms） */
+function updateListActive(){
+  const wrap=$("storyList"), prev=wrap.querySelector(".story-card.active");
+  if(prev) prev.classList.remove("active");
+  const act=wrap.querySelector('.story-card[data-i="'+rec.idx+'"]');
+  if(act){ act.classList.add("active"); act.scrollIntoView({block:"nearest"}); }
 }
 
 /* ===== 逐字渲染 ===== */
@@ -810,10 +829,12 @@ function makeCharSpan(ch, py, inChars){
 }
 function renderAnnotated(container, text, pyArr, inChars){
   const chars=Array.from(text);
+  const frag=document.createDocumentFragment();
   for(let i=0;i<chars.length;i++){
     const py=pyArr && pyArr[i];
-    container.appendChild(makeCharSpan(chars[i], py, inChars));
+    frag.appendChild(makeCharSpan(chars[i], py, inChars));
   }
+  container.appendChild(frag);
 }
 /* 大字两行：按每个字的**实际渲染宽度**贪心分行，读到哪一行，那一行就在最下面一行。
    不依赖测量容器的自动折行再事后搬迁——首次直接进大字模式时布局/字体可能尚未定稿，
@@ -821,40 +842,50 @@ function renderAnnotated(container, text, pyArr, inChars){
 function buildTeleprompter(){
   const track=$("tpTrack"), measure=$("tpMeasure"), box=$("teleprompter");
   track.innerHTML="";
+  rec.lastLine=-1;
   // 顶部留两行空白，保证当前读到的第一句落在第三行（最下面一行）
+  const headFrag=document.createDocumentFragment();
   for(let i=0;i<2;i++){
     const blank=document.createElement("div");
     blank.className="tp-line tp-blank";
-    track.appendChild(blank);
+    headFrag.appendChild(blank);
   }
+  track.appendChild(headFrag);
   rec.charLine=new Map();
   // 可用宽度 = 显示框内容宽 - .tp-line 左右内边距(24*2) - 安全余量(10)
   const avail=box.clientWidth - 48 - 10;
   if(!(avail>20) || !box.clientHeight){ setTimeout(buildTeleprompter, 60); return; }
-  const groups=[];
+  const groups=[], allSpans=[], paraEnds=[];
   Array.from($("storyBody").children).forEach(p=>{
     const spans=Array.from(p.children);
     if(!spans.length) return;
-    // 放进与 .tp-line 同字体同字号的测量容器，逐字量出真实宽度
-    measure.innerHTML="";
-    spans.forEach(s=>measure.appendChild(s));
-    const widths=spans.map(s=>s.getBoundingClientRect().width);
-    let cur=[], acc=0;
-    spans.forEach((s,i)=>{
-      if(cur.length && acc+widths[i]>avail){ groups.push(cur); cur=[]; acc=0; }
-      cur.push(s); acc+=widths[i];
-    });
-    if(cur.length) groups.push(cur);
+    allSpans.push(...spans);
+    paraEnds.push(allSpans.length);
   });
+  /* 所有字一次性移入测量容器、一次性读宽度，只触发一次布局；
+     按 paraEnds 强制在段末换行，保持与全文模式一致的段落边界。 */
+  const mFrag=document.createDocumentFragment();
+  allSpans.forEach(s=>mFrag.appendChild(s));
+  measure.innerHTML=""; measure.appendChild(mFrag);
+  const widths=allSpans.map(s=>s.offsetWidth);
   measure.innerHTML="";
+  let cur=[], acc=0, pi=0;
+  allSpans.forEach((s,i)=>{
+    if(cur.length && acc+widths[i]>avail){ groups.push(cur); cur=[]; acc=0; }
+    cur.push(s); acc+=widths[i];
+    if(i+1===paraEnds[pi]){ groups.push(cur); cur=[]; acc=0; pi++; }
+  });
+  if(cur.length) groups.push(cur);
+  const bodyFrag=document.createDocumentFragment();
   let lineIdx=0;
   groups.forEach(g=>{
     const line=document.createElement("div");
     line.className="tp-line";
     g.forEach(s=>{ line.appendChild(s); rec.charLine.set(s,lineIdx); });
-    track.appendChild(line);
+    bodyFrag.appendChild(line);
     lineIdx++;
   });
+  track.appendChild(bodyFrag);
   rec.tpLines=lineIdx;
   const first=track.querySelector(".tp-line:not(.tp-blank)");
   rec.lineH=first?first.getBoundingClientRect().height:92;
@@ -862,7 +893,6 @@ function buildTeleprompter(){
   // 字体/布局定稿后再按真实宽度纠一次（只把超出的字顺延到下一行，不改字号）
   const fix=()=>{ if(rec.mode==="big"){ reflowTeleprompter(); updateTeleprompterPos(true); } };
   requestAnimationFrame(fix);
-  setTimeout(fix,60);
   setTimeout(fix,360);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fix);
 }
@@ -873,29 +903,53 @@ function reflowTeleprompter(){
   if(rec.mode!=="big") return;
   const track=$("tpTrack");
   const lines=[...track.querySelectorAll(".tp-line")];
+  /* 贪心分行已留 10px 余量，绝大多数行不会溢出：
+     先用 scrollWidth 一次筛出溢出行，只对这几行逐字量宽，避免整篇 3000+ 次测量。
+     同时把读取全部集中在写操作之前，杜绝「读一行→改一行→又读一行」的强制回流。 */
+  const info=lines.map(line=>{
+    if(line.classList.contains("tp-blank")) return null;
+    const avail=line.clientWidth-48;               // .tp-line 左右 padding 各 24px
+    if(line.scrollWidth<=avail-10) return {line, avail, kids:[], widths:[], sum:0, ok:true};
+    const kids=[...line.children];
+    const widths=kids.map(c=>c.offsetWidth);
+    return {line, avail, kids, widths, sum:widths.reduce((a,b)=>a+b,0), ok:false};
+  });
   let moved=0;
-  const sumOf=line=>{ let w=0; for(const c of line.children) w+=c.getBoundingClientRect().width; return w; };
-  for(let i=0;i<lines.length;i++){
-    const line=lines[i];
-    if(line.classList.contains("tp-blank")) continue;
-    const cs=getComputedStyle(line);
-    const avail=line.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
-    if(!(avail>20)) continue;                      // 还没排好版，跳过，等下一次调用
-    while(line.children.length>1 && sumOf(line)>avail-10 && moved<2000){
-      let next=lines[i+1];
-      if(!next){ next=document.createElement("div"); next.className="tp-line"; track.appendChild(next); lines.push(next); }
-      next.insertBefore(line.lastElementChild, next.firstChild);
+  for(let i=0;i<info.length;i++){
+    const cur=info[i];
+    if(!cur || !(cur.avail>20)) continue;          // 还没排好版，跳过，等下一次调用
+    if(cur.ok && cur.kids.length){
+      // 接收了上一行顺延来的字，才补量这一行
+      cur.kids=[...cur.line.children];
+      cur.widths=cur.kids.map(c=>c.offsetWidth);
+      cur.sum=cur.widths.reduce((a,b)=>a+b,0);
+      cur.ok=false;
+    }
+    const limit=cur.avail-10;
+    while(cur.kids.length>1 && cur.sum>limit && moved<2000){
+      let next=info[i+1];
+      if(!next){
+        const nl=document.createElement("div");
+        nl.className="tp-line"; track.appendChild(nl);
+        next={line:nl, avail:cur.avail, kids:[], widths:[], sum:0};
+        info.push(next);
+      }
+      const w=cur.widths.pop(), el=cur.kids.pop();
+      cur.sum-=w;
+      next.kids.unshift(el); next.widths.unshift(w); next.sum+=w;
+      next.line.insertBefore(el, next.line.firstChild);
       moved++;
     }
   }
   // 行号重排（charLine 用的是「非空行」的序号，前面两条空白行不占号）
   let ci=-1;
-  lines.forEach(l=>{
-    if(l.classList.contains("tp-blank")) return;
+  info.forEach(it=>{
+    if(!it) return;
     ci++;
-    for(const c of l.children) rec.charLine.set(c, ci);
+    for(const c of it.line.children) rec.charLine.set(c, ci);
   });
   rec.tpLines=Math.max(0,ci+1);
+  rec.lastLine=-1;
   const first=track.querySelector(".tp-line:not(.tp-blank)");
   if(first) rec.lineH=first.getBoundingClientRect().height;
 }
@@ -908,6 +962,9 @@ function updateTeleprompterPos(instant){
     const titleLen=rec.story ? Array.from(rec.story.title).length : 0;
     li = rec.progIdx < titleLen ? 0 : Math.max(0,rec.tpLines-1);
   }
+  /* 同一行内逐字推进时不重复写 transform，避免每 70ms 触发一次合成 */
+  if(!instant && li===rec.lastLine) return;
+  rec.lastLine=li;
   if(instant) track.style.transition="none";
   // 当前读到的这一行始终贴在显示区最下面一行，上方留出已读内容
   const box=$("teleprompter");
@@ -1043,15 +1100,17 @@ function renderStory(){
 }
 /* 自适应紧凑：纸面内容比可视区高时，逐级收紧间距，避免翻页栏要滚一下才露出来。
    窗口越高越不会触发，触发后只是把空白/行距压一点，字号不变。 */
+let fitLevel=0;
 function fitStage(){
   const si=document.querySelector(".stage-inner");
   if(!si) return;
-  si.classList.remove("fit-tight","fit-tighter");
+  /* 级别没变时不反复 remove/add class，少触发一次整篇布局 */
+  if(fitLevel){ si.classList.remove("fit-tight","fit-tighter"); fitLevel=0; }
   if(si.scrollHeight-si.clientHeight>1){
-    si.classList.add("fit-tight");
-    if(si.scrollHeight-si.clientHeight>1) si.classList.add("fit-tighter");
+    si.classList.add("fit-tight"); fitLevel=1;
+    if(si.scrollHeight-si.clientHeight>1){ si.classList.add("fit-tighter"); fitLevel=2; }
   }
-  if(rec.mode==="big") reflowTeleprompter();
+  /* 大字纠偏已由 buildTeleprompter 的 fix 负责，这里不再整篇重排 */
 }
 
 function selectStory(i, autoPlay){
@@ -1060,7 +1119,7 @@ function selectStory(i, autoPlay){
   rec.idx=((i%rec.list.length)+rec.list.length)%rec.list.length;
   rec.story=rec.list[rec.idx];
   save(K.last, rec.story.id);
-  renderStory(); renderList(); hidePop();
+  renderStory(); updateListActive(); hidePop();
   $("paper").scrollTop=0;
   if(autoPlay) startPlay();
 }
@@ -1239,7 +1298,9 @@ function playSegment(charOffset){
     if(done || cancelled || g!==rec.gen || !rec.playing) return;
     done=true;
     rec.segIdx++;
-    later(playSegment, rec.segIdx===rec.segments.length-1 ? 480 : 200);
+    /* 段与段之间不再固定空 200ms：句末标点本身已有停顿，
+       60ms 仅用于避免同一浏览器 utterance 队列重叠，长故事可省下约 10 秒空白 */
+    later(playSegment, rec.segIdx===rec.segments.length-1 ? 220 : 60);
   };
   if(rec.timer){ clearInterval(rec.timer); rec.timer=null; }
   if(rec.voiceWatch){ clearTimeout(rec.voiceWatch); rec.voiceWatch=null; }
@@ -1299,7 +1360,7 @@ function playSegment(charOffset){
       rec.voiceIdx++;
       if(rec.voiceIdx < rec.voiceList.length) playSegment(off);
       else { rec.voiceIdx=0; silentSegment(seg, g, estMs, onDone); }
-    },1600);
+    },1100);
   }catch(err){ silentSegment(seg, g, estMs, onDone); }
 }
 function onStoryDone(){
