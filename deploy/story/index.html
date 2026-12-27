@@ -983,12 +983,46 @@ function updateModeUI(){
 }
 function setMode(m){
   if(rec.mode===m) return;
-  const saved=rec.progIdx;
   rec.mode=m; save(K.mode,m);
-  updateModeUI();
-  renderStory();
-  if(saved>=0 && saved<rec.chars.length) setProgress(saved);
+  rerenderStory();
   hidePop();
+}
+/* 重渲染正文并保留朗读位置：切全文/大字、切注音、窗口缩放都走这里。
+   renderStory() 会把 segIdx/progIdx 归零；如果此刻语音还在播，旧回调会拿
+   新的 segIdx=0 从头再念一遍，所以必须先停掉旧语音与定时器，再按原位置续播。 */
+function rerenderStory(){
+  const wasPlaying=!!rec.playing;
+  const saved=rec.progIdx;
+  const savedFinished=!!rec.finished;
+  /* 记住当前真正正在念的朗读单元的全局起点，切换后从同一个字往下接 */
+  const p=rec.prog;
+  const playStart=(p && p.seg && p.seg.idxMap && p.seg.idxMap.length) ? p.seg.idxMap[0] : -1;
+  if(wasPlaying){ stopSpeech(); clearTimers(); rec.playing=false; }
+  renderStory();
+  if(savedFinished || saved>=rec.chars.length){
+    finishMarks();
+  }else if(saved>=0 && saved<rec.chars.length){
+    setProgress(saved);
+    if(!wasPlaying && rec.hlOn) $("paper").classList.add("paused");
+  }
+  if(wasPlaying && !savedFinished && canResume()){
+    rec.playing=true;
+    $("paper").classList.add("reading");
+    $("paper").classList.remove("paused");
+    syncPlayBtn();
+    const si=rec.charSeg[saved];
+    if(si>=0 && si<rec.segments.length){
+      const raw=rec.segments[si], rawLen=Array.from(raw.text).length;
+      const base=(playStart>=raw.start && playStart<raw.start+rawLen) ? playStart : raw.start;
+      const off=Math.max(0, Math.min(saved-base, rawLen));
+      rec.segIdx=si;
+      playSegment(off);
+    }else{
+      startPlay();
+    }
+  }else{
+    syncPlayBtn();
+  }
 }
 function renderStory(){
   const s=rec.story, c=CAT_MAP[s.cat];
@@ -1016,6 +1050,7 @@ function renderStory(){
 
   // 正文段落
   const body=$("storyBody"); body.innerHTML="";
+  $("tpTrack").innerHTML="";   // 清掉大字轨道的旧 span，避免切回全文后 DOM 里残留隐藏的重复字
   s.paras.forEach((para,i)=>{
     const p=document.createElement("p");
     renderAnnotated(p, para, s.paraPy[i], true);
@@ -1441,9 +1476,8 @@ $("modeBig").onclick=()=>setMode("big");
 $("pinyinChk").checked=rec.pinyinOn;
 $("pinyinChk").onchange=e=>{
   rec.pinyinOn=e.target.checked; save(K.pinyin,rec.pinyinOn);
-  const saved=rec.progIdx;
   $("paper").classList.toggle("pinyin-on",rec.pinyinOn);
-  if(rec.mode==="big"){ renderStory(); if(saved>=0 && saved<rec.chars.length) setProgress(saved); }
+  if(rec.mode==="big") rerenderStory();
   hidePop();
 };
 $("highlightChk").checked=rec.hlOn;
@@ -1499,9 +1533,7 @@ window.addEventListener("resize", ()=>{
   resizeT=setTimeout(()=>{
     if(rec.mode==="big" && rec.story){
       // 正文已被搬进大字轨道，需整篇重渲染再按新宽度重新分行
-      const saved=rec.progIdx;
-      renderStory();
-      if(saved>=0 && saved<rec.chars.length) setProgress(saved);
+      rerenderStory();
     }
   },160);
 });
